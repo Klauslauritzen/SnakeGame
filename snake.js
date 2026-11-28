@@ -4,12 +4,10 @@ class Snake {
     this.reset();
   }
 
-  reset() {
-    this.segments = [
-      { x: 10, y: 10 },
-      { x: 9, y: 10 },
-      { x: 8, y: 10 },
-    ];
+  // Slangen starter midt på banen og kører mod højre. length er antal led (3 i det klassiske spil)
+  reset(length = 3) {
+    this.segments = [];
+    for (let i = 0; i < length; i++) this.segments.push({ x: 10 - i, y: 10 });
     this.direction = "RIGHT";
     this.turnQueue = []; // retningsskift der venter på næste tick (max 2)
   }

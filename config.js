@@ -89,6 +89,20 @@ const TOP_SPEED_FRUITS = 45;   // så mange frugter før man når topfarten
 // tick-tiden ganges med denne faktor pr. trin, så man går jævnt fra startfarten til topfarten
 const SPEED_FACTOR = Math.pow(MIN_TICK_DELAY / START_TICK_DELAY, SPEED_STEP_EVERY / TOP_SPEED_FRUITS);
 
+// Achievements gemmes kun i browseren under denne nøgle
+const ACHIEVEMENTS_KEY = "snake-achievements";
+
+// Birdrush: kun fugle og stjerner. Slangen vokser ikke, men bliver hurtigere, og der kommer flere og flere fugle
+const RUSH_START_LENGTH = 5;          // slangen er så lang hele spillet
+const RUSH_START_BIRDS = 2;           // fugle på banen fra start
+const RUSH_STAR_MIN_INTERVAL = 8000;  // ms mellem stjerner (min)
+const RUSH_STAR_MAX_INTERVAL = 12000; // ms mellem stjerner (max)
+const RUSH_STAR_DURATION = 10000;     // ms man kan spise fugle efter en stjerne
+const RUSH_BIRD_INTERVAL = 3000;      // ms mellem nye fugle fra start
+const RUSH_BIRD_FACTOR = 0.94;        // tiden mellem nye fugle ganges med denne for hver fugl man spiser
+const RUSH_BIRD_MIN_INTERVAL = 350;   // men aldrig kortere end dette
+const RUSH_MAX_FILL = 0.4;            // højst så stor en del af banen kan være fugle (ellers er der ikke plads)
+
 // Fugle
 const BIRD_FACTOR = 2;           // en fugl giver så mange gange æblets point
 const BIRD_MIN_LIFETIME = 3000;  // ms en fugl bliver på banen (min)

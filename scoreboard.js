@@ -13,6 +13,7 @@ class Scoreboard {
     // Man ser sin egen enheds liste først, men kan skifte til den anden
     this.mobile = IS_TOUCH;
     this.periodIndex = Scoreboard.PERIODS.length - 1; // "Altid" vises først
+    this.mode = "classic"; // klassisk eller birdrush: hver spiltype har sine egne lister
     this.lastEntry = null; // det spil man lige har spillet, så det kan fremhæves i listerne
     this.lastPlacement = null; // dets bedste placering: { boardIndex, rank }, eller null hvis det ikke kom med
     this.onChange = null;  // kaldes, når den online liste er hentet, så den kan tegnes igen
@@ -24,6 +25,17 @@ class Scoreboard {
 
   get board() {
     return Scoreboard.BOARDS[this.boardIndex];
+  }
+
+  // Listerne for en spiltype. Birdrush har ingen frugter, så den liste er der ikke
+  static boardsFor(mode) {
+    return Scoreboard.BOARDS.filter(b => !b.modes || b.modes.includes(mode));
+  }
+
+  // Skifter spiltype. Findes den viste liste ikke for spiltypen, vises point-listen
+  setMode(mode) {
+    this.mode = mode === "birdrush" ? "birdrush" : "classic";
+    if (!Scoreboard.boardsFor(this.mode).includes(this.board)) this.boardIndex = 0;
   }
 
   get period() {
@@ -63,6 +75,7 @@ class Scoreboard {
       combo: Number(entry.combo) || 0,
       time: Number(entry.time) || 0,
       mobile: entry.mobile === true, // ældre poster uden mobile hører til computerlisten
+      mode: entry.mode === "birdrush" ? "birdrush" : "classic",
     };
     // power-ups pr. type og slangens længde. Ældre spil har dem ikke, så de bliver null
     clean.powerup_counts = Scoreboard.cleanCounts(entry.powerup_counts);
@@ -95,20 +108,20 @@ class Scoreboard {
 
   // De bedste på en liste for telefon eller computer og en periode (som standard dem, der vises nu).
   // Med nameFilter vises kun spillere, hvis navn indeholder teksten (uden store/små bogstaver)
-  topFor(board, limit = SCOREBOARD_SIZE, nameFilter = "", mobile = this.mobile, period = this.period) {
+  topFor(board, limit = SCOREBOARD_SIZE, nameFilter = "", mobile = this.mobile, period = this.period, mode = this.mode) {
     const needle = nameFilter.trim().toLowerCase();
     const since = Scoreboard.periodStarts()[period.key];
     const pool = this.entries.filter(e =>
-      e.mobile === mobile && e.created >= since && (!needle || e.name.toLowerCase().includes(needle))
+      e.mobile === mobile && e.mode === mode && e.created >= since && (!needle || e.name.toLowerCase().includes(needle))
     );
     return pool.sort(board.sort).slice(0, limit);
   }
 
   // Alle lister for begge enheder og alle perioder: de poster, der skal gemmes
   allTops() {
-    return Scoreboard.BOARDS.flatMap(board => [false, true].flatMap(mobile =>
-      Scoreboard.PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period))
-    ));
+    return Scoreboard.MODES.flatMap(mode => Scoreboard.boardsFor(mode).flatMap(board => [false, true].flatMap(mobile =>
+      Scoreboard.PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period, mode))
+    )));
   }
 
   setPeriod(index) {
@@ -131,10 +144,11 @@ class Scoreboard {
       return;
     }
     // tal der mangler, bliver 0, så sorteringen altid virker
-    const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, ...stats, mobile: IS_TOUCH, created: Date.now() };
+    const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, mode: "classic", ...stats, mobile: IS_TOUCH, created: Date.now() };
     this.entries.push(entry);
     this.lastEntry = entry;
-    this.mobile = IS_TOUCH; // efter spillet vises listen for den enhed, man spillede på
+    this.mobile = IS_TOUCH; // efter spillet vises listen for den enhed og spiltype, man spillede
+    this.setMode(entry.mode);
     const keep = new Set(this.allTops());
     this.entries = this.entries.filter(e => keep.has(e));
     this.lastPlacement = this.placementOf(entry);
@@ -198,10 +212,10 @@ class Scoreboard {
 
   // Den bedste placering for posten i én periode: { boardIndex, rank }, hvor rank 1 er bedst.
   // Ved lige placering vinder den første liste. Med boards kan man nøjes med nogle af listerne
-  bestIn(entry, period, boards = Scoreboard.BOARDS) {
+  bestIn(entry, period, boards = Scoreboard.boardsFor(entry.mode)) {
     let best = null;
     boards.forEach(board => {
-      const index = this.topFor(board, SCOREBOARD_MAX, "", entry.mobile, period).indexOf(entry);
+      const index = this.topFor(board, SCOREBOARD_MAX, "", entry.mobile, period, entry.mode).indexOf(entry);
       if (index !== -1 && (best === null || index + 1 < best.rank)) {
         best = { boardIndex: Scoreboard.BOARDS.indexOf(board), rank: index + 1 };
       }
@@ -219,7 +233,7 @@ class Scoreboard {
       const period = Scoreboard.PERIODS[periodIndex];
       const best = this.bestIn(entry, period);
       if (best && best.rank <= SCOREBOARD_SIZE) {
-        const record = this.bestIn(entry, period, Scoreboard.BOARDS.filter(b => b.record));
+        const record = this.bestIn(entry, period, Scoreboard.boardsFor(entry.mode).filter(b => b.record));
         const topRank = record && record.rank <= SCOREBOARD_SIZE ? record.rank : null;
         return { periodIndex, ...best, topRank };
       }
@@ -231,7 +245,7 @@ class Scoreboard {
 
   // Går til en bestemt liste, når man klikker på dens fane
   setBoard(index) {
-    if (index >= 0 && index < Scoreboard.BOARDS.length) this.boardIndex = index;
+    if (Scoreboard.boardsFor(this.mode).includes(Scoreboard.BOARDS[index])) this.boardIndex = index;
   }
 
   // Nyt spil: intet er "det seneste spil" endnu
@@ -245,11 +259,14 @@ class Scoreboard {
 // (det bliver fremhævet i hver post). record betyder, at top 5 her giver raketten med "TOP 1" til "TOP 5"
 Scoreboard.BOARDS = [
   { title: "Flest point", tab: "Point", stat: "score", record: true, sort: (a, b) => b.score - a.score || b.fruits - a.fruits },
-  { title: "Flest frugter", tab: "Frugter", stat: "fruits", sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
+  { title: "Flest frugter", tab: "Frugter", stat: "fruits", modes: ["classic"], sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
   { title: "Længste spil", tab: "Tid", stat: "time", sort: (a, b) => b.time - a.time || b.score - a.score },
   { title: "Længste combo", tab: "Combo", stat: "combo", record: true, sort: (a, b) => b.combo - a.combo || b.score - a.score },
   { title: "Flest fugle", tab: "Fugle", stat: "birds", sort: (a, b) => b.birds - a.birds || b.score - a.score },
 ];
+
+// Spiltyperne. Hver har sine egne lister
+Scoreboard.MODES = ["classic", "birdrush"];
 
 // Perioderne. key bruges af periodStarts. Den sidste er "Altid", som vises først
 Scoreboard.PERIODS = [

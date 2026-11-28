@@ -14,7 +14,7 @@ class Game {
 
     this.settings = {
       name: "", walls: false, snakeType: "original", isFemale: false,
-      theme: "dark", difficulty: "normal", powerupsOn: true,
+      theme: "dark", difficulty: "normal", powerupsOn: true, mode: "classic",
     };
     this.food = null;
     this.timer = null;
@@ -34,11 +34,16 @@ class Game {
     this.ui.menu.showGame();
   }
 
+  // Birdrush: kun fugle og stjerner
+  get isRush() {
+    return this.settings.mode === "birdrush";
+  }
+
   reset() {
-    this.snake.reset();
+    this.snake.reset(this.isRush ? RUSH_START_LENGTH : 3);
     this.score.reset();
     this.powerups.reset();
-    this.birds.reset(this.settings.difficulty);
+    this.birds.reset(this.settings.difficulty, this.isRush);
     this.effects.reset();
     this.scoreboard.clearLast();
     this.isPaused = false;
@@ -61,7 +66,13 @@ class Game {
         this.guaranteed[type] = Math.floor(randomBetween(GUARANTEE_FROM_FRUIT, GUARANTEE_BY_FRUIT - GUARANTEED_POWERUPS.length + 1));
       });
     }
-    this.placeApple();
+    if (this.isRush) {
+      // ingen æbler: fuglene er der fra start, og stjernerne kommer med jævne mellemrum
+      this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
+      for (let i = 0; i < RUSH_START_BIRDS; i++) this.spawnBird();
+    } else {
+      this.placeApple();
+    }
     this.ui.hud.update(this);
   }
 
@@ -88,9 +99,12 @@ class Game {
 
     this.score.trackLength(this.snake.length);
     this.score.endLength = this.snake.length;
-    const stats = this.score.stats();
+    const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
+    // achievements tæller alle rigtige spil med (ikke et, hvor man aldrig kom i gang)
+    const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
+    this.ui.achievementsView.showNew(played ? this.ui.achievementsView.achievements.record(stats) : []);
     this.ui.scoreboardView.render(this.scoreboard);
 
     this.celebrate(this.scoreboard.lastPlacement);
@@ -111,6 +125,7 @@ class Game {
   // Trinnene bliver ved med at tælle efter topfarten, så med mange frugter æder urene kun af "overskuddet":
   // med 100 frugter og 3 ure er man på 20 - 9 = 11 trin og stadig i topfart
   speedStage() {
+    if (this.isRush) return Math.floor(this.score.birds / SPEED_STEP_EVERY); // i Birdrush giver fuglene farten
     const stage = Math.floor(this.score.fruits / SPEED_STEP_EVERY) - SLOW_STEPS * this.powerups.slowLevel;
     return Math.max(0, stage);
   }
@@ -230,13 +245,23 @@ class Game {
     this.spawnBird();
   }
 
+  // Finder en plads, hvor fuglen må stå. Er banen ved at være fuld, prøver den et begrænset antal gange og giver op
   spawnBird() {
-    let cell;
-    do {
-      cell = this.randomFreeCell();
-    } while (!this.isBirdSpawnAllowed(cell));
-    this.birds.add(cell);
-    this.sound.birdChirp();
+    for (let tries = 0; tries < 60; tries++) {
+      const cell = this.randomFreeCell();
+      if (!this.isBirdSpawnAllowed(cell)) continue;
+      this.birds.add(cell);
+      this.sound.birdChirp();
+      return;
+    }
+  }
+
+  // Birdrush: en stjerne med jævne mellemrum
+  rushTick(step) {
+    this.rushStarIn -= step;
+    if (this.rushStarIn > 0) return;
+    this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
+    this.spawnBonus("star");
   }
 
   // ---- Point ----
@@ -245,7 +270,9 @@ class Game {
     return COMBO_WINDOW + COMBO_BUFF_BONUS * this.powerups.buffLevel;
   }
 
+  // I Birdrush stiger pointene med antal fugle i stedet for frugter
   applePoints() {
+    if (this.isRush) return BASE_POINTS + this.score.birds * POINTS_INCREMENT;
     return this.score.applePoints(this.powerups.slowLevel);
   }
 
@@ -265,6 +292,7 @@ class Game {
     this.score.tick(step);
     this.powerups.tick(step);
     if (this.birds.tick(step)) this.spawnBird();
+    if (this.isRush) this.rushTick(step);
     this.ui.hud.update(this);
 
     const newHead = this.snake.nextHead(this.settings.walls);
@@ -282,7 +310,7 @@ class Game {
     this.snake.advance(newHead);
 
     const hitBonus = this.powerups.at(newHead.x, newHead.y);
-    if (newHead.x === this.food.x && newHead.y === this.food.y) {
+    if (this.food && newHead.x === this.food.x && newHead.y === this.food.y) {
       this.eatFruit(this.applePoints(), APPLE_COLOR, newHead);
       this.applesEaten += 1;
       this.placeApple();
@@ -349,6 +377,7 @@ class Game {
     this.score.powerups += 1;
     this.score.countPowerup(type);
     if (type === "shrink") this.snake.shrink(Math.max(SHRINK_MIN, Math.round(this.snake.length * SHRINK_SHARE)));
+    else if (type === "star" && this.isRush) this.powerups.starTimeLeft += RUSH_STAR_DURATION;
     else this.powerups.activate(type);
     if (type === "star") this.spawnStarBird();
     if (type === "slow") this.startTimer(); // tag den nye fart i brug med det samme
@@ -360,8 +389,9 @@ class Game {
   // Fuglen spises (kun med stjernen aktiv). Den giver kun point: slangen bliver hverken længere eller hurtigere.
   // Fugle giver altid 2 gange æblets point og tæller med i combo'en ligesom frugter
   eatBird(bird, at) {
-    this.birds.remove(bird);
+    this.birds.eat(bird);
     this.score.birds += 1;
+    if (this.isRush && this.score.birds % SPEED_STEP_EVERY === 0) this.startTimer(); // nyt fart-trin
 
     const before = this.score.multiplier;
     const mult = this.score.registerCombo(this.comboWindow);

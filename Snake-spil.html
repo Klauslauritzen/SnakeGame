@@ -946,6 +946,98 @@ canvas.fireworks.active {
   margin-top: 0;
 }
 
+/* Achievements-knappen står ved siden af Indstillinger og Regler */
+.menu-actions #achievements-btn {
+  background: #3a3a5c;
+  color: #ffd166;
+}
+
+.menu-actions #achievements-btn:hover {
+  background: #4a4a70;
+}
+
+/* Beskeden på game over, når man har nået et nyt trin. Klik åbner vinduet */
+.new-achievements {
+  margin: 0 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffd166;
+  cursor: pointer;
+}
+
+.new-achievements.hidden {
+  display: none;
+}
+
+.ach-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.ach-card {
+  --tier: #3a3a5c;
+  padding: 8px 10px;
+  border: 1px solid #3a3a5c;
+  border-left: 4px solid var(--tier);
+  border-radius: 6px;
+  background: #1a1a2e;
+}
+
+.ach-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ach-tier {
+  color: var(--tier);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ach-badges {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+/* trin man ikke har nået, står svagt */
+.ach-badge {
+  min-width: 22px;
+  text-align: center;
+  font-size: 16px;
+  color: #777;
+  opacity: 0.35;
+}
+
+.ach-badge.got {
+  opacity: 1;
+}
+
+.ach-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: #3a3a5c;
+  overflow: hidden;
+}
+
+.ach-fill {
+  height: 100%;
+  background: #4ecca3;
+}
+
+.ach-text {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #bbb;
+}
+
 @media (max-width: 560px) {
   body {
     align-items: flex-start;
@@ -1019,7 +1111,7 @@ canvas.fireworks.active {
   /* Indstillinger: tættere rækker */
   .option-row {
     grid-template-columns: 74px 1.3fr 1fr 1fr;
-    margin: 6px 0;
+    margin: 4px 0; /* tættere, så menuen med spiltype stadig kan være på skærmen */
     font-size: 13px;
   }
 
@@ -1033,7 +1125,13 @@ canvas.fireworks.active {
   }
 
   .menu-actions {
-    margin-top: 14px;
+    margin-top: 10px;
+  }
+
+  /* tre knapper på én linje: lidt mindre skrift, så "Indstillinger" kan være der */
+  .menu-actions button {
+    padding: 9px 4px;
+    font-size: 12px;
   }
 
   .menu-actions #start-btn {
@@ -1215,6 +1313,12 @@ canvas.fireworks.active {
       </div>
 
       <!-- Én markering pr. række: flueben i samme række fjerner de andre -->
+      <div class="option-row" data-group="game-mode">
+        <span class="option-title">Spil</span>
+        <label><input type="checkbox" value="classic" checked>Klassisk</label>
+        <label><input type="checkbox" value="birdrush">Birdrush</label>
+      </div>
+
       <div class="option-row" data-group="snake-type">
         <span class="option-title">Slange</span>
         <label><input type="checkbox" value="original" checked>Original</label>
@@ -1313,6 +1417,7 @@ canvas.fireworks.active {
           </div>
 
           <p class="rules-note">Power-ups kan stacke og giver ingen point.</p>
+          <p class="rules-note"><b>Birdrush:</b> Ingen frugter, kun fugle og stjerner. Tag en stjerne, så kan du spise fugle i 10 sekunder. Uden stjerne slår fuglene dig ihjel. For hver fugl du spiser, kommer der nye fugle hurtigere, og for hver 5. bliver du hurtigere. Slangen er altid 5 led.</p>
           <button id="rules-close" data-close="rules-modal">Luk</button>
         </div>
       </div>
@@ -1320,6 +1425,7 @@ canvas.fireworks.active {
       <div class="menu-actions">
         <button id="settings-btn" data-open="settings-modal">Indstillinger</button>
         <button id="rules-btn" data-open="rules-modal">Regler</button>
+        <button id="achievements-btn" data-open="achievements-modal">🏆 Mål</button>
         <button id="start-btn">Start spil</button>
       </div>
     </div>
@@ -1329,7 +1435,7 @@ canvas.fireworks.active {
       <div class="hud">
         <span>Point: <span id="score">0</span></span>
         <span>Combo: x<span id="combo">1</span></span>
-        <span>Næste frugt: <span id="next-points">10</span> point</span>
+        <span><span id="next-label">Næste frugt</span>: <span id="next-points">10</span> point</span>
       </div>
       <div id="combo-meter" class="combo-meter invisible">
         <span id="combo-label">Combo</span>
@@ -1355,6 +1461,7 @@ canvas.fireworks.active {
       <p>Du fik <span id="final-score">0</span> point og <span id="final-fruits">0</span> frugter</p>
       <p id="final-stats" class="final-stats"></p>
       <div id="final-details" class="game-details"></div>
+      <p id="new-achievements" class="new-achievements hidden" data-open="achievements-modal"></p>
       <div class="scoreboard">
         <div class="board-nav">
           <h3 class="board-title">Flest point</h3>
@@ -1386,6 +1493,16 @@ canvas.fireworks.active {
   </div>
 </div>
 
+<!-- Achievements: mål der tæller sammen over alle spil i denne browser -->
+<div id="achievements-modal" class="modal hidden">
+  <div class="modal-box">
+    <h3>🏆 Achievements</h3>
+    <p class="rules-note">Tæller alle dine spil sammen i denne browser. Platin og diamant er skjulte, til du når dem.</p>
+    <div id="achievements-list" class="ach-list"></div>
+    <button data-close="achievements-modal">Luk</button>
+  </div>
+</div>
+
 <!-- Alt om ét spil. Åbnes ved klik på et spil i en top-liste -->
 <div id="game-modal" class="modal hidden">
   <div class="modal-box game-box">
@@ -1400,7 +1517,7 @@ canvas.fireworks.active {
 <!-- Fyrværkeri: dækker hele siden, ligger øverst og tager ikke imod klik -->
 <canvas id="fireworks" class="fireworks"></canvas>
 
-<!-- ?v=13 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
+<!-- ?v=14 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
 <script>
 // ---- Konstanter for hele spillet ----
 
@@ -1492,6 +1609,20 @@ const SPEED_STEP_EVERY = 5;    // hver 5. frugt øges hastigheden et trin
 const TOP_SPEED_FRUITS = 45;   // så mange frugter før man når topfarten
 // tick-tiden ganges med denne faktor pr. trin, så man går jævnt fra startfarten til topfarten
 const SPEED_FACTOR = Math.pow(MIN_TICK_DELAY / START_TICK_DELAY, SPEED_STEP_EVERY / TOP_SPEED_FRUITS);
+
+// Achievements gemmes kun i browseren under denne nøgle
+const ACHIEVEMENTS_KEY = "snake-achievements";
+
+// Birdrush: kun fugle og stjerner. Slangen vokser ikke, men bliver hurtigere, og der kommer flere og flere fugle
+const RUSH_START_LENGTH = 5;          // slangen er så lang hele spillet
+const RUSH_START_BIRDS = 2;           // fugle på banen fra start
+const RUSH_STAR_MIN_INTERVAL = 8000;  // ms mellem stjerner (min)
+const RUSH_STAR_MAX_INTERVAL = 12000; // ms mellem stjerner (max)
+const RUSH_STAR_DURATION = 10000;     // ms man kan spise fugle efter en stjerne
+const RUSH_BIRD_INTERVAL = 3000;      // ms mellem nye fugle fra start
+const RUSH_BIRD_FACTOR = 0.94;        // tiden mellem nye fugle ganges med denne for hver fugl man spiser
+const RUSH_BIRD_MIN_INTERVAL = 350;   // men aldrig kortere end dette
+const RUSH_MAX_FILL = 0.4;            // højst så stor en del af banen kan være fugle (ellers er der ikke plads)
 
 // Fugle
 const BIRD_FACTOR = 2;           // en fugl giver så mange gange æblets point
@@ -1800,6 +1931,7 @@ class Scoreboard {
     // Man ser sin egen enheds liste først, men kan skifte til den anden
     this.mobile = IS_TOUCH;
     this.periodIndex = Scoreboard.PERIODS.length - 1; // "Altid" vises først
+    this.mode = "classic"; // klassisk eller birdrush: hver spiltype har sine egne lister
     this.lastEntry = null; // det spil man lige har spillet, så det kan fremhæves i listerne
     this.lastPlacement = null; // dets bedste placering: { boardIndex, rank }, eller null hvis det ikke kom med
     this.onChange = null;  // kaldes, når den online liste er hentet, så den kan tegnes igen
@@ -1811,6 +1943,17 @@ class Scoreboard {
 
   get board() {
     return Scoreboard.BOARDS[this.boardIndex];
+  }
+
+  // Listerne for en spiltype. Birdrush har ingen frugter, så den liste er der ikke
+  static boardsFor(mode) {
+    return Scoreboard.BOARDS.filter(b => !b.modes || b.modes.includes(mode));
+  }
+
+  // Skifter spiltype. Findes den viste liste ikke for spiltypen, vises point-listen
+  setMode(mode) {
+    this.mode = mode === "birdrush" ? "birdrush" : "classic";
+    if (!Scoreboard.boardsFor(this.mode).includes(this.board)) this.boardIndex = 0;
   }
 
   get period() {
@@ -1850,6 +1993,7 @@ class Scoreboard {
       combo: Number(entry.combo) || 0,
       time: Number(entry.time) || 0,
       mobile: entry.mobile === true, // ældre poster uden mobile hører til computerlisten
+      mode: entry.mode === "birdrush" ? "birdrush" : "classic",
     };
     // power-ups pr. type og slangens længde. Ældre spil har dem ikke, så de bliver null
     clean.powerup_counts = Scoreboard.cleanCounts(entry.powerup_counts);
@@ -1882,20 +2026,20 @@ class Scoreboard {
 
   // De bedste på en liste for telefon eller computer og en periode (som standard dem, der vises nu).
   // Med nameFilter vises kun spillere, hvis navn indeholder teksten (uden store/små bogstaver)
-  topFor(board, limit = SCOREBOARD_SIZE, nameFilter = "", mobile = this.mobile, period = this.period) {
+  topFor(board, limit = SCOREBOARD_SIZE, nameFilter = "", mobile = this.mobile, period = this.period, mode = this.mode) {
     const needle = nameFilter.trim().toLowerCase();
     const since = Scoreboard.periodStarts()[period.key];
     const pool = this.entries.filter(e =>
-      e.mobile === mobile && e.created >= since && (!needle || e.name.toLowerCase().includes(needle))
+      e.mobile === mobile && e.mode === mode && e.created >= since && (!needle || e.name.toLowerCase().includes(needle))
     );
     return pool.sort(board.sort).slice(0, limit);
   }
 
   // Alle lister for begge enheder og alle perioder: de poster, der skal gemmes
   allTops() {
-    return Scoreboard.BOARDS.flatMap(board => [false, true].flatMap(mobile =>
-      Scoreboard.PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period))
-    ));
+    return Scoreboard.MODES.flatMap(mode => Scoreboard.boardsFor(mode).flatMap(board => [false, true].flatMap(mobile =>
+      Scoreboard.PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period, mode))
+    )));
   }
 
   setPeriod(index) {
@@ -1918,10 +2062,11 @@ class Scoreboard {
       return;
     }
     // tal der mangler, bliver 0, så sorteringen altid virker
-    const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, ...stats, mobile: IS_TOUCH, created: Date.now() };
+    const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, mode: "classic", ...stats, mobile: IS_TOUCH, created: Date.now() };
     this.entries.push(entry);
     this.lastEntry = entry;
-    this.mobile = IS_TOUCH; // efter spillet vises listen for den enhed, man spillede på
+    this.mobile = IS_TOUCH; // efter spillet vises listen for den enhed og spiltype, man spillede
+    this.setMode(entry.mode);
     const keep = new Set(this.allTops());
     this.entries = this.entries.filter(e => keep.has(e));
     this.lastPlacement = this.placementOf(entry);
@@ -1985,10 +2130,10 @@ class Scoreboard {
 
   // Den bedste placering for posten i én periode: { boardIndex, rank }, hvor rank 1 er bedst.
   // Ved lige placering vinder den første liste. Med boards kan man nøjes med nogle af listerne
-  bestIn(entry, period, boards = Scoreboard.BOARDS) {
+  bestIn(entry, period, boards = Scoreboard.boardsFor(entry.mode)) {
     let best = null;
     boards.forEach(board => {
-      const index = this.topFor(board, SCOREBOARD_MAX, "", entry.mobile, period).indexOf(entry);
+      const index = this.topFor(board, SCOREBOARD_MAX, "", entry.mobile, period, entry.mode).indexOf(entry);
       if (index !== -1 && (best === null || index + 1 < best.rank)) {
         best = { boardIndex: Scoreboard.BOARDS.indexOf(board), rank: index + 1 };
       }
@@ -2006,7 +2151,7 @@ class Scoreboard {
       const period = Scoreboard.PERIODS[periodIndex];
       const best = this.bestIn(entry, period);
       if (best && best.rank <= SCOREBOARD_SIZE) {
-        const record = this.bestIn(entry, period, Scoreboard.BOARDS.filter(b => b.record));
+        const record = this.bestIn(entry, period, Scoreboard.boardsFor(entry.mode).filter(b => b.record));
         const topRank = record && record.rank <= SCOREBOARD_SIZE ? record.rank : null;
         return { periodIndex, ...best, topRank };
       }
@@ -2018,7 +2163,7 @@ class Scoreboard {
 
   // Går til en bestemt liste, når man klikker på dens fane
   setBoard(index) {
-    if (index >= 0 && index < Scoreboard.BOARDS.length) this.boardIndex = index;
+    if (Scoreboard.boardsFor(this.mode).includes(Scoreboard.BOARDS[index])) this.boardIndex = index;
   }
 
   // Nyt spil: intet er "det seneste spil" endnu
@@ -2032,11 +2177,14 @@ class Scoreboard {
 // (det bliver fremhævet i hver post). record betyder, at top 5 her giver raketten med "TOP 1" til "TOP 5"
 Scoreboard.BOARDS = [
   { title: "Flest point", tab: "Point", stat: "score", record: true, sort: (a, b) => b.score - a.score || b.fruits - a.fruits },
-  { title: "Flest frugter", tab: "Frugter", stat: "fruits", sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
+  { title: "Flest frugter", tab: "Frugter", stat: "fruits", modes: ["classic"], sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
   { title: "Længste spil", tab: "Tid", stat: "time", sort: (a, b) => b.time - a.time || b.score - a.score },
   { title: "Længste combo", tab: "Combo", stat: "combo", record: true, sort: (a, b) => b.combo - a.combo || b.score - a.score },
   { title: "Flest fugle", tab: "Fugle", stat: "birds", sort: (a, b) => b.birds - a.birds || b.score - a.score },
 ];
+
+// Spiltyperne. Hver har sine egne lister
+Scoreboard.MODES = ["classic", "birdrush"];
 
 // Perioderne. key bruges af periodStarts. Den sidste er "Altid", som vises først
 Scoreboard.PERIODS = [
@@ -2054,12 +2202,10 @@ class Snake {
     this.reset();
   }
 
-  reset() {
-    this.segments = [
-      { x: 10, y: 10 },
-      { x: 9, y: 10 },
-      { x: 8, y: 10 },
-    ];
+  // Slangen starter midt på banen og kører mod højre. length er antal led (3 i det klassiske spil)
+  reset(length = 3) {
+    this.segments = [];
+    for (let i = 0; i < length; i++) this.segments.push({ x: 10 - i, y: 10 });
     this.direction = "RIGHT";
     this.turnQueue = []; // retningsskift der venter på næste tick (max 2)
   }
@@ -2147,14 +2293,21 @@ class Birds {
     this.difficulty = "normal";
   }
 
-  reset(difficulty) {
+  // I Birdrush (rush) bliver fuglene, til de bliver spist, og de kommer oftere for hver fugl man spiser
+  reset(difficulty, rush = false) {
     this.difficulty = difficulty;
+    this.rush = rush;
+    this.eaten = 0;
     this.list = [];
     this.spawnIn = this.nextInterval();
   }
 
   // Sværhed styrer fuglene: ingen fugle, normalt, eller flere fugle der dukker op oftere
   get settings() {
+    if (this.rush) {
+      const interval = Math.max(RUSH_BIRD_MIN_INTERVAL, RUSH_BIRD_INTERVAL * Math.pow(RUSH_BIRD_FACTOR, this.eaten));
+      return { maxBirds: Math.floor(GRID_SIZE * GRID_SIZE * RUSH_MAX_FILL), minInterval: interval * 0.8, maxInterval: interval * 1.2 };
+    }
     if (this.difficulty === "none") {
       return { maxBirds: 0, minInterval: BIRD_MIN_INTERVAL, maxInterval: BIRD_MAX_INTERVAL };
     }
@@ -2173,7 +2326,7 @@ class Birds {
   }
 
   add(cell) {
-    const lifetime = randomBetween(BIRD_MIN_LIFETIME, BIRD_MAX_LIFETIME);
+    const lifetime = this.rush ? Infinity : randomBetween(BIRD_MIN_LIFETIME, BIRD_MAX_LIFETIME);
     const bird = {
       x: cell.x,
       y: cell.y,
@@ -2187,6 +2340,12 @@ class Birds {
 
   remove(bird) {
     this.list = this.list.filter(b => b !== bird);
+  }
+
+  // En fugl er spist. I Birdrush kommer de næste fugle så lidt hurtigere
+  eat(bird) {
+    this.remove(bird);
+    this.eaten += 1;
   }
 
   // Kaldes én gang pr. tick. step er den rigtige tid i ms. Fuglenes tid er fast og påvirkes ikke af power-ups.
@@ -2672,7 +2831,7 @@ class Renderer {
     this.drawBackground(settings.theme);
 
     const scale = this.fruitScale(game);
-    this.drawFruitAt("apple", game.food, scale);
+    if (game.food) this.drawFruitAt("apple", game.food, scale); // Birdrush har ingen æbler
 
     // special frugter og power-ups (blinker de sidste to sekunder)
     powerups.bonuses.forEach(b => {
@@ -2933,7 +3092,7 @@ class Renderer {
       }
 
       if (!blinking) Sprites.bird(ctx, b.color, cx, cy);
-      this.drawBirdTimer(b, cx, cy, theme);
+      if (b.lifetime !== Infinity) this.drawBirdTimer(b, cx, cy, theme); // i Birdrush bliver fuglene
     });
   }
 
@@ -3002,12 +3161,14 @@ class Hud {
     this.scoreEl = document.getElementById("score");
     this.comboEl = document.getElementById("combo");
     this.nextPointsEl = document.getElementById("next-points");
+    this.nextLabelEl = document.getElementById("next-label");
   }
 
   update(game) {
     this.scoreEl.textContent = game.score.points;
     this.comboEl.textContent = game.score.multiplier;
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
+    this.nextLabelEl.textContent = game.isRush ? "Næste fugl" : "Næste frugt";
   }
 }
 
@@ -3384,6 +3545,183 @@ class Fireworks {
 
 </script>
 <script>
+// ---- Achievements: mål der tæller sammen over alle dine spil. Gemmes kun i browseren (localStorage) ----
+// Hvert mål har fem trin: bronze, sølv og guld kan man se, platin og diamant er skjulte, til man når dem
+class Achievements {
+  constructor() {
+    const data = this.load();
+    this.totals = data.totals; // fx { fruits: 120, score: 34000, ... }
+    this.reached = data.reached; // højeste trin nået for hvert mål (-1 = intet endnu), fx { fruits: 2 }
+  }
+
+  load() {
+    const empty = { totals: {}, reached: {} };
+    try {
+      const data = JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY));
+      if (!data || typeof data !== "object") return empty;
+      return { totals: data.totals || {}, reached: data.reached || {} };
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  save() {
+    try {
+      localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({ totals: this.totals, reached: this.reached }));
+    } catch (e) {
+      // localStorage utilgængelig: målene gælder så kun indtil siden lukkes
+    }
+  }
+
+  total(key) {
+    return this.totals[key] || 0;
+  }
+
+  // Højeste trin nået for et mål (0 = bronze ... 4 = diamant), eller -1
+  levelOf(def) {
+    let level = -1;
+    def.tiers.forEach((goal, i) => {
+      if (this.total(def.key) >= goal) level = i;
+    });
+    return level;
+  }
+
+  // Lægger et færdigt spil til. Returnerer de trin, man lige har nået: [{ def, tier }]
+  record(stats) {
+    const add = {
+      fruits: stats.fruits,
+      score: stats.score,
+      birds: stats.birds,
+      length: stats.max_length || 0,
+      time: stats.time,
+      powerups: stats.powerups,
+      games: 1,
+    };
+    Object.keys(add).forEach(key => {
+      this.totals[key] = this.total(key) + (Number(add[key]) || 0);
+    });
+
+    const unlocked = [];
+    Achievements.DEFS.forEach(def => {
+      const before = this.reached[def.key] ?? -1;
+      const now = this.levelOf(def);
+      for (let tier = before + 1; tier <= now; tier++) unlocked.push({ def, tier });
+      this.reached[def.key] = Math.max(before, now);
+    });
+    this.save();
+    return unlocked;
+  }
+
+  // Tallet vist pænt: tid som timer og minutter, ellers med punktum for hver tusinde
+  static format(def, value) {
+    if (def.key === "time") {
+      const h = Math.floor(value / 3600);
+      const m = Math.floor((value % 3600) / 60);
+      return h > 0 ? `${h} t ${m} min` : `${m} min`;
+    }
+    return value.toLocaleString("da-DK");
+  }
+}
+
+// Trinnene. hidden betyder, at man ikke kan se målet, før man har nået det
+Achievements.TIERS = [
+  { name: "Bronze", color: "#cd7f32", icon: "🥉" },
+  { name: "Sølv", color: "#c0c0c0", icon: "🥈" },
+  { name: "Guld", color: "#ffd700", icon: "🥇" },
+  { name: "Platin", color: "#a0e7e5", icon: "💠", hidden: true },
+  { name: "Diamant", color: "#b9f2ff", icon: "💎", hidden: true },
+];
+
+// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant (alle spil lagt sammen)
+Achievements.DEFS = [
+  { key: "fruits", title: "Frugtsamler", what: "frugter i alt", tiers: [25, 50, 100, 500, 1000] },
+  { key: "score", title: "Pointjæger", what: "point i alt", tiers: [5000, 10000, 25000, 100000, 500000] },
+  { key: "birds", title: "Fuglefænger", what: "fugle spist i alt", tiers: [10, 30, 75, 300, 750] },
+  { key: "length", title: "Kæmpeslange", what: "led (længste slange i hvert spil, lagt sammen)", tiers: [50, 100, 250, 1000, 2500] },
+  { key: "time", title: "Udholdenhed", what: "spilletid i alt", tiers: [300, 900, 3600, 18000, 36000] },
+  { key: "powerups", title: "Power-up samler", what: "power-ups i alt", tiers: [10, 30, 75, 300, 750] },
+  { key: "games", title: "Stamgæst", what: "spil spillet", tiers: [5, 20, 50, 200, 500] },
+];
+
+// Vinduet med alle mål og beskeden på game over-skærmen
+class AchievementsView {
+  constructor(achievements) {
+    this.achievements = achievements;
+    this.listEl = document.getElementById("achievements-list");
+    this.newEl = document.getElementById("new-achievements");
+  }
+
+  // Alle mål med trin, tal og en bjælke frem mod næste trin. Skjulte trin står som "?", til de er nået
+  render() {
+    const a = this.achievements;
+    this.listEl.replaceChildren();
+    Achievements.DEFS.forEach(def => {
+      const level = a.levelOf(def);
+      const value = a.total(def.key);
+      const card = document.createElement("div");
+      card.className = "ach-card";
+      if (level >= 0) card.style.setProperty("--tier", Achievements.TIERS[level].color);
+
+      const head = document.createElement("div");
+      head.className = "ach-head";
+      const title = document.createElement("b");
+      title.textContent = def.title;
+      const tierText = document.createElement("span");
+      tierText.className = "ach-tier";
+      tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Ikke nået endnu";
+      head.append(title, tierText);
+
+      // næste mål: et skjult trin viser ikke sit tal
+      const next = def.tiers[level + 1];
+      const nextTier = Achievements.TIERS[level + 1];
+      const progress = document.createElement("div");
+      progress.className = "ach-progress";
+      const fill = document.createElement("div");
+      fill.className = "ach-fill";
+      const from = level >= 0 ? def.tiers[level] : 0;
+      fill.style.width = next == null ? "100%" : `${Math.min(100, ((value - from) / (next - from)) * 100)}%`;
+      progress.appendChild(fill);
+
+      const text = document.createElement("span");
+      text.className = "ach-text";
+      const have = `${Achievements.format(def, value)} ${def.key === "time" ? "spilletid i alt" : def.what}`;
+      if (next == null) text.textContent = `${have} · alle trin nået!`;
+      else if (nextTier.hidden) text.textContent = `${have} · næste: ??? (skjult)`;
+      else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}`;
+
+      // de fem trin som små mærker. Skjulte trin, man ikke har nået, står som ?
+      const badges = document.createElement("div");
+      badges.className = "ach-badges";
+      Achievements.TIERS.forEach((tier, i) => {
+        const badge = document.createElement("span");
+        const got = i <= level;
+        badge.className = got ? "ach-badge got" : "ach-badge";
+        badge.textContent = got || !tier.hidden ? tier.icon : "?";
+        badge.title = got || !tier.hidden ? `${tier.name}: ${Achievements.format(def, def.tiers[i])}` : "Skjult";
+        badges.appendChild(badge);
+      });
+
+      card.append(head, badges, progress, text);
+      this.listEl.appendChild(card);
+    });
+  }
+
+  // På game over: de trin man lige har nået, eller ingenting
+  showNew(unlocked) {
+    this.newEl.replaceChildren();
+    this.newEl.classList.toggle("hidden", unlocked.length === 0);
+    if (unlocked.length === 0) return;
+    // kun det højeste nye trin for hvert mål, så beskeden er kort
+    const best = new Map();
+    unlocked.forEach(({ def, tier }) => best.set(def, Math.max(tier, best.get(def) ?? -1)));
+    this.newEl.textContent = "Ny achievement: " + [...best]
+      .map(([def, tier]) => `${Achievements.TIERS[tier].icon} ${def.title} ${Achievements.TIERS[tier].name}`)
+      .join(" · ");
+  }
+}
+
+</script>
+<script>
 // ---- Menu og top-lister: skærme, indstillinger, pop-ups, lyd-ikon og visning af listerne ----
 
 // Viser den valgte top-liste i alle bokse: den korte (top 5) i menuen og på game over-skærmen,
@@ -3453,14 +3791,17 @@ class ScoreboardView {
   // key er navnet på tallet, så det tal listen er sorteret efter, kan fremhæves
   static parts(entry) {
     return {
+      // Birdrush har ingen frugter, så der står fuglene på frugternes plads
       main: [
         { key: "score", text: `${entry.score} point` },
-        { key: "fruits", text: `${entry.fruits} frugter` },
+        entry.mode === "birdrush"
+          ? { key: "birds", text: `${entry.birds} fugle` }
+          : { key: "fruits", text: `${entry.fruits} frugter` },
         { key: "combo", text: `combo: ${entry.combo}` },
       ],
       sub: [
         { key: "time", text: ScoreboardView.formatTime(entry.time) },
-        { key: "birds", text: `${entry.birds} fugle` },
+        ...(entry.mode === "birdrush" ? [] : [{ key: "birds", text: `${entry.birds} fugle` }]),
         { key: "powerups", text: `${entry.powerups} power-ups` },
         { key: "specials", text: `${entry.specials} special frugter` },
         ...(entry.created > 0 ? [{ key: "created", text: ScoreboardView.formatWhen(entry.created) }] : []),
@@ -3497,6 +3838,7 @@ class ScoreboardView {
     if (!tabsEl) return;
     tabsEl.replaceChildren();
     Scoreboard.BOARDS.forEach((board, i) => {
+      if (!Scoreboard.boardsFor(scoreboard.mode).includes(board)) return;
       const active = i === scoreboard.boardIndex;
       const tab = document.createElement("button");
       tab.className = active ? "board-tab active" : "board-tab";
@@ -3556,7 +3898,7 @@ class ScoreboardView {
       const filter = filterInput ? filterInput.value : "";
       const entries = scoreboard.topFor(board, limit, filter);
 
-      root.querySelector(".board-title").textContent = board.title;
+      root.querySelector(".board-title").textContent = scoreboard.mode === "birdrush" ? `Birdrush: ${board.title.toLowerCase()}` : board.title;
       this.renderDevice(root.querySelector(".board-nav"), scoreboard);
       this.renderTabs(root.querySelector(".board-tabs"), scoreboard);
       const list = root.querySelector(".board-list");
@@ -3718,7 +4060,7 @@ class Menu {
   // Vinduet med alt om ét spil fra top-listen
   showGameDetails(entry) {
     document.getElementById("detail-title").textContent = ScoreboardView.capitalize(entry.name);
-    const where = entry.mobile ? "📱 Telefon" : "💻 Computer";
+    const where = (entry.mobile ? "📱 Telefon" : "💻 Computer") + (entry.mode === "birdrush" ? " · Birdrush" : "");
     document.getElementById("detail-when").textContent = entry.created > 0
       ? `${where} · sluttede ${ScoreboardView.formatWhen(entry.created)}`
       : where;
@@ -3760,6 +4102,7 @@ class Menu {
       theme: this.groupValue("board-theme"),
       difficulty: this.groupValue("difficulty"),
       powerupsOn: this.groupValue("powerups-mode") === "on",
+      mode: this.groupValue("game-mode"),
     };
   }
 
@@ -3835,7 +4178,7 @@ class Game {
 
     this.settings = {
       name: "", walls: false, snakeType: "original", isFemale: false,
-      theme: "dark", difficulty: "normal", powerupsOn: true,
+      theme: "dark", difficulty: "normal", powerupsOn: true, mode: "classic",
     };
     this.food = null;
     this.timer = null;
@@ -3855,11 +4198,16 @@ class Game {
     this.ui.menu.showGame();
   }
 
+  // Birdrush: kun fugle og stjerner
+  get isRush() {
+    return this.settings.mode === "birdrush";
+  }
+
   reset() {
-    this.snake.reset();
+    this.snake.reset(this.isRush ? RUSH_START_LENGTH : 3);
     this.score.reset();
     this.powerups.reset();
-    this.birds.reset(this.settings.difficulty);
+    this.birds.reset(this.settings.difficulty, this.isRush);
     this.effects.reset();
     this.scoreboard.clearLast();
     this.isPaused = false;
@@ -3882,7 +4230,13 @@ class Game {
         this.guaranteed[type] = Math.floor(randomBetween(GUARANTEE_FROM_FRUIT, GUARANTEE_BY_FRUIT - GUARANTEED_POWERUPS.length + 1));
       });
     }
-    this.placeApple();
+    if (this.isRush) {
+      // ingen æbler: fuglene er der fra start, og stjernerne kommer med jævne mellemrum
+      this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
+      for (let i = 0; i < RUSH_START_BIRDS; i++) this.spawnBird();
+    } else {
+      this.placeApple();
+    }
     this.ui.hud.update(this);
   }
 
@@ -3909,9 +4263,12 @@ class Game {
 
     this.score.trackLength(this.snake.length);
     this.score.endLength = this.snake.length;
-    const stats = this.score.stats();
+    const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
+    // achievements tæller alle rigtige spil med (ikke et, hvor man aldrig kom i gang)
+    const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
+    this.ui.achievementsView.showNew(played ? this.ui.achievementsView.achievements.record(stats) : []);
     this.ui.scoreboardView.render(this.scoreboard);
 
     this.celebrate(this.scoreboard.lastPlacement);
@@ -3932,6 +4289,7 @@ class Game {
   // Trinnene bliver ved med at tælle efter topfarten, så med mange frugter æder urene kun af "overskuddet":
   // med 100 frugter og 3 ure er man på 20 - 9 = 11 trin og stadig i topfart
   speedStage() {
+    if (this.isRush) return Math.floor(this.score.birds / SPEED_STEP_EVERY); // i Birdrush giver fuglene farten
     const stage = Math.floor(this.score.fruits / SPEED_STEP_EVERY) - SLOW_STEPS * this.powerups.slowLevel;
     return Math.max(0, stage);
   }
@@ -4051,13 +4409,23 @@ class Game {
     this.spawnBird();
   }
 
+  // Finder en plads, hvor fuglen må stå. Er banen ved at være fuld, prøver den et begrænset antal gange og giver op
   spawnBird() {
-    let cell;
-    do {
-      cell = this.randomFreeCell();
-    } while (!this.isBirdSpawnAllowed(cell));
-    this.birds.add(cell);
-    this.sound.birdChirp();
+    for (let tries = 0; tries < 60; tries++) {
+      const cell = this.randomFreeCell();
+      if (!this.isBirdSpawnAllowed(cell)) continue;
+      this.birds.add(cell);
+      this.sound.birdChirp();
+      return;
+    }
+  }
+
+  // Birdrush: en stjerne med jævne mellemrum
+  rushTick(step) {
+    this.rushStarIn -= step;
+    if (this.rushStarIn > 0) return;
+    this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
+    this.spawnBonus("star");
   }
 
   // ---- Point ----
@@ -4066,7 +4434,9 @@ class Game {
     return COMBO_WINDOW + COMBO_BUFF_BONUS * this.powerups.buffLevel;
   }
 
+  // I Birdrush stiger pointene med antal fugle i stedet for frugter
   applePoints() {
+    if (this.isRush) return BASE_POINTS + this.score.birds * POINTS_INCREMENT;
     return this.score.applePoints(this.powerups.slowLevel);
   }
 
@@ -4086,6 +4456,7 @@ class Game {
     this.score.tick(step);
     this.powerups.tick(step);
     if (this.birds.tick(step)) this.spawnBird();
+    if (this.isRush) this.rushTick(step);
     this.ui.hud.update(this);
 
     const newHead = this.snake.nextHead(this.settings.walls);
@@ -4103,7 +4474,7 @@ class Game {
     this.snake.advance(newHead);
 
     const hitBonus = this.powerups.at(newHead.x, newHead.y);
-    if (newHead.x === this.food.x && newHead.y === this.food.y) {
+    if (this.food && newHead.x === this.food.x && newHead.y === this.food.y) {
       this.eatFruit(this.applePoints(), APPLE_COLOR, newHead);
       this.applesEaten += 1;
       this.placeApple();
@@ -4170,6 +4541,7 @@ class Game {
     this.score.powerups += 1;
     this.score.countPowerup(type);
     if (type === "shrink") this.snake.shrink(Math.max(SHRINK_MIN, Math.round(this.snake.length * SHRINK_SHARE)));
+    else if (type === "star" && this.isRush) this.powerups.starTimeLeft += RUSH_STAR_DURATION;
     else this.powerups.activate(type);
     if (type === "star") this.spawnStarBird();
     if (type === "slow") this.startTimer(); // tag den nye fart i brug med det samme
@@ -4181,8 +4553,9 @@ class Game {
   // Fuglen spises (kun med stjernen aktiv). Den giver kun point: slangen bliver hverken længere eller hurtigere.
   // Fugle giver altid 2 gange æblets point og tæller med i combo'en ligesom frugter
   eatBird(bird, at) {
-    this.birds.remove(bird);
+    this.birds.eat(bird);
     this.score.birds += 1;
+    if (this.isRush && this.score.birds % SPEED_STEP_EVERY === 0) this.startTimer(); // nyt fart-trin
 
     const before = this.score.multiplier;
     const mult = this.score.registerCombo(this.comboWindow);
@@ -4219,6 +4592,7 @@ class Game {
 //   powerups.js   power-ups             effects.js   partikler og tekst
 //   sprites.js    frugter og fugle      renderer.js  tegning af banen
 //   hud.js        paneler over banen    menu.js      skærme, indstillinger og pop-ups
+//   achievements.js  mål over alle spil (gemmes kun i browseren)
 // Filerne loades i den rækkefølge, index.html angiver.
 
 const sound = new Sound();
@@ -4237,6 +4611,7 @@ const game = new Game(
     statusRow: new StatusRow(),
     bonusPanel: new BonusPanel(),
     renderer: new Renderer(document.getElementById("game-canvas")),
+    achievementsView: new AchievementsView(new Achievements()),
   },
   sound,
   scoreboard
@@ -4363,6 +4738,17 @@ scoreboardView.render(scoreboard);
 
 // Den fælles top-liste hentes ved start, og listerne tegnes igen, hver gang den er hentet
 scoreboard.onChange = () => scoreboardView.render(scoreboard);
+
+// Achievements-vinduet tegnes, hver gang det åbnes, så tallene er nye
+document.querySelectorAll('[data-open="achievements-modal"]').forEach(btn => {
+  btn.addEventListener("click", () => game.ui.achievementsView.render());
+});
+
+// Når man vælger spiltype i menuen, viser top-listerne den spiltype
+document.querySelector('[data-group="game-mode"]').addEventListener("change", () => {
+  scoreboard.setMode(menu.groupValue("game-mode"));
+  scoreboardView.render(scoreboard);
+});
 scoreboardView.onSelect = entry => menu.showGameDetails(entry);
 scoreboard.refresh();
 

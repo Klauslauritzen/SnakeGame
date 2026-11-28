@@ -6,12 +6,14 @@ class Hud {
     this.scoreEl = document.getElementById("score");
     this.comboEl = document.getElementById("combo");
     this.nextPointsEl = document.getElementById("next-points");
+    this.nextLabelEl = document.getElementById("next-label");
   }
 
   update(game) {
     this.scoreEl.textContent = game.score.points;
     this.comboEl.textContent = game.score.multiplier;
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
+    this.nextLabelEl.textContent = game.isRush ? "Næste fugl" : "Næste frugt";
   }
 }
 

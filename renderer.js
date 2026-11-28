@@ -68,7 +68,7 @@ class Renderer {
     this.drawBackground(settings.theme);
 
     const scale = this.fruitScale(game);
-    this.drawFruitAt("apple", game.food, scale);
+    if (game.food) this.drawFruitAt("apple", game.food, scale); // Birdrush har ingen æbler
 
     // special frugter og power-ups (blinker de sidste to sekunder)
     powerups.bonuses.forEach(b => {
@@ -329,7 +329,7 @@ class Renderer {
       }
 
       if (!blinking) Sprites.bird(ctx, b.color, cx, cy);
-      this.drawBirdTimer(b, cx, cy, theme);
+      if (b.lifetime !== Infinity) this.drawBirdTimer(b, cx, cy, theme); // i Birdrush bliver fuglene
     });
   }
 

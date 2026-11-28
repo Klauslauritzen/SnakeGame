@@ -939,6 +939,98 @@ canvas.fireworks.active {
   margin-top: 0;
 }
 
+/* Achievements-knappen står ved siden af Indstillinger og Regler */
+.menu-actions #achievements-btn {
+  background: #3a3a5c;
+  color: #ffd166;
+}
+
+.menu-actions #achievements-btn:hover {
+  background: #4a4a70;
+}
+
+/* Beskeden på game over, når man har nået et nyt trin. Klik åbner vinduet */
+.new-achievements {
+  margin: 0 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffd166;
+  cursor: pointer;
+}
+
+.new-achievements.hidden {
+  display: none;
+}
+
+.ach-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.ach-card {
+  --tier: #3a3a5c;
+  padding: 8px 10px;
+  border: 1px solid #3a3a5c;
+  border-left: 4px solid var(--tier);
+  border-radius: 6px;
+  background: #1a1a2e;
+}
+
+.ach-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ach-tier {
+  color: var(--tier);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ach-badges {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+/* trin man ikke har nået, står svagt */
+.ach-badge {
+  min-width: 22px;
+  text-align: center;
+  font-size: 16px;
+  color: #777;
+  opacity: 0.35;
+}
+
+.ach-badge.got {
+  opacity: 1;
+}
+
+.ach-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: #3a3a5c;
+  overflow: hidden;
+}
+
+.ach-fill {
+  height: 100%;
+  background: #4ecca3;
+}
+
+.ach-text {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #bbb;
+}
+
 @media (max-width: 560px) {
   body {
     align-items: flex-start;
@@ -1012,7 +1104,7 @@ canvas.fireworks.active {
   /* Indstillinger: tættere rækker */
   .option-row {
     grid-template-columns: 74px 1.3fr 1fr 1fr;
-    margin: 6px 0;
+    margin: 4px 0; /* tættere, så menuen med spiltype stadig kan være på skærmen */
     font-size: 13px;
   }
 
@@ -1026,7 +1118,13 @@ canvas.fireworks.active {
   }
 
   .menu-actions {
-    margin-top: 14px;
+    margin-top: 10px;
+  }
+
+  /* tre knapper på én linje: lidt mindre skrift, så "Indstillinger" kan være der */
+  .menu-actions button {
+    padding: 9px 4px;
+    font-size: 12px;
   }
 
   .menu-actions #start-btn {

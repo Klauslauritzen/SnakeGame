@@ -6,14 +6,21 @@ class Birds {
     this.difficulty = "normal";
   }
 
-  reset(difficulty) {
+  // I Birdrush (rush) bliver fuglene, til de bliver spist, og de kommer oftere for hver fugl man spiser
+  reset(difficulty, rush = false) {
     this.difficulty = difficulty;
+    this.rush = rush;
+    this.eaten = 0;
     this.list = [];
     this.spawnIn = this.nextInterval();
   }
 
   // Sværhed styrer fuglene: ingen fugle, normalt, eller flere fugle der dukker op oftere
   get settings() {
+    if (this.rush) {
+      const interval = Math.max(RUSH_BIRD_MIN_INTERVAL, RUSH_BIRD_INTERVAL * Math.pow(RUSH_BIRD_FACTOR, this.eaten));
+      return { maxBirds: Math.floor(GRID_SIZE * GRID_SIZE * RUSH_MAX_FILL), minInterval: interval * 0.8, maxInterval: interval * 1.2 };
+    }
     if (this.difficulty === "none") {
       return { maxBirds: 0, minInterval: BIRD_MIN_INTERVAL, maxInterval: BIRD_MAX_INTERVAL };
     }
@@ -32,7 +39,7 @@ class Birds {
   }
 
   add(cell) {
-    const lifetime = randomBetween(BIRD_MIN_LIFETIME, BIRD_MAX_LIFETIME);
+    const lifetime = this.rush ? Infinity : randomBetween(BIRD_MIN_LIFETIME, BIRD_MAX_LIFETIME);
     const bird = {
       x: cell.x,
       y: cell.y,
@@ -46,6 +53,12 @@ class Birds {
 
   remove(bird) {
     this.list = this.list.filter(b => b !== bird);
+  }
+
+  // En fugl er spist. I Birdrush kommer de næste fugle så lidt hurtigere
+  eat(bird) {
+    this.remove(bird);
+    this.eaten += 1;
   }
 
   // Kaldes én gang pr. tick. step er den rigtige tid i ms. Fuglenes tid er fast og påvirkes ikke af power-ups.

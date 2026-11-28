@@ -67,14 +67,17 @@ class ScoreboardView {
   // key er navnet på tallet, så det tal listen er sorteret efter, kan fremhæves
   static parts(entry) {
     return {
+      // Birdrush har ingen frugter, så der står fuglene på frugternes plads
       main: [
         { key: "score", text: `${entry.score} point` },
-        { key: "fruits", text: `${entry.fruits} frugter` },
+        entry.mode === "birdrush"
+          ? { key: "birds", text: `${entry.birds} fugle` }
+          : { key: "fruits", text: `${entry.fruits} frugter` },
         { key: "combo", text: `combo: ${entry.combo}` },
       ],
       sub: [
         { key: "time", text: ScoreboardView.formatTime(entry.time) },
-        { key: "birds", text: `${entry.birds} fugle` },
+        ...(entry.mode === "birdrush" ? [] : [{ key: "birds", text: `${entry.birds} fugle` }]),
         { key: "powerups", text: `${entry.powerups} power-ups` },
         { key: "specials", text: `${entry.specials} special frugter` },
         ...(entry.created > 0 ? [{ key: "created", text: ScoreboardView.formatWhen(entry.created) }] : []),
@@ -111,6 +114,7 @@ class ScoreboardView {
     if (!tabsEl) return;
     tabsEl.replaceChildren();
     Scoreboard.BOARDS.forEach((board, i) => {
+      if (!Scoreboard.boardsFor(scoreboard.mode).includes(board)) return;
       const active = i === scoreboard.boardIndex;
       const tab = document.createElement("button");
       tab.className = active ? "board-tab active" : "board-tab";
@@ -170,7 +174,7 @@ class ScoreboardView {
       const filter = filterInput ? filterInput.value : "";
       const entries = scoreboard.topFor(board, limit, filter);
 
-      root.querySelector(".board-title").textContent = board.title;
+      root.querySelector(".board-title").textContent = scoreboard.mode === "birdrush" ? `Birdrush: ${board.title.toLowerCase()}` : board.title;
       this.renderDevice(root.querySelector(".board-nav"), scoreboard);
       this.renderTabs(root.querySelector(".board-tabs"), scoreboard);
       const list = root.querySelector(".board-list");
@@ -332,7 +336,7 @@ class Menu {
   // Vinduet med alt om ét spil fra top-listen
   showGameDetails(entry) {
     document.getElementById("detail-title").textContent = ScoreboardView.capitalize(entry.name);
-    const where = entry.mobile ? "📱 Telefon" : "💻 Computer";
+    const where = (entry.mobile ? "📱 Telefon" : "💻 Computer") + (entry.mode === "birdrush" ? " · Birdrush" : "");
     document.getElementById("detail-when").textContent = entry.created > 0
       ? `${where} · sluttede ${ScoreboardView.formatWhen(entry.created)}`
       : where;
@@ -374,6 +378,7 @@ class Menu {
       theme: this.groupValue("board-theme"),
       difficulty: this.groupValue("difficulty"),
       powerupsOn: this.groupValue("powerups-mode") === "on",
+      mode: this.groupValue("game-mode"),
     };
   }
 

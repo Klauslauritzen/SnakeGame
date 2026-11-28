@@ -53,11 +53,11 @@ as $$
   ),
   ranked as (
     select s.id,
-      row_number() over (partition by p.p_start, s.mobile order by s.score desc, s.fruits desc, s.id) as r_score,
-      row_number() over (partition by p.p_start, s.mobile order by s.fruits desc, s.score desc, s.id) as r_fruits,
-      row_number() over (partition by p.p_start, s.mobile order by s.time desc, s.score desc, s.id) as r_time,
-      row_number() over (partition by p.p_start, s.mobile order by s.combo desc, s.score desc, s.id) as r_combo,
-      row_number() over (partition by p.p_start, s.mobile order by s.birds desc, s.score desc, s.id) as r_birds
+      row_number() over (partition by p.p_start, s.mobile, s.mode order by s.score desc, s.fruits desc, s.id) as r_score,
+      row_number() over (partition by p.p_start, s.mobile, s.mode order by s.fruits desc, s.score desc, s.id) as r_fruits,
+      row_number() over (partition by p.p_start, s.mobile, s.mode order by s.time desc, s.score desc, s.id) as r_time,
+      row_number() over (partition by p.p_start, s.mobile, s.mode order by s.combo desc, s.score desc, s.id) as r_combo,
+      row_number() over (partition by p.p_start, s.mobile, s.mode order by s.birds desc, s.score desc, s.id) as r_birds
     from public.scores s
     join periods p on s.created_at >= p.p_start
   )
@@ -77,3 +77,9 @@ alter table public.scores
   add column if not exists powerup_counts jsonb check (powerup_counts is null or (jsonb_typeof(powerup_counts) = 'object' and pg_column_size(powerup_counts) < 500)),
   add column if not exists max_length integer check (max_length between 0 and 10000),
   add column if not exists end_length integer check (end_length between 0 and 10000);
+
+-- Tilføjet senere: spiltype. Klassisk og Birdrush har hver sine top-lister,
+-- og top_scores rangerer nu også for hver spiltype (partition by ... s.mode)
+alter table public.scores
+  add column if not exists mode text not null default 'classic' check (mode in ('classic', 'birdrush'));
+create index if not exists scores_mode_idx on public.scores (mode);

@@ -6,6 +6,7 @@
 //   powerups.js   power-ups             effects.js   partikler og tekst
 //   sprites.js    frugter og fugle      renderer.js  tegning af banen
 //   hud.js        paneler over banen    menu.js      skærme, indstillinger og pop-ups
+//   achievements.js  mål over alle spil (gemmes kun i browseren)
 // Filerne loades i den rækkefølge, index.html angiver.
 
 const sound = new Sound();
@@ -24,6 +25,7 @@ const game = new Game(
     statusRow: new StatusRow(),
     bonusPanel: new BonusPanel(),
     renderer: new Renderer(document.getElementById("game-canvas")),
+    achievementsView: new AchievementsView(new Achievements()),
   },
   sound,
   scoreboard
@@ -150,5 +152,16 @@ scoreboardView.render(scoreboard);
 
 // Den fælles top-liste hentes ved start, og listerne tegnes igen, hver gang den er hentet
 scoreboard.onChange = () => scoreboardView.render(scoreboard);
+
+// Achievements-vinduet tegnes, hver gang det åbnes, så tallene er nye
+document.querySelectorAll('[data-open="achievements-modal"]').forEach(btn => {
+  btn.addEventListener("click", () => game.ui.achievementsView.render());
+});
+
+// Når man vælger spiltype i menuen, viser top-listerne den spiltype
+document.querySelector('[data-group="game-mode"]').addEventListener("change", () => {
+  scoreboard.setMode(menu.groupValue("game-mode"));
+  scoreboardView.render(scoreboard);
+});
 scoreboardView.onSelect = entry => menu.showGameDetails(entry);
 scoreboard.refresh();
