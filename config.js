@@ -13,6 +13,7 @@ const COMBO_BUFF_BONUS = 1000; // extra combo time in ms per buff you have
 const COMBO_BLINK_MS = 3000;   // the combo meter blinks when this little time is left
 const MAX_MULTIPLIER = 4;      // highest combo multiplier
 const SCOREBOARD_KEY = "snake-scoreboard";
+const NAME_KEY = "snake-player-name"; // the last name typed, so the name field is filled in next time
 const SCOREBOARD_SIZE = 5;     // entries on the short leaderboard
 // Rockets when you make the top 5 for a period. "All time" gets the big fireworks show
 const FIREWORK_ROCKETS = { day: 1, week: 2, month: 10 };

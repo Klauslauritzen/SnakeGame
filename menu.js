@@ -330,8 +330,21 @@ class Menu {
       gameover: document.getElementById("gameover-screen"),
     };
     this.nameInput = document.getElementById("player-name");
-    // the red ring disappears as soon as you type something
-    this.nameInput.addEventListener("input", () => this.nameInput.classList.remove("name-missing"));
+    // the name is remembered in the browser, so it stays even if the page reloads
+    try {
+      this.nameInput.value = localStorage.getItem(NAME_KEY) || "";
+    } catch (e) {
+      // localStorage unavailable: the field just starts empty
+    }
+    // the red ring disappears as soon as you type something, and the name is saved
+    this.nameInput.addEventListener("input", () => {
+      this.nameInput.classList.remove("name-missing");
+      try {
+        localStorage.setItem(NAME_KEY, this.nameInput.value.trim());
+      } catch (e) {
+        // localStorage unavailable: the name only lasts until the page is closed
+      }
+    });
     this.wallsToggle = document.getElementById("walls-toggle");
     this.finalScoreEl = document.getElementById("final-score");
     this.finalFruitsEl = document.getElementById("final-fruits");
