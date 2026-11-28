@@ -96,7 +96,6 @@ class ScoreboardView {
     if (!rush) items.push(["specials", `${entry.specials} special`]);
     if (entry.max_length != null) {
       items.push(["length", `Længst ${entry.max_length}`]);
-      items.push(["length", `Til sidst ${entry.end_length}`]);
     }
     const grid = document.createElement("div");
     grid.className = "details-grid";

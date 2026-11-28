@@ -949,7 +949,11 @@ canvas.fireworks.active {
   flex: none;
   width: 22px;
   height: 22px;
-  margin: 0; /* den generelle canvas-regel centrerer med auto-margin */
+  margin: 0; /* den generelle canvas-regel (til banen) giver ramme, baggrund og auto-margin */
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 /* power-ups man ikke fik, står svagere */
@@ -1061,6 +1065,44 @@ canvas.fireworks.active {
   margin-top: 3px;
   font-size: 12px;
   color: #bbb;
+}
+
+/* Game over på computer: tættere, så alt kan være på skærmen uden at rulle.
+   Kun over 560 px, for telefonen har sine egne regler længere nede */
+@media (min-width: 561px) {
+  #gameover-screen {
+    padding: 14px 30px 12px;
+  }
+
+  #gameover-screen h2 {
+    margin: 4px 0 6px;
+  }
+
+  #gameover-screen > p {
+    margin: 4px 0 8px;
+  }
+
+  #gameover-screen .scoreboard {
+    padding: 10px 16px;
+  }
+
+  #gameover-screen .board-list {
+    min-height: calc(5 * 44px);
+  }
+
+  #gameover-screen .board-list li {
+    height: 40px;
+    margin-bottom: 4px;
+    padding: 3px 8px;
+  }
+
+  #gameover-screen .board-more {
+    margin-top: 6px;
+  }
+
+  #gameover-screen .restart-hint {
+    margin: 8px 0 0;
+  }
 }
 
 @media (max-width: 560px) {
