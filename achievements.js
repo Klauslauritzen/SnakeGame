@@ -6,6 +6,10 @@ class Achievements {
     const data = this.load();
     this.best = data.best;       // best value in one game for each goal, e.g. { score: 12000 }
     this.reached = data.reached; // highest tier reached for each goal (-1 = none yet), e.g. { score: 1 }
+    // the tiers are recalculated from your best games, so they stay right if the goal numbers change
+    Achievements.DEFS.forEach(def => {
+      this.reached[def.key] = Achievements.levelFor(def, this.bestOf(def.key));
+    });
   }
 
   load() {
@@ -105,13 +109,13 @@ Achievements.ROCKET_FROM_TIER = 2; // Gold
 
 // The goals. tiers are the values for Bronze, Silver, Gold, Platinum and Diamond, in one game (except Veteran)
 Achievements.DEFS = [
-  { key: "score", title: "Score Hunter", what: "Points", tiers: [5000, 10000, 25000, 100000, 500000] },
+  { key: "score", title: "Score Hunter", what: "Points", tiers: [10000, 20000, 50000, 200000, 500000] },
   { key: "fruits", title: "Fruit Collector", what: "Fruits", tiers: [25, 50, 100, 500, 1000] },
-  { key: "combo", title: "Combo Master", what: "Combo", tiers: [10, 25, 50, 75, 100] },
-  { key: "birds", title: "Bird Hunter", what: "Birds (Classic Only)", tiers: [10, 25, 50, 250, 1000] },
+  { key: "combo", title: "Combo Master", what: "Combo", tiers: [20, 50, 100, 200, 500] },
+  { key: "birds", title: "Bird Hunter", what: "Birds (Classic Only)", tiers: [5, 10, 20, 50, 100] },
   { key: "length", title: "Giant Snake", what: "Length", tiers: [50, 100, 250, 1000, 2500] },
-  { key: "time", title: "Endurance", what: "Play Time", tiers: [240, 450, 900, 1800, 3600] },
-  { key: "powerups", title: "Power Collector", what: "Power-ups", tiers: [25, 75, 200, 750, 2000] },
+  { key: "time", title: "Endurance", what: "Play Time", tiers: [90, 180, 300, 900, 1800] }, // seconds: 1:30, 3, 5, 15 and 30 min
+  { key: "powerups", title: "Power Collector", what: "Power-ups", tiers: [5, 10, 20, 40, 100] },
   // the only one that counts across games: how many games you have played
   { key: "games", title: "Veteran", what: "Games Played", tiers: [20, 50, 100, 1000, 5000] },
 ];
