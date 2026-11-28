@@ -17,7 +17,15 @@ body {
   justify-content: center;
   background: radial-gradient(circle at top, #22223b, #1a1a2e 70%);
   color: #eee;
-  font-family: "Courier New", monospace;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.15; /* as tight as the old font, so the menu keeps its size */
+}
+
+/* buttons and fields use the same line height, otherwise the new font makes them taller */
+button,
+input,
+select {
+  line-height: inherit;
 }
 
 .game-container {
@@ -1424,6 +1432,197 @@ canvas.fireworks.active {
   }
 }
 
+/* On computers the board grows to fill the free height of the screen while you play.
+   About 250 px goes to the numbers above the board and the hint below it.
+   Only during the game (body.in-game), so the menu keeps its size */
+@media (min-width: 561px) and (hover: hover) {
+  body.in-game {
+    --board: clamp(400px, min(calc(100vh - 250px), calc(100vw - 80px)), 800px);
+  }
+
+  body.in-game #game-canvas {
+    width: var(--board);
+    max-width: none;
+  }
+
+  body.in-game .hud,
+  body.in-game .score-row,
+  body.in-game .status-row,
+  body.in-game .bonus-panel {
+    width: var(--board);
+  }
+}
+
+/* The numbers in the HUD keep the same width, so the text does not jump when they change */
+.hud {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Points are what the leaderboard is about, so they stand out in the HUD while you play
+   (as much as the combo, but in gold, and they do not blink) */
+.hud {
+  align-items: baseline;
+}
+
+/* The row with Points and the combo counter side by side. The combo is hidden when you have none,
+   but keeps its place, so Points does not jump */
+.score-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  width: 400px;
+  max-width: 100%;
+  margin: 0 auto 6px;
+}
+
+.score-row .combo-meter {
+  width: auto;
+  min-width: 150px; /* room for "Combo: 16 (x4)", so Points does not move when it grows */
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.points-meter {
+  min-width: 150px;
+  text-align: right;
+  font-size: 16px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: #ffd166;
+  text-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
+}
+
+/* Game over: two boxes side by side, the points and the longest combo, that pop in.
+   The fruits are on the line below */
+.final-cards {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 6px 0 4px;
+}
+
+.final-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 150px;
+  padding: 8px 18px 7px;
+  background: linear-gradient(180deg, #2a2a48, #1a1a2e);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  animation: score-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.final-card-points {
+  --accent: #ffb703;
+  --accent-light: #ffe066;
+}
+
+.final-card-combo {
+  --accent: #4ecca3;
+  --accent-light: #b8f2e0;
+  animation-delay: 0.15s;
+}
+
+.final-number {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 15%, var(--accent-light) 55%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+.final-label {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+#gameover-screen .final-fruits {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  color: #bbb;
+}
+
+@keyframes score-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 560px) {
+  .final-cards {
+    gap: 8px;
+  }
+
+  .final-card {
+    min-width: 0;
+    flex: 1;
+    padding: 6px 8px 5px;
+  }
+
+  .final-number {
+    font-size: 30px;
+  }
+
+  .final-label {
+    font-size: 10px;
+  }
+}
+
+/* On phones the HUD has less room, so the gaps are smaller (the big gold points still fit) */
+@media (max-width: 560px) {
+  .hud {
+    gap: 3px;
+  }
+}
+
+/* The small numbers at the top while you play: a pill with a quiet label and a bold, colored number */
+.hud {
+  align-items: center;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 3px 12px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hud-label {
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #9aa0b8;
+}
+
+.hud-value {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-next .hud-value {
+  color: #ff8fa3;
+}
+
+/* the stage number gets its color from the speed (set in hud.js) */
+.hud-stage .hud-value {
+  min-width: 1.4em;
+  text-align: center;
+}
+
 </style>
 </head>
 <body>
@@ -1524,44 +1723,44 @@ canvas.fireworks.active {
           <div class="rules-grid">
             <div class="rule-card" style="--accent: #ffd60a">
               <canvas class="rule-icon" data-sprite="star" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Star</b><span>Eat birds for 6 seconds</span></div>
+              <div class="rule-text"><b>Star</b><span>Eat birds for a short time</span></div>
             </div>
             <div class="rule-card" style="--accent: #4cc9f0">
               <canvas class="rule-icon" data-sprite="shield" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Shield</b><span>Blocks walls and birds. Pass through yourself: 1 shield per cell</span></div>
+              <div class="rule-text"><b>Shield</b><span>Saves you from walls, birds and yourself</span></div>
             </div>
             <div class="rule-card" style="--accent: #9b5de5">
               <canvas class="rule-icon" data-sprite="slow" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Slow</b><span>Sets your speed back 15 fruits for good, but apples give fewer points</span></div>
+              <div class="rule-text"><b>Slow</b><span>Slows you down, but apples give fewer points</span></div>
             </div>
             <div class="rule-card" style="--accent: #2ec4b6">
               <canvas class="rule-icon" data-sprite="buff" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Buff</b><span>Bonus fruits, Star, Double and combo last longer</span></div>
+              <div class="rule-text"><b>Buff</b><span>Power-ups and combo last longer. Up to 3</span></div>
             </div>
             <div class="rule-card" style="--accent: #f72585">
               <canvas class="rule-icon" data-sprite="shrink" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Shrink</b><span>The snake gets 20 % shorter, at least 4 segments, but never below 2</span></div>
+              <div class="rule-text"><b>Shrink</b><span>Makes the snake shorter</span></div>
             </div>
             <div class="rule-card" style="--accent: #ff9f1c">
               <canvas class="rule-icon" data-sprite="double" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Double</b><span>Double points for 8 seconds</span></div>
+              <div class="rule-text"><b>Double</b><span>Double points for a short time</span></div>
             </div>
             <div class="rule-card" style="--accent: #b5c94b">
               <canvas class="rule-icon" data-sprite="pear" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Pear, Mango, Watermelon</b><span>1.1 to 2 times the apple's points. Faster gives more</span></div>
+              <div class="rule-text"><b>Pear, Mango, Watermelon</b><span>Bonus points. Eat them fast</span></div>
             </div>
             <div class="rule-card" style="--accent: #e94560">
               <canvas class="rule-icon" data-sprite="bird" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Birds</b><span>Avoid them unless you have the Star. Worth 2 times the apple's points</span></div>
+              <div class="rule-text"><b>Birds</b><span>Avoid them, unless you have the Star</span></div>
             </div>
             <div class="rule-card" style="--accent: #4ecca3">
               <canvas class="rule-icon" data-sprite="combo" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Combo</b><span>Eat in a row for x2, x3 and x4. The counter blinks before it runs out</span></div>
+              <div class="rule-text"><b>Combo</b><span>Eat fruits in a row for more points</span></div>
             </div>
           </div>
 
           <p class="rules-note">Power-ups stack and give no points.</p>
-          <p class="rules-note"><b>Birdrush:</b> No fruits, only birds and stars. A Star is on the board from the start. Grab a Star to eat birds for 10 seconds. Without a Star, birds kill you. Every bird you eat makes new birds spawn faster, and every 5th makes you faster. The snake is always 5 segments long.</p>
+          <p class="rules-note"><b>Birdrush:</b> Only birds and stars. Grab a Star to eat birds. Without one, birds kill you.</p>
           <button id="rules-close" data-close="rules-modal">Close</button>
         </div>
       </div>
@@ -1577,12 +1776,15 @@ canvas.fireworks.active {
     <!-- Game -->
     <div id="game-screen" class="screen hidden">
       <div class="hud">
-        <span>Points: <span id="score">0</span></span>
-        <span>Combo: x<span id="combo">1</span></span>
-        <span><span id="next-label">Next Fruit</span>: <span id="next-points">10</span> Points</span>
+        <span class="hud-pill hud-next"><span id="next-label" class="hud-label">Next Fruit</span><span class="hud-value">+<span id="next-points">10</span></span></span>
+        <span class="hud-pill hud-stage"><span class="hud-label">Stage</span><span id="stage" class="hud-value">0</span></span>
       </div>
-      <div id="combo-meter" class="combo-meter invisible">
-        <span id="combo-label">Combo</span>
+      <!-- Points and the combo counter side by side, the two big numbers while you play -->
+      <div class="score-row">
+        <div class="points-meter">Points: <span id="score">0</span></div>
+        <div id="combo-meter" class="combo-meter invisible">
+          <span id="combo-label">Combo</span>
+        </div>
       </div>
       <div id="status-row" class="status-row"></div>
       <div id="bonus-panel" class="bonus-panel"></div>
@@ -1602,7 +1804,17 @@ canvas.fireworks.active {
     <!-- Game over -->
     <div id="gameover-screen" class="screen hidden">
       <h2>Game Over</h2>
-      <p>You Scored <span id="final-score">0</span> Points And <span id="final-fruits">0</span> Fruits</p>
+      <div class="final-cards">
+        <div class="final-card final-card-points">
+          <span id="final-score" class="final-number">0</span>
+          <span class="final-label">Points</span>
+        </div>
+        <div class="final-card final-card-combo">
+          <span id="final-combo" class="final-number">0</span>
+          <span class="final-label">Longest Combo</span>
+        </div>
+      </div>
+      <p class="final-fruits"><span id="final-fruits">0</span> Fruits</p>
       <div id="final-stats" class="game-details"></div>
       <div id="final-details" class="game-details"></div>
       <p id="new-achievements" class="new-achievements hidden" data-open="achievements-modal"></p>
@@ -1680,6 +1892,9 @@ const GRID_SIZE = 20;          // cells per side
 const CANVAS_SIZE = 400;       // pixels
 const CELL = CANVAS_SIZE / GRID_SIZE;
 
+// The font for all text, also the text drawn on the board. The first one the computer has is used
+const UI_FONT = `"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif`;
+
 // Score, combo and high scores
 const BASE_POINTS = 10;        // points for the first apple
 const POINTS_INCREMENT = 2;    // extra points per apple you have eaten
@@ -1725,10 +1940,11 @@ const SHRINK_CHANCE = 0.10;    // chance that the bonus is Shrink
 const DOUBLE_CHANCE = 0.10;    // chance that the bonus is Double points
 const BUFF_CHANCE = 0.10;      // chance that the bonus is a Buff
 const DOUBLE_DURATION = 8000;  // ms Double points lasts
-const BUFF_MAX_LEVEL = 3;      // a Buff lasts the rest of the game. Each one makes bonuses, Star and Double last 1x longer, up to this many
+const BUFF_MAX_LEVEL = 3;      // a Buff lasts the rest of the game. Each one makes bonuses, Star and Double last 1x longer, up to this many. After that Buffs stop spawning
 const SHIELD_FLASH_MS = 800;   // ms the shield flashes after it is used
 const STAR_DURATION = 6000;    // ms you can eat birds after a Star
-const SLOW_STEPS = 3;          // each Slow takes the speed this many stages back for good (one stage = 5 fruits). Stages keep counting past top speed
+const SLOW_STEPS = 3;          // each Slow takes the speed this many stages down from the current speed (one stage = 5 fruits)
+const MIN_SPEED_STAGE = -5;    // Slows can take you below the starting speed (stage 0), but no lower than this
 const SLOW_POINT_STAGES = 2;   // and sets the apple's points back this many stages per Slow
 const MAX_SHIELDS = 9;         // max shields you can stack
 const SHRINK_SHARE = 0.2;      // Shrink removes this share of the snake (20 %)
@@ -2528,7 +2744,8 @@ class PowerUps {
     this.bonuses = [];       // bonus fruits and power-ups on the board. Several can be there at once
     this.starTimeLeft = 0;   // ms left of the Star. Picking up more adds to the time
     this.shieldCount = 0;    // number of shields you have
-    this.slowLevel = 0;      // number of Slows you have picked up (each lowers the speed for good)
+    this.slowLevel = 0;      // number of Slows you have picked up (each lowers the apple points for good)
+    this.slowOffset = 0;     // speed stages the Slows have taken away (set by Game.applySlow)
     this.doubleTimeLeft = 0; // ms left of Double points. Picking up more adds to the time
     this.buffLevel = 0;      // number of Buffs you have picked up. They last the rest of the game
     this.ghostTicks = 0;     // cells left where the snake passes over its own body
@@ -2540,8 +2757,18 @@ class PowerUps {
     return normal[Math.floor(Math.random() * normal.length)];
   }
 
-  static randomPowerupType() {
-    return POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+  // Once you have BUFF_MAX_LEVEL Buffs, more Buffs do nothing, so they stop spawning
+  get buffMaxed() {
+    return this.buffLevel >= BUFF_MAX_LEVEL;
+  }
+
+  canSpawn(type) {
+    return type !== "buff" || !this.buffMaxed;
+  }
+
+  randomPowerupType() {
+    const types = POWERUP_TYPES.filter(type => this.canSpawn(type));
+    return types[Math.floor(Math.random() * types.length)];
   }
 
   // Picks a type and spawns a bonus fruit or power-up on the cell.
@@ -2554,7 +2781,7 @@ class PowerUps {
     } else if (POWERUP_TYPES.includes(kind)) {
       type = kind; // a specific power-up, e.g. the guaranteed one
     } else if (kind === "powerup") {
-      type = PowerUps.randomPowerupType();
+      type = this.randomPowerupType();
     } else {
       const roll = powerupsOn ? Math.random() : 1;
       let edge = STAR_CHANCE;
@@ -2574,6 +2801,8 @@ class PowerUps {
         type = PowerUps.randomFruitType();
       }
     }
+    // a Buff you can no longer use becomes a normal bonus fruit instead
+    if (!this.canSpawn(type)) type = PowerUps.randomFruitType();
     const bonus = { x: cell.x, y: cell.y, type, timeLeft: BONUS_LIFETIME };
     this.bonuses.push(bonus);
     return bonus;
@@ -2608,7 +2837,11 @@ class PowerUps {
     if (type === "shield") this.shieldCount = Math.min(MAX_SHIELDS, this.shieldCount + 1);
     if (type === "slow") this.slowLevel += 1;
     if (type === "double") this.doubleTimeLeft += DOUBLE_DURATION;
-    if (type === "buff") this.buffLevel = Math.min(BUFF_MAX_LEVEL, this.buffLevel + 1);
+    if (type === "buff") {
+      this.buffLevel = Math.min(BUFF_MAX_LEVEL, this.buffLevel + 1);
+      // Buffs still on the board are useless now, so they disappear
+      if (this.buffMaxed) this.bonuses = this.bonuses.filter(b => b.type !== "buff");
+    }
   }
 
   // Called once per tick. step is the real time per tick in ms
@@ -2826,7 +3059,7 @@ class Sprites {
     c.arc(cx, cy, 8, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = "#fff";
-    c.font = "bold 11px 'Courier New', monospace";
+    c.font = `bold 11px ${UI_FONT}`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillText("2", cx, cy + 0.5);
@@ -2977,12 +3210,26 @@ class Renderer {
     }));
   }
 
+  // Everything is drawn as if the board is CANVAS_SIZE x CANVAS_SIZE. When the board is shown bigger
+  // (or on a sharp screen), the canvas gets more real pixels and everything is scaled up, so it stays sharp
+  fitToScreen() {
+    const canvas = this.ctx.canvas;
+    const size = Math.round(canvas.clientWidth * (window.devicePixelRatio || 1));
+    if (size > 0 && canvas.width !== size) {
+      canvas.width = size;
+      canvas.height = size;
+    }
+    const k = canvas.width / CANVAS_SIZE;
+    this.ctx.setTransform(k, 0, 0, k, 0, 0);
+  }
+
   // ---- The whole frame ----
   draw(game) {
     const { ctx } = this;
     const { settings, powerups, effects } = game;
     const theme = THEMES[settings.theme];
 
+    this.fitToScreen();
     this.drawBackground(settings.theme);
 
     const scale = this.fruitScale(game);
@@ -3005,7 +3252,7 @@ class Renderer {
 
     if (powerups.canEatBirds) {
       ctx.fillStyle = theme.accent;
-      ctx.font = "bold 13px 'Courier New', monospace";
+      ctx.font = `bold 13px ${UI_FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
       ctx.fillText(`Birds are food: ${Math.ceil(powerups.starTimeLeft / 1000)}s`, CANVAS_SIZE / 2, CANVAS_SIZE - 6);
@@ -3029,7 +3276,7 @@ class Renderer {
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
     ctx.fillStyle = "#eee";
-    ctx.font = `${font} 'Courier New', monospace`;
+    ctx.font = `${font} ${UI_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, CANVAS_SIZE / 2, CANVAS_SIZE / 2);
@@ -3286,7 +3533,7 @@ class Renderer {
     // the seconds are shown above the bird, or below it if the bird is in the top row
     const labelY = b.y === 0 ? cy + 20 : cy - 20;
     ctx.fillStyle = theme.ink;
-    ctx.font = "bold 10px 'Courier New', monospace";
+    ctx.font = `bold 10px ${UI_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(`${Math.ceil(b.timeLeft / 1000)}s`, cx, labelY);
@@ -3307,7 +3554,7 @@ class Renderer {
 
   drawFloaters(effects, theme) {
     const { ctx } = this;
-    ctx.font = "bold 14px 'Courier New', monospace";
+    ctx.font = `bold 14px ${UI_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = theme.ink;
@@ -3327,20 +3574,33 @@ class Renderer {
 class Hud {
   constructor() {
     this.scoreEl = document.getElementById("score");
-    this.comboEl = document.getElementById("combo");
     this.nextPointsEl = document.getElementById("next-points");
     this.nextLabelEl = document.getElementById("next-label");
+    this.stageEl = document.getElementById("stage");
   }
 
   update(game) {
     this.scoreEl.textContent = game.score.points;
-    this.comboEl.textContent = game.score.multiplier;
+    const stage = game.speedStage(); // the speed: MIN_SPEED_STAGE to Game.TOP_STAGE, you start at 0
+    this.stageEl.textContent = stage;
+    this.stageEl.style.color = Hud.stageColor(stage);
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
     this.nextLabelEl.textContent = game.isRush ? "Next Bird" : "Next Fruit";
   }
+
+  // The color of the stage number: purple when Slows have taken you below the start,
+  // then green at the start, yellow halfway and orange-red at top speed
+  static stageColor(stage) {
+    if (stage < 0) return BONUS_FRUITS.slow.color;
+    const stops = [[78, 204, 163], [255, 214, 10], [255, 107, 53]]; // green, yellow, orange-red
+    const t = Math.min(1, stage / Game.TOP_STAGE) * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(t));
+    const c = stops[i].map((f, k) => Math.round(f + (stops[i + 1][k] - f) * (t - i)));
+    return `rgb(${c.join(", ")})`;
+  }
 }
 
-// The combo counter above the board: how high your combo is. It blinks when COMBO_BLINK_MS or less
+// The combo counter above the board: how long your combo is and what it multiplies the points by. It blinks when COMBO_BLINK_MS or less
 // is left to reach the next fruit, and it is hidden when there is no combo
 class ComboMeter {
   constructor() {
@@ -3355,7 +3615,7 @@ class ComboMeter {
       this.el.classList.remove("blinking");
       return;
     }
-    this.label.textContent = `Combo: ${score.combo}`;
+    this.label.textContent = `Combo: ${score.combo} (x${score.multiplier})`; // length and what it multiplies by
     this.el.classList.toggle("blinking", score.comboTimeLeft <= COMBO_BLINK_MS);
   }
 }
@@ -3577,10 +3837,10 @@ class Fireworks {
     const size = this.labelSize(text);
     const off = document.createElement("canvas");
     const octx = off.getContext("2d");
-    octx.font = `bold ${size}px "Courier New", monospace`;
+    octx.font = `bold ${size}px ${UI_FONT}`;
     off.width = Math.ceil(octx.measureText(text).width) + 8;
     off.height = Math.ceil(size * 1.2);
-    octx.font = `bold ${size}px "Courier New", monospace`;
+    octx.font = `bold ${size}px ${UI_FONT}`;
     octx.textBaseline = "middle";
     octx.fillStyle = "#fff";
     octx.fillText(text, 4, off.height / 2);
@@ -4030,7 +4290,7 @@ class ScoreboardView {
       c.arc(11, 11, 9, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = "#1a1a2e";
-      c.font = "bold 9px 'Courier New', monospace";
+      c.font = `bold 9px ${UI_FONT}`;
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText("x4", 11, 11.5);
@@ -4324,6 +4584,7 @@ class Menu {
     this.wallsToggle = document.getElementById("walls-toggle");
     this.finalScoreEl = document.getElementById("final-score");
     this.finalFruitsEl = document.getElementById("final-fruits");
+    this.finalComboEl = document.getElementById("final-combo");
     this.finalStatsEl = document.getElementById("final-stats");
     this.finalDetailsEl = document.getElementById("final-details");
     this.pauseMenuEl = document.getElementById("pause-menu");
@@ -4349,7 +4610,7 @@ class Menu {
         c.arc(10.5, 10.5, 8, 0, Math.PI * 2);
         c.fill();
         c.fillStyle = "#1a1a2e";
-        c.font = "bold 9px 'Courier New', monospace";
+        c.font = `bold 9px ${UI_FONT}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillText("x4", 10.5, 11);
@@ -4388,6 +4649,7 @@ class Menu {
   showGameOver(stats) {
     this.finalScoreEl.textContent = stats.score;
     this.finalFruitsEl.textContent = stats.fruits;
+    this.finalComboEl.textContent = stats.combo;
     ScoreboardView.fillStats(this.finalStatsEl, stats);
     ScoreboardView.fillDetails(this.finalDetailsEl, stats);
     document.body.classList.remove("in-game");
@@ -4643,13 +4905,27 @@ class Game {
   }
 
   // ---- Time and speed ----
-  // The current speed stage: one stage per SPEED_STEP_EVERY fruits, and each Slow takes SLOW_STEPS stages back.
-  // The stages keep counting past top speed, so with many fruits the Slows only eat into the "surplus":
-  // with 100 fruits and 3 Slows you are at stage 20 - 9 = 11 and still at top speed
+  // The speed stages: stage 0 is the starting speed and TOP_STAGE is top speed.
+  // You go up one stage per SPEED_STEP_EVERY fruits. A Slow takes you SLOW_STEPS stages down from
+  // the speed you have right now, and you can go below the starting speed, down to MIN_SPEED_STAGE
+  static get TOP_STAGE() {
+    return Math.round(TOP_SPEED_FRUITS / SPEED_STEP_EVERY);
+  }
+
+  fruitStage() {
+    return Math.floor(this.score.fruits / SPEED_STEP_EVERY);
+  }
+
   speedStage() {
-    if (this.isRush) return Math.floor(this.score.birds / SPEED_STEP_EVERY); // in Birdrush the birds set the speed
-    const stage = Math.floor(this.score.fruits / SPEED_STEP_EVERY) - SLOW_STEPS * this.powerups.slowLevel;
-    return Math.max(0, stage);
+    if (this.isRush) return Math.min(Game.TOP_STAGE, Math.floor(this.score.birds / SPEED_STEP_EVERY)); // in Birdrush the birds set the speed
+    const stage = this.fruitStage() - this.powerups.slowOffset;
+    return Math.min(Game.TOP_STAGE, Math.max(MIN_SPEED_STAGE, stage));
+  }
+
+  // A Slow: the speed goes SLOW_STEPS stages down from where it is now, and then up again as you eat
+  applySlow() {
+    const target = Math.max(MIN_SPEED_STAGE, this.speedStage() - SLOW_STEPS);
+    this.powerups.slowOffset = this.fruitStage() - target;
   }
 
   // Tick time in ms for a speed stage: starts at START_TICK_DELAY and is multiplied by SPEED_FACTOR per stage, down to MIN_TICK_DELAY
@@ -4657,7 +4933,7 @@ class Game {
     return Math.max(MIN_TICK_DELAY, Math.round(START_TICK_DELAY * Math.pow(SPEED_FACTOR, stage)));
   }
 
-  // The current tick time in ms. Slows can never make you slower than the starting speed
+  // The current tick time in ms. Below stage 0 (after Slows) it is slower than the starting speed
   effectiveTick() {
     return Game.tickForStage(this.speedStage());
   }
@@ -4907,6 +5183,7 @@ class Game {
     if (type === "shrink") this.snake.shrink(Math.max(SHRINK_MIN, Math.round(this.snake.length * SHRINK_SHARE)));
     else if (type === "star" && this.isRush) this.powerups.starTimeLeft += RUSH_STAR_DURATION;
     else this.powerups.activate(type);
+    if (type === "slow" && !this.isRush) this.applySlow();
     if (type === "star") this.spawnStarBird();
     if (type === "slow") this.startTimer(); // use the new speed right away
 

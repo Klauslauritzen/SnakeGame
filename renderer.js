@@ -59,12 +59,26 @@ class Renderer {
     }));
   }
 
+  // Everything is drawn as if the board is CANVAS_SIZE x CANVAS_SIZE. When the board is shown bigger
+  // (or on a sharp screen), the canvas gets more real pixels and everything is scaled up, so it stays sharp
+  fitToScreen() {
+    const canvas = this.ctx.canvas;
+    const size = Math.round(canvas.clientWidth * (window.devicePixelRatio || 1));
+    if (size > 0 && canvas.width !== size) {
+      canvas.width = size;
+      canvas.height = size;
+    }
+    const k = canvas.width / CANVAS_SIZE;
+    this.ctx.setTransform(k, 0, 0, k, 0, 0);
+  }
+
   // ---- The whole frame ----
   draw(game) {
     const { ctx } = this;
     const { settings, powerups, effects } = game;
     const theme = THEMES[settings.theme];
 
+    this.fitToScreen();
     this.drawBackground(settings.theme);
 
     const scale = this.fruitScale(game);
@@ -87,7 +101,7 @@ class Renderer {
 
     if (powerups.canEatBirds) {
       ctx.fillStyle = theme.accent;
-      ctx.font = "bold 13px 'Courier New', monospace";
+      ctx.font = `bold 13px ${UI_FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
       ctx.fillText(`Birds are food: ${Math.ceil(powerups.starTimeLeft / 1000)}s`, CANVAS_SIZE / 2, CANVAS_SIZE - 6);
@@ -111,7 +125,7 @@ class Renderer {
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
     ctx.fillStyle = "#eee";
-    ctx.font = `${font} 'Courier New', monospace`;
+    ctx.font = `${font} ${UI_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, CANVAS_SIZE / 2, CANVAS_SIZE / 2);
@@ -368,7 +382,7 @@ class Renderer {
     // the seconds are shown above the bird, or below it if the bird is in the top row
     const labelY = b.y === 0 ? cy + 20 : cy - 20;
     ctx.fillStyle = theme.ink;
-    ctx.font = "bold 10px 'Courier New', monospace";
+    ctx.font = `bold 10px ${UI_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(`${Math.ceil(b.timeLeft / 1000)}s`, cx, labelY);
@@ -389,7 +403,7 @@ class Renderer {
 
   drawFloaters(effects, theme) {
     const { ctx } = this;
-    ctx.font = "bold 14px 'Courier New', monospace";
+    ctx.font = `bold 14px ${UI_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = theme.ink;

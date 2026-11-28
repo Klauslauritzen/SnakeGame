@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Snake</title>
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
   <!-- Sound on/off: always visible in the corner -->
@@ -104,44 +104,44 @@
           <div class="rules-grid">
             <div class="rule-card" style="--accent: #ffd60a">
               <canvas class="rule-icon" data-sprite="star" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Star</b><span>Eat birds for 6 seconds</span></div>
+              <div class="rule-text"><b>Star</b><span>Eat birds for a short time</span></div>
             </div>
             <div class="rule-card" style="--accent: #4cc9f0">
               <canvas class="rule-icon" data-sprite="shield" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Shield</b><span>Blocks walls and birds. Pass through yourself: 1 shield per cell</span></div>
+              <div class="rule-text"><b>Shield</b><span>Saves you from walls, birds and yourself</span></div>
             </div>
             <div class="rule-card" style="--accent: #9b5de5">
               <canvas class="rule-icon" data-sprite="slow" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Slow</b><span>Sets your speed back 15 fruits for good, but apples give fewer points</span></div>
+              <div class="rule-text"><b>Slow</b><span>Slows you down, but apples give fewer points</span></div>
             </div>
             <div class="rule-card" style="--accent: #2ec4b6">
               <canvas class="rule-icon" data-sprite="buff" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Buff</b><span>Bonus fruits, Star, Double and combo last longer</span></div>
+              <div class="rule-text"><b>Buff</b><span>Power-ups and combo last longer. Up to 3</span></div>
             </div>
             <div class="rule-card" style="--accent: #f72585">
               <canvas class="rule-icon" data-sprite="shrink" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Shrink</b><span>The snake gets 20 % shorter, at least 4 segments, but never below 2</span></div>
+              <div class="rule-text"><b>Shrink</b><span>Makes the snake shorter</span></div>
             </div>
             <div class="rule-card" style="--accent: #ff9f1c">
               <canvas class="rule-icon" data-sprite="double" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Double</b><span>Double points for 8 seconds</span></div>
+              <div class="rule-text"><b>Double</b><span>Double points for a short time</span></div>
             </div>
             <div class="rule-card" style="--accent: #b5c94b">
               <canvas class="rule-icon" data-sprite="pear" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Pear, Mango, Watermelon</b><span>1.1 to 2 times the apple's points. Faster gives more</span></div>
+              <div class="rule-text"><b>Pear, Mango, Watermelon</b><span>Bonus points. Eat them fast</span></div>
             </div>
             <div class="rule-card" style="--accent: #e94560">
               <canvas class="rule-icon" data-sprite="bird" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Birds</b><span>Avoid them unless you have the Star. Worth 2 times the apple's points</span></div>
+              <div class="rule-text"><b>Birds</b><span>Avoid them, unless you have the Star</span></div>
             </div>
             <div class="rule-card" style="--accent: #4ecca3">
               <canvas class="rule-icon" data-sprite="combo" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Combo</b><span>Eat in a row for x2, x3 and x4. The counter blinks before it runs out</span></div>
+              <div class="rule-text"><b>Combo</b><span>Eat fruits in a row for more points</span></div>
             </div>
           </div>
 
           <p class="rules-note">Power-ups stack and give no points.</p>
-          <p class="rules-note"><b>Birdrush:</b> No fruits, only birds and stars. A Star is on the board from the start. Grab a Star to eat birds for 10 seconds. Without a Star, birds kill you. Every bird you eat makes new birds spawn faster, and every 5th makes you faster. The snake is always 5 segments long.</p>
+          <p class="rules-note"><b>Birdrush:</b> Only birds and stars. Grab a Star to eat birds. Without one, birds kill you.</p>
           <button id="rules-close" data-close="rules-modal">Close</button>
         </div>
       </div>
@@ -157,12 +157,15 @@
     <!-- Game -->
     <div id="game-screen" class="screen hidden">
       <div class="hud">
-        <span>Points: <span id="score">0</span></span>
-        <span>Combo: x<span id="combo">1</span></span>
-        <span><span id="next-label">Next Fruit</span>: <span id="next-points">10</span> Points</span>
+        <span class="hud-pill hud-next"><span id="next-label" class="hud-label">Next Fruit</span><span class="hud-value">+<span id="next-points">10</span></span></span>
+        <span class="hud-pill hud-stage"><span class="hud-label">Stage</span><span id="stage" class="hud-value">0</span></span>
       </div>
-      <div id="combo-meter" class="combo-meter invisible">
-        <span id="combo-label">Combo</span>
+      <!-- Points and the combo counter side by side, the two big numbers while you play -->
+      <div class="score-row">
+        <div class="points-meter">Points: <span id="score">0</span></div>
+        <div id="combo-meter" class="combo-meter invisible">
+          <span id="combo-label">Combo</span>
+        </div>
       </div>
       <div id="status-row" class="status-row"></div>
       <div id="bonus-panel" class="bonus-panel"></div>
@@ -182,7 +185,17 @@
     <!-- Game over -->
     <div id="gameover-screen" class="screen hidden">
       <h2>Game Over</h2>
-      <p>You Scored <span id="final-score">0</span> Points And <span id="final-fruits">0</span> Fruits</p>
+      <div class="final-cards">
+        <div class="final-card final-card-points">
+          <span id="final-score" class="final-number">0</span>
+          <span class="final-label">Points</span>
+        </div>
+        <div class="final-card final-card-combo">
+          <span id="final-combo" class="final-number">0</span>
+          <span class="final-label">Longest Combo</span>
+        </div>
+      </div>
+      <p class="final-fruits"><span id="final-fruits">0</span> Fruits</p>
       <div id="final-stats" class="game-details"></div>
       <div id="final-details" class="game-details"></div>
       <p id="new-achievements" class="new-achievements hidden" data-open="achievements-modal"></p>
@@ -252,21 +265,21 @@
 <canvas id="fireworks" class="fireworks"></canvas>
 
 <!-- ?v=24 forces the browser to fetch the files again. Bump the number (everywhere, also in the style.css link) on every update -->
-<script src="config.js?v=24"></script>
-<script src="sound.js?v=24"></script>
-<script src="effects.js?v=24"></script>
-<script src="score.js?v=24"></script>
-<script src="scoreboard.js?v=24"></script>
-<script src="snake.js?v=24"></script>
-<script src="birds.js?v=24"></script>
-<script src="powerups.js?v=24"></script>
-<script src="sprites.js?v=24"></script>
-<script src="renderer.js?v=24"></script>
-<script src="hud.js?v=24"></script>
-<script src="fireworks.js?v=24"></script>
-<script src="achievements.js?v=24"></script>
-<script src="menu.js?v=24"></script>
-<script src="game.js?v=24"></script>
-<script src="script.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="sound.js?v=25"></script>
+<script src="effects.js?v=25"></script>
+<script src="score.js?v=25"></script>
+<script src="scoreboard.js?v=25"></script>
+<script src="snake.js?v=25"></script>
+<script src="birds.js?v=25"></script>
+<script src="powerups.js?v=25"></script>
+<script src="sprites.js?v=25"></script>
+<script src="renderer.js?v=25"></script>
+<script src="hud.js?v=25"></script>
+<script src="fireworks.js?v=25"></script>
+<script src="achievements.js?v=25"></script>
+<script src="menu.js?v=25"></script>
+<script src="game.js?v=25"></script>
+<script src="script.js?v=25"></script>
 </body>
 </html>

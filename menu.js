@@ -54,7 +54,7 @@ class ScoreboardView {
       c.arc(11, 11, 9, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = "#1a1a2e";
-      c.font = "bold 9px 'Courier New', monospace";
+      c.font = `bold 9px ${UI_FONT}`;
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText("x4", 11, 11.5);
@@ -348,6 +348,7 @@ class Menu {
     this.wallsToggle = document.getElementById("walls-toggle");
     this.finalScoreEl = document.getElementById("final-score");
     this.finalFruitsEl = document.getElementById("final-fruits");
+    this.finalComboEl = document.getElementById("final-combo");
     this.finalStatsEl = document.getElementById("final-stats");
     this.finalDetailsEl = document.getElementById("final-details");
     this.pauseMenuEl = document.getElementById("pause-menu");
@@ -373,7 +374,7 @@ class Menu {
         c.arc(10.5, 10.5, 8, 0, Math.PI * 2);
         c.fill();
         c.fillStyle = "#1a1a2e";
-        c.font = "bold 9px 'Courier New', monospace";
+        c.font = `bold 9px ${UI_FONT}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillText("x4", 10.5, 11);
@@ -412,6 +413,7 @@ class Menu {
   showGameOver(stats) {
     this.finalScoreEl.textContent = stats.score;
     this.finalFruitsEl.textContent = stats.fruits;
+    this.finalComboEl.textContent = stats.combo;
     ScoreboardView.fillStats(this.finalStatsEl, stats);
     ScoreboardView.fillDetails(this.finalDetailsEl, stats);
     document.body.classList.remove("in-game");

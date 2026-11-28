@@ -5,6 +5,9 @@ const GRID_SIZE = 20;          // cells per side
 const CANVAS_SIZE = 400;       // pixels
 const CELL = CANVAS_SIZE / GRID_SIZE;
 
+// The font for all text, also the text drawn on the board. The first one the computer has is used
+const UI_FONT = `"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif`;
+
 // Score, combo and high scores
 const BASE_POINTS = 10;        // points for the first apple
 const POINTS_INCREMENT = 2;    // extra points per apple you have eaten
@@ -50,10 +53,11 @@ const SHRINK_CHANCE = 0.10;    // chance that the bonus is Shrink
 const DOUBLE_CHANCE = 0.10;    // chance that the bonus is Double points
 const BUFF_CHANCE = 0.10;      // chance that the bonus is a Buff
 const DOUBLE_DURATION = 8000;  // ms Double points lasts
-const BUFF_MAX_LEVEL = 3;      // a Buff lasts the rest of the game. Each one makes bonuses, Star and Double last 1x longer, up to this many
+const BUFF_MAX_LEVEL = 3;      // a Buff lasts the rest of the game. Each one makes bonuses, Star and Double last 1x longer, up to this many. After that Buffs stop spawning
 const SHIELD_FLASH_MS = 800;   // ms the shield flashes after it is used
 const STAR_DURATION = 6000;    // ms you can eat birds after a Star
-const SLOW_STEPS = 3;          // each Slow takes the speed this many stages back for good (one stage = 5 fruits). Stages keep counting past top speed
+const SLOW_STEPS = 3;          // each Slow takes the speed this many stages down from the current speed (one stage = 5 fruits)
+const MIN_SPEED_STAGE = -5;    // Slows can take you below the starting speed (stage 0), but no lower than this
 const SLOW_POINT_STAGES = 2;   // and sets the apple's points back this many stages per Slow
 const MAX_SHIELDS = 9;         // max shields you can stack
 const SHRINK_SHARE = 0.2;      // Shrink removes this share of the snake (20 %)

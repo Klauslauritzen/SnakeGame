@@ -109,10 +109,10 @@ class Fireworks {
     const size = this.labelSize(text);
     const off = document.createElement("canvas");
     const octx = off.getContext("2d");
-    octx.font = `bold ${size}px "Courier New", monospace`;
+    octx.font = `bold ${size}px ${UI_FONT}`;
     off.width = Math.ceil(octx.measureText(text).width) + 8;
     off.height = Math.ceil(size * 1.2);
-    octx.font = `bold ${size}px "Courier New", monospace`;
+    octx.font = `bold ${size}px ${UI_FONT}`;
     octx.textBaseline = "middle";
     octx.fillStyle = "#fff";
     octx.fillText(text, 4, off.height / 2);

@@ -176,7 +176,7 @@ class Sprites {
     c.arc(cx, cy, 8, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = "#fff";
-    c.font = "bold 11px 'Courier New', monospace";
+    c.font = `bold 11px ${UI_FONT}`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillText("2", cx, cy + 0.5);

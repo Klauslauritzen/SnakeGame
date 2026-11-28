@@ -9,7 +9,8 @@ class PowerUps {
     this.bonuses = [];       // bonus fruits and power-ups on the board. Several can be there at once
     this.starTimeLeft = 0;   // ms left of the Star. Picking up more adds to the time
     this.shieldCount = 0;    // number of shields you have
-    this.slowLevel = 0;      // number of Slows you have picked up (each lowers the speed for good)
+    this.slowLevel = 0;      // number of Slows you have picked up (each lowers the apple points for good)
+    this.slowOffset = 0;     // speed stages the Slows have taken away (set by Game.applySlow)
     this.doubleTimeLeft = 0; // ms left of Double points. Picking up more adds to the time
     this.buffLevel = 0;      // number of Buffs you have picked up. They last the rest of the game
     this.ghostTicks = 0;     // cells left where the snake passes over its own body
@@ -21,8 +22,18 @@ class PowerUps {
     return normal[Math.floor(Math.random() * normal.length)];
   }
 
-  static randomPowerupType() {
-    return POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+  // Once you have BUFF_MAX_LEVEL Buffs, more Buffs do nothing, so they stop spawning
+  get buffMaxed() {
+    return this.buffLevel >= BUFF_MAX_LEVEL;
+  }
+
+  canSpawn(type) {
+    return type !== "buff" || !this.buffMaxed;
+  }
+
+  randomPowerupType() {
+    const types = POWERUP_TYPES.filter(type => this.canSpawn(type));
+    return types[Math.floor(Math.random() * types.length)];
   }
 
   // Picks a type and spawns a bonus fruit or power-up on the cell.
@@ -35,7 +46,7 @@ class PowerUps {
     } else if (POWERUP_TYPES.includes(kind)) {
       type = kind; // a specific power-up, e.g. the guaranteed one
     } else if (kind === "powerup") {
-      type = PowerUps.randomPowerupType();
+      type = this.randomPowerupType();
     } else {
       const roll = powerupsOn ? Math.random() : 1;
       let edge = STAR_CHANCE;
@@ -55,6 +66,8 @@ class PowerUps {
         type = PowerUps.randomFruitType();
       }
     }
+    // a Buff you can no longer use becomes a normal bonus fruit instead
+    if (!this.canSpawn(type)) type = PowerUps.randomFruitType();
     const bonus = { x: cell.x, y: cell.y, type, timeLeft: BONUS_LIFETIME };
     this.bonuses.push(bonus);
     return bonus;
@@ -89,7 +102,11 @@ class PowerUps {
     if (type === "shield") this.shieldCount = Math.min(MAX_SHIELDS, this.shieldCount + 1);
     if (type === "slow") this.slowLevel += 1;
     if (type === "double") this.doubleTimeLeft += DOUBLE_DURATION;
-    if (type === "buff") this.buffLevel = Math.min(BUFF_MAX_LEVEL, this.buffLevel + 1);
+    if (type === "buff") {
+      this.buffLevel = Math.min(BUFF_MAX_LEVEL, this.buffLevel + 1);
+      // Buffs still on the board are useless now, so they disappear
+      if (this.buffMaxed) this.bonuses = this.bonuses.filter(b => b.type !== "buff");
+    }
   }
 
   // Called once per tick. step is the real time per tick in ms

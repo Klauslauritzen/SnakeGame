@@ -135,13 +135,27 @@ class Game {
   }
 
   // ---- Time and speed ----
-  // The current speed stage: one stage per SPEED_STEP_EVERY fruits, and each Slow takes SLOW_STEPS stages back.
-  // The stages keep counting past top speed, so with many fruits the Slows only eat into the "surplus":
-  // with 100 fruits and 3 Slows you are at stage 20 - 9 = 11 and still at top speed
+  // The speed stages: stage 0 is the starting speed and TOP_STAGE is top speed.
+  // You go up one stage per SPEED_STEP_EVERY fruits. A Slow takes you SLOW_STEPS stages down from
+  // the speed you have right now, and you can go below the starting speed, down to MIN_SPEED_STAGE
+  static get TOP_STAGE() {
+    return Math.round(TOP_SPEED_FRUITS / SPEED_STEP_EVERY);
+  }
+
+  fruitStage() {
+    return Math.floor(this.score.fruits / SPEED_STEP_EVERY);
+  }
+
   speedStage() {
-    if (this.isRush) return Math.floor(this.score.birds / SPEED_STEP_EVERY); // in Birdrush the birds set the speed
-    const stage = Math.floor(this.score.fruits / SPEED_STEP_EVERY) - SLOW_STEPS * this.powerups.slowLevel;
-    return Math.max(0, stage);
+    if (this.isRush) return Math.min(Game.TOP_STAGE, Math.floor(this.score.birds / SPEED_STEP_EVERY)); // in Birdrush the birds set the speed
+    const stage = this.fruitStage() - this.powerups.slowOffset;
+    return Math.min(Game.TOP_STAGE, Math.max(MIN_SPEED_STAGE, stage));
+  }
+
+  // A Slow: the speed goes SLOW_STEPS stages down from where it is now, and then up again as you eat
+  applySlow() {
+    const target = Math.max(MIN_SPEED_STAGE, this.speedStage() - SLOW_STEPS);
+    this.powerups.slowOffset = this.fruitStage() - target;
   }
 
   // Tick time in ms for a speed stage: starts at START_TICK_DELAY and is multiplied by SPEED_FACTOR per stage, down to MIN_TICK_DELAY
@@ -149,7 +163,7 @@ class Game {
     return Math.max(MIN_TICK_DELAY, Math.round(START_TICK_DELAY * Math.pow(SPEED_FACTOR, stage)));
   }
 
-  // The current tick time in ms. Slows can never make you slower than the starting speed
+  // The current tick time in ms. Below stage 0 (after Slows) it is slower than the starting speed
   effectiveTick() {
     return Game.tickForStage(this.speedStage());
   }
@@ -399,6 +413,7 @@ class Game {
     if (type === "shrink") this.snake.shrink(Math.max(SHRINK_MIN, Math.round(this.snake.length * SHRINK_SHARE)));
     else if (type === "star" && this.isRush) this.powerups.starTimeLeft += RUSH_STAR_DURATION;
     else this.powerups.activate(type);
+    if (type === "slow" && !this.isRush) this.applySlow();
     if (type === "star") this.spawnStarBird();
     if (type === "slow") this.startTimer(); // use the new speed right away
 

@@ -4,20 +4,33 @@
 class Hud {
   constructor() {
     this.scoreEl = document.getElementById("score");
-    this.comboEl = document.getElementById("combo");
     this.nextPointsEl = document.getElementById("next-points");
     this.nextLabelEl = document.getElementById("next-label");
+    this.stageEl = document.getElementById("stage");
   }
 
   update(game) {
     this.scoreEl.textContent = game.score.points;
-    this.comboEl.textContent = game.score.multiplier;
+    const stage = game.speedStage(); // the speed: MIN_SPEED_STAGE to Game.TOP_STAGE, you start at 0
+    this.stageEl.textContent = stage;
+    this.stageEl.style.color = Hud.stageColor(stage);
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
     this.nextLabelEl.textContent = game.isRush ? "Next Bird" : "Next Fruit";
   }
+
+  // The color of the stage number: purple when Slows have taken you below the start,
+  // then green at the start, yellow halfway and orange-red at top speed
+  static stageColor(stage) {
+    if (stage < 0) return BONUS_FRUITS.slow.color;
+    const stops = [[78, 204, 163], [255, 214, 10], [255, 107, 53]]; // green, yellow, orange-red
+    const t = Math.min(1, stage / Game.TOP_STAGE) * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(t));
+    const c = stops[i].map((f, k) => Math.round(f + (stops[i + 1][k] - f) * (t - i)));
+    return `rgb(${c.join(", ")})`;
+  }
 }
 
-// The combo counter above the board: how high your combo is. It blinks when COMBO_BLINK_MS or less
+// The combo counter above the board: how long your combo is and what it multiplies the points by. It blinks when COMBO_BLINK_MS or less
 // is left to reach the next fruit, and it is hidden when there is no combo
 class ComboMeter {
   constructor() {
@@ -32,7 +45,7 @@ class ComboMeter {
       this.el.classList.remove("blinking");
       return;
     }
-    this.label.textContent = `Combo: ${score.combo}`;
+    this.label.textContent = `Combo: ${score.combo} (x${score.multiplier})`; // length and what it multiplies by
     this.el.classList.toggle("blinking", score.comboTimeLeft <= COMBO_BLINK_MS);
   }
 }
