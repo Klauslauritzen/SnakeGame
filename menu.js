@@ -280,10 +280,19 @@ class ScoreboardView {
         ScoreboardView.fillLine(main, mainParts, board.stat);
         row.appendChild(main);
         li.appendChild(row);
+        // in the full list the date gets its own place at the bottom right of the card
+        const full = root.classList.contains("scoreboard-full");
+        const whenPart = full ? subParts.find(p => p.key === "created") : null;
         const sub = document.createElement("span");
         sub.className = "lb-sub";
-        ScoreboardView.fillLine(sub, subParts, board.stat);
+        ScoreboardView.fillLine(sub, whenPart ? subParts.filter(p => p !== whenPart) : subParts, board.stat);
         li.appendChild(sub);
+        if (whenPart) {
+          const when = document.createElement("span");
+          when.className = "lb-when";
+          when.textContent = whenPart.text;
+          li.appendChild(when);
+        }
         list.appendChild(li);
       });
     });

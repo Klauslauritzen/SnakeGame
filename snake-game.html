@@ -1674,6 +1674,202 @@ canvas.fireworks.active {
   }
 }
 
+/* ---- The full leaderboard (Top 100) as cards ----
+   Each game is a card: a rank badge on the left (gold, silver and bronze for the top 3),
+   the name with the details below it in the middle, and the stats on the right.
+   The stat the list is sorted by is a green pill. Only the full list: the short lists keep their look */
+.scoreboard-full .board-list {
+  list-style: none;
+  counter-reset: rank;
+  padding: 2px 8px 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #3f4a6b transparent;
+}
+
+.scoreboard-full .board-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scoreboard-full .board-list::-webkit-scrollbar-thumb {
+  background: #3f4a6b;
+  border-radius: 4px;
+}
+
+.scoreboard-full .board-list li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "rank name main"
+    "rank sub  when";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  height: auto;
+  min-height: 58px;
+  margin: 0 0 6px;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.scoreboard-full .board-list li::before {
+  counter-increment: rank;
+  content: counter(rank);
+  grid-area: rank;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: #c9cde0;
+  font-size: 15px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard-full .board-list li:nth-child(1)::before {
+  background: linear-gradient(160deg, #ffe066, #f4a100);
+  color: #3a2600;
+}
+
+.scoreboard-full .board-list li:nth-child(2)::before {
+  background: linear-gradient(160deg, #f1f3f8, #a9b1c4);
+  color: #2a2f3d;
+}
+
+.scoreboard-full .board-list li:nth-child(3)::before {
+  background: linear-gradient(160deg, #f0b27a, #b8682e);
+  color: #3a1d06;
+}
+
+/* the date of the game: bottom right, under the stats */
+.scoreboard-full .lb-when {
+  grid-area: when;
+  justify-self: end;
+  font-size: 12px;
+  color: #7d849e;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the name and the stats become parts of the card grid */
+.scoreboard-full .lb-row {
+  display: contents;
+}
+
+.scoreboard-full .lb-name {
+  grid-area: name;
+  font-size: 17px;
+}
+
+.scoreboard-full .lb-sub {
+  grid-area: sub;
+  font-size: 12.5px;
+  color: #9aa0b8;
+}
+
+.scoreboard-full .lb-main {
+  grid-area: main;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c9cde0;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard-full .lb-main .lb-sep {
+  display: none;
+}
+
+.scoreboard-full .lb-sub .lb-sep {
+  color: #5c6380;
+}
+
+/* the stat the list is sorted by: a pill that takes up its own space, so nothing overlaps */
+.scoreboard-full .lb-main .lb-hot {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(78, 204, 163, 0.18);
+  border: 1px solid rgba(78, 204, 163, 0.55);
+  box-shadow: none;
+  color: #7ff0c8;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.scoreboard-full .lb-sub .lb-hot {
+  padding: 0 6px;
+  box-shadow: none;
+  color: #7ff0c8;
+  background: rgba(78, 204, 163, 0.15);
+}
+
+.scoreboard-full .lb-click:hover,
+.scoreboard-full .lb-click:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(78, 204, 163, 0.35);
+}
+
+/* the game you just played */
+.scoreboard-full .lb-current,
+.scoreboard-full .lb-current.lb-click:hover {
+  background: rgba(78, 204, 163, 0.14);
+  border-color: #4ecca3;
+}
+
+/* On phones the card has room for less: the stats go on their own line under the name */
+@media (max-width: 560px) {
+  .scoreboard-full .board-list li {
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-areas:
+      "rank name"
+      "rank main"
+      "rank sub"
+      "rank when";
+    column-gap: 10px;
+    padding: 7px 10px 7px 8px;
+  }
+
+  .scoreboard-full .board-list li::before {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .scoreboard-full .lb-name {
+    font-size: 15px;
+  }
+
+  .scoreboard-full .lb-when {
+    justify-self: start;
+    font-size: 11px;
+  }
+
+  /* the details stay on one line (cut with ...), so the cards do not get too tall */
+  .scoreboard-full .lb-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .scoreboard-full .lb-main {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 12.5px;
+  }
+
+  .scoreboard-full .lb-main .lb-hot {
+    padding: 2px 8px;
+    font-size: 13px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -4588,10 +4784,19 @@ class ScoreboardView {
         ScoreboardView.fillLine(main, mainParts, board.stat);
         row.appendChild(main);
         li.appendChild(row);
+        // in the full list the date gets its own place at the bottom right of the card
+        const full = root.classList.contains("scoreboard-full");
+        const whenPart = full ? subParts.find(p => p.key === "created") : null;
         const sub = document.createElement("span");
         sub.className = "lb-sub";
-        ScoreboardView.fillLine(sub, subParts, board.stat);
+        ScoreboardView.fillLine(sub, whenPart ? subParts.filter(p => p !== whenPart) : subParts, board.stat);
         li.appendChild(sub);
+        if (whenPart) {
+          const when = document.createElement("span");
+          when.className = "lb-when";
+          when.textContent = whenPart.text;
+          li.appendChild(when);
+        }
         list.appendChild(li);
       });
     });
