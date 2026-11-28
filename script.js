@@ -7,11 +7,13 @@
 //   sprites.js    fruits and birds       renderer.js   drawing the board
 //   hud.js        panels above the board menu.js       screens, settings and pop-ups
 //   fireworks.js  fireworks              achievements.js  goals per game (saved only in the browser)
+//   video.js      board size (Video Settings in the pause menu)
 // The files are loaded in the order index.html lists them.
 
 const sound = new Sound();
 const scoreboard = new Scoreboard();
 const menu = new Menu();
+const videoSettings = new VideoSettings(); // board size, chosen under Video Settings in the pause menu
 const scoreboardView = new ScoreboardView();
 const soundButton = new SoundButton(sound, document.getElementById("sound-btn"));
 

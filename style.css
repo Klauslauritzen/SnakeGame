@@ -1430,7 +1430,9 @@ canvas.fireworks.active {
    Only during the game (body.in-game), so the menu keeps its size */
 @media (min-width: 561px) and (hover: hover) {
   body.in-game {
-    --board: clamp(400px, min(calc(100vh - 250px), calc(100vw - 80px)), 800px);
+    --board-max: clamp(400px, min(calc(100vh - 250px), calc(100vw - 80px)), 800px);
+    /* the board size from Video Settings: --board-share 0 is the old 400 px, 1 is the biggest */
+    --board: calc(400px + (var(--board-max) - 400px) * var(--board-share, 1));
   }
 
   body.in-game #game-canvas {
@@ -1614,4 +1616,53 @@ canvas.fireworks.active {
 .hud-stage .hud-value {
   min-width: 1.4em;
   text-align: center;
+}
+
+/* The pause menu has two parts: the main buttons and Video Settings. One is shown at a time */
+.pause-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pause-section.hidden {
+  display: none;
+}
+
+.pause-label {
+  margin: 0;
+  font-size: 13px;
+  color: #9aa0b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.board-sizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.board-sizes button {
+  margin: 0;
+  padding: 8px 6px;
+  font-size: 13px;
+  background: #3a3a5c;
+  color: #eee;
+}
+
+.board-sizes button:hover {
+  background: #4a4a70;
+}
+
+.board-sizes button.active {
+  background: #4ecca3;
+  color: #16213e;
+}
+
+/* The board size only changes on computers, so Video Settings is not shown on touch screens */
+@media (hover: none) and (pointer: coarse) {
+  #video-btn {
+    display: none;
+  }
 }

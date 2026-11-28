@@ -17,6 +17,16 @@ const COMBO_BLINK_MS = 3000;   // the combo meter blinks when this little time i
 const MAX_MULTIPLIER = 4;      // highest combo multiplier
 const SCOREBOARD_KEY = "snake-scoreboard";
 const NAME_KEY = "snake-player-name"; // the last name typed, so the name field is filled in next time
+
+// Video settings: how big the board is on a computer. "share" goes from the old size (400 px, 0)
+// to the biggest that fits the screen (1). Saved in the browser
+const BOARD_SIZES = [
+  { name: "Small", share: 0 },
+  { name: "Medium", share: 1 / 3 },
+  { name: "Large", share: 2 / 3 },
+  { name: "Max", share: 1 },
+];
+const BOARD_SIZE_KEY = "snake-board-size";
 const SCOREBOARD_SIZE = 5;     // entries on the short leaderboard
 // Rockets when you make the top 5 for a period. "All time" gets the big fireworks show
 const FIREWORK_ROCKETS = { day: 1, week: 2, month: 10 };

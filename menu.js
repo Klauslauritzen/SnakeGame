@@ -407,7 +407,12 @@ class Menu {
   // The pause menu on top of the board: Resume or go back to the main menu
   showPauseMenu(show) {
     this.pauseMenuEl.classList.toggle("hidden", !show);
-    if (show) document.getElementById("resume-btn").focus();
+    if (show) {
+      // always open on the main buttons, not on Video Settings
+      document.getElementById("pause-main").classList.remove("hidden");
+      document.getElementById("pause-video").classList.add("hidden");
+      document.getElementById("resume-btn").focus();
+    }
   }
 
   showGameOver(stats) {
