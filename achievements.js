@@ -44,15 +44,17 @@ class Achievements {
     const add = {
       fruits: stats.fruits,
       score: stats.score,
-      birds: stats.birds,
+      birds: stats.mode === "birdrush" ? 0 : stats.birds, // kun fugle fra det klassiske spil tæller
       length: stats.max_length || 0,
-      time: stats.time,
+      time: stats.time, // lagt sammen, men målet bruger det længste spil (bestTime)
       powerups: stats.powerups,
       games: 1,
     };
     Object.keys(add).forEach(key => {
       this.totals[key] = this.total(key) + (Number(add[key]) || 0);
     });
+    // spilletid gælder ét spil: det længste
+    this.totals.bestTime = Math.max(this.total("bestTime"), Number(stats.time) || 0);
 
     const unlocked = [];
     Achievements.DEFS.forEach(def => {
@@ -67,10 +69,12 @@ class Achievements {
 
   // Tallet vist pænt: tid som timer og minutter, ellers med punktum for hver tusinde
   static format(def, value) {
-    if (def.key === "time") {
+    if (def.key === "bestTime") {
       const h = Math.floor(value / 3600);
       const m = Math.floor((value % 3600) / 60);
-      return h > 0 ? `${h} t ${m} min` : `${m} min`;
+      const s = value % 60;
+      if (h > 0) return `${h} t ${m} min`;
+      return s > 0 ? `${m}:${String(s).padStart(2, "0")} min` : `${m} min`;
     }
     return value.toLocaleString("da-DK");
   }
@@ -85,15 +89,16 @@ Achievements.TIERS = [
   { name: "Diamant", color: "#b9f2ff", icon: "💎", hidden: true },
 ];
 
-// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant (alle spil lagt sammen)
+// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant.
+// Alle lægges sammen over alle spil, undtagen Udholdenhed, som er det længste enkelte spil
 Achievements.DEFS = [
   { key: "fruits", title: "Frugtsamler", what: "frugter i alt", tiers: [25, 50, 100, 500, 1000] },
   { key: "score", title: "Pointjæger", what: "point i alt", tiers: [5000, 10000, 25000, 100000, 500000] },
-  { key: "birds", title: "Fuglefænger", what: "fugle spist i alt", tiers: [10, 30, 75, 300, 750] },
+  { key: "birds", title: "Fuglefænger", what: "fugle i alt (kun klassisk)", tiers: [10, 25, 50, 250, 1000] },
   { key: "length", title: "Kæmpeslange", what: "led (længste slange i hvert spil, lagt sammen)", tiers: [50, 100, 250, 1000, 2500] },
-  { key: "time", title: "Udholdenhed", what: "spilletid i alt", tiers: [300, 900, 3600, 18000, 36000] },
-  { key: "powerups", title: "Power-up samler", what: "power-ups i alt", tiers: [10, 30, 75, 300, 750] },
-  { key: "games", title: "Stamgæst", what: "spil spillet", tiers: [5, 20, 50, 200, 500] },
+  { key: "bestTime", title: "Udholdenhed", what: "i dit længste spil", tiers: [240, 450, 900, 1800, 3600] },
+  { key: "powerups", title: "Power-up samler", what: "power-ups i alt", tiers: [25, 75, 200, 750, 2000] },
+  { key: "games", title: "Stamgæst", what: "spil spillet", tiers: [20, 50, 100, 1000, 5000] },
 ];
 
 // Vinduet med alle mål og beskeden på game over-skærmen
@@ -137,7 +142,7 @@ class AchievementsView {
 
       const text = document.createElement("span");
       text.className = "ach-text";
-      const have = `${Achievements.format(def, value)} ${def.key === "time" ? "spilletid i alt" : def.what}`;
+      const have = `${Achievements.format(def, value)} ${def.what}`;
       if (next == null) text.textContent = `${have} · alle trin nået!`;
       else if (nextTier.hidden) text.textContent = `${have} · næste: ??? (skjult)`;
       else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}`;

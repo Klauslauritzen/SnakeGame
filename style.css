@@ -862,6 +862,16 @@ canvas.fireworks.active {
   font-weight: bold;
 }
 
+#gameover-screen .scoreboard,
+#gameover-screen .new-achievements {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#gameover-screen .new-achievements {
+  max-width: 460px;
+}
+
 #gameover-screen {
   background: #22223b;
   padding: 24px 30px;
@@ -892,7 +902,10 @@ canvas.fireworks.active {
 
 /* Detaljer om et spil: længden og power-ups med tegning og antal */
 .game-details {
-  margin: 4px 0 8px;
+  box-sizing: border-box;
+  width: 460px; /* samme bredde som top-listen, så game over-skærmen ikke bliver bredere */
+  max-width: 100%;
+  margin: 4px auto 8px;
   font-size: 13px;
   color: #bbb;
 }
@@ -901,23 +914,28 @@ canvas.fireworks.active {
   margin: 0 0 4px;
 }
 
+/* tre power-ups pr. linje i pæne kolonner */
 .details-powerups {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 8px;
 }
 
 .details-pu {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
   color: #eee;
 }
 
 .details-pu canvas {
+  flex: none;
   width: 22px;
   height: 22px;
+  margin: 0; /* den generelle canvas-regel centrerer med auto-margin */
 }
 
 /* power-ups man ikke fik, står svagere */
