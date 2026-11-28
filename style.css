@@ -915,17 +915,31 @@ canvas.fireworks.active {
 }
 
 /* tre power-ups pr. linje i pæne kolonner */
-.details-powerups {
+/* Tal og power-ups i tre lige brede kolonner. Hvert felt starter i venstre side af sin kolonne,
+   så ikonerne står præcis over hinanden, også mellem de to gitre */
+.details-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px 8px;
+  width: 400px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding-left: 22px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.details-powerups {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #3a3a5c;
 }
 
 .details-pu {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 5px;
   min-width: 0;
   white-space: nowrap;
   color: #eee;
@@ -1104,6 +1118,22 @@ canvas.fireworks.active {
 
   #gameover-screen p {
     margin: 4px 0;
+  }
+
+  /* tal og power-ups: lidt mindre, så tre kolonner kan være på en smal skærm */
+  .details-grid {
+    padding-left: 4px;
+    gap: 3px 4px;
+    font-size: 11px;
+  }
+
+  .details-pu {
+    gap: 3px;
+  }
+
+  .details-pu canvas {
+    width: 18px;
+    height: 18px;
   }
 
   /* Spil igen og Tilbage til menu ved siden af hinanden, i fuld bredde */

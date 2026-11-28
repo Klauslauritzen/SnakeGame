@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Snake</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <!-- Lyd til/fra: altid synlig i hjørnet -->
@@ -183,7 +183,7 @@
     <div id="gameover-screen" class="screen hidden">
       <h2>Game Over</h2>
       <p>Du fik <span id="final-score">0</span> point og <span id="final-fruits">0</span> frugter</p>
-      <p id="final-stats" class="final-stats"></p>
+      <div id="final-stats" class="game-details"></div>
       <div id="final-details" class="game-details"></div>
       <p id="new-achievements" class="new-achievements hidden" data-open="achievements-modal"></p>
       <div class="scoreboard">
@@ -232,7 +232,7 @@
   <div class="modal-box game-box">
     <h3 id="detail-title"></h3>
     <p id="detail-when" class="game-when"></p>
-    <p id="detail-numbers" class="final-stats"></p>
+    <div id="detail-numbers" class="game-details"></div>
     <div id="detail-body" class="game-details"></div>
     <button data-close="game-modal">Luk</button>
   </div>
@@ -241,22 +241,22 @@
 <!-- Fyrværkeri: dækker hele siden, ligger øverst og tager ikke imod klik -->
 <canvas id="fireworks" class="fireworks"></canvas>
 
-<!-- ?v=15 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
-<script src="config.js?v=15"></script>
-<script src="sound.js?v=15"></script>
-<script src="effects.js?v=15"></script>
-<script src="score.js?v=15"></script>
-<script src="scoreboard.js?v=15"></script>
-<script src="snake.js?v=15"></script>
-<script src="birds.js?v=15"></script>
-<script src="powerups.js?v=15"></script>
-<script src="sprites.js?v=15"></script>
-<script src="renderer.js?v=15"></script>
-<script src="hud.js?v=15"></script>
-<script src="fireworks.js?v=15"></script>
-<script src="achievements.js?v=15"></script>
-<script src="menu.js?v=15"></script>
-<script src="game.js?v=15"></script>
-<script src="script.js?v=15"></script>
+<!-- ?v=16 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
+<script src="config.js?v=16"></script>
+<script src="sound.js?v=16"></script>
+<script src="effects.js?v=16"></script>
+<script src="score.js?v=16"></script>
+<script src="scoreboard.js?v=16"></script>
+<script src="snake.js?v=16"></script>
+<script src="birds.js?v=16"></script>
+<script src="powerups.js?v=16"></script>
+<script src="sprites.js?v=16"></script>
+<script src="renderer.js?v=16"></script>
+<script src="hud.js?v=16"></script>
+<script src="fireworks.js?v=16"></script>
+<script src="achievements.js?v=16"></script>
+<script src="menu.js?v=16"></script>
+<script src="game.js?v=16"></script>
+<script src="script.js?v=16"></script>
 </body>
 </html>

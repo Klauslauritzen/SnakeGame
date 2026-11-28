@@ -20,15 +20,93 @@ class ScoreboardView {
 
   // Detaljerne om et spil: slangens længde og en lille tegning af hver power-up med antal.
   // Bruges på game over-skærmen og i vinduet, der åbnes, når man klikker på et spil i top-listen
+  // Et lille ikon (22 x 22) til en stat. Frugter, fugle og power-ups bruger spillets egne tegninger
+  static statIcon(kind) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 22;
+    canvas.height = 22;
+    const c = canvas.getContext("2d");
+    const emoji = { score: "🏆", time: "⏱️" }[kind];
+    if (emoji) {
+      c.font = "15px sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(emoji, 11, 12);
+    } else if (kind === "length") {
+      // en lille grøn slange i en bue med hoved og øje
+      c.strokeStyle = "#4ecca3";
+      c.lineWidth = 4;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(3, 17);
+      c.quadraticCurveTo(7, 9, 11, 14);
+      c.quadraticCurveTo(14, 18, 16, 8);
+      c.stroke();
+      c.fillStyle = "#4ecca3";
+      c.beginPath();
+      c.arc(16.5, 6.5, 3.5, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#1a1a2e";
+      c.beginPath();
+      c.arc(17.5, 5.5, 1, 0, Math.PI * 2);
+      c.fill();
+    } else if (kind === "combo") {
+      c.fillStyle = "#4ecca3";
+      c.beginPath();
+      c.arc(11, 11, 9, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#1a1a2e";
+      c.font = "bold 9px 'Courier New', monospace";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("x4", 11, 11.5);
+    } else if (kind === "birds") {
+      c.translate(11, 11);
+      c.scale(0.7, 0.7);
+      Sprites.bird(c, "red", 0, 0);
+    } else {
+      const sprite = { fruits: "apple", specials: "pear", powerups: "star" }[kind] || kind;
+      c.translate(0.5, 1);
+      Sprites.fruit(c, sprite, 10.5, 10);
+    }
+    return canvas;
+  }
+
+  // Ét felt i et gitter: ikon og tekst. dim gør det svagt (fx en power-up man ikke fik)
+  static statItem(kind, text, dim = false) {
+    const item = document.createElement("span");
+    item.className = dim ? "details-pu details-none" : "details-pu";
+    const label = document.createElement("span");
+    label.textContent = text;
+    item.append(ScoreboardView.statIcon(kind), label);
+    return item;
+  }
+
+  // Tallene for et spil med ikoner i tre kolonner. withMain tager point og frugter med (de står allerede øverst på game over)
+  static fillStats(el, entry, withMain = false) {
+    el.replaceChildren();
+    const rush = entry.mode === "birdrush";
+    const items = [];
+    if (withMain) items.push(["score", `${entry.score} point`]);
+    if (withMain && !rush) items.push(["fruits", `${entry.fruits} frugter`]);
+    items.push(["combo", `${entry.combo} combo`]);
+    items.push(["time", ScoreboardView.formatTime(entry.time)]);
+    items.push(["birds", `${entry.birds} fugle`]);
+    if (!rush) items.push(["powerups", `${entry.powerups} power-ups`]);
+    if (!rush) items.push(["specials", `${entry.specials} special`]);
+    if (entry.max_length != null) {
+      items.push(["length", `Længst ${entry.max_length}`]);
+      items.push(["length", `Til sidst ${entry.end_length}`]);
+    }
+    const grid = document.createElement("div");
+    grid.className = "details-grid";
+    items.forEach(([kind, text]) => grid.appendChild(ScoreboardView.statItem(kind, text)));
+    el.appendChild(grid);
+  }
+
   static fillDetails(el, entry) {
     el.replaceChildren();
-    const lengths = document.createElement("p");
-    lengths.className = "details-lengths";
-    lengths.textContent = entry.max_length == null
-      ? "Længden blev ikke gemt for dette spil"
-      : `Længst: ${entry.max_length} led · Til sidst: ${entry.end_length} led`;
-    el.appendChild(lengths);
-
+    if (entry.mode === "birdrush") return; // Birdrush har kun stjernen
     if (entry.powerup_counts == null) {
       const none = document.createElement("p");
       none.className = "details-lengths";
@@ -37,21 +115,11 @@ class ScoreboardView {
       return;
     }
     const list = document.createElement("div");
-    list.className = "details-powerups";
+    list.className = "details-grid details-powerups";
     POWERUP_TYPES.forEach(type => {
       const n = entry.powerup_counts[type] || 0;
-      const item = document.createElement("span");
-      item.className = n > 0 ? "details-pu" : "details-pu details-none";
+      const item = ScoreboardView.statItem(type, `${POWERUP_LABELS[type]} ${n}`, n === 0);
       item.title = POWERUP_LABELS[type];
-      const canvas = document.createElement("canvas");
-      canvas.width = 22;
-      canvas.height = 22;
-      const c = canvas.getContext("2d");
-      c.translate(0.5, 1);
-      Sprites.fruit(c, type, 10.5, 10);
-      const text = document.createElement("span");
-      text.textContent = `${POWERUP_LABELS[type]} ${n}`;
-      item.append(canvas, text);
       list.appendChild(item);
     });
     el.appendChild(list);
@@ -326,7 +394,7 @@ class Menu {
   showGameOver(stats) {
     this.finalScoreEl.textContent = stats.score;
     this.finalFruitsEl.textContent = stats.fruits;
-    this.finalStatsEl.textContent = `Længste combo: ${stats.combo}\n${ScoreboardView.describe(stats)[1]}`;
+    ScoreboardView.fillStats(this.finalStatsEl, stats);
     ScoreboardView.fillDetails(this.finalDetailsEl, stats);
     document.body.classList.remove("in-game");
     this.showScreen("gameover");
@@ -340,8 +408,7 @@ class Menu {
     document.getElementById("detail-when").textContent = entry.created > 0
       ? `${where} · sluttede ${ScoreboardView.formatWhen(entry.created)}`
       : where;
-    const [main, sub] = ScoreboardView.describe({ ...entry, created: 0 });
-    document.getElementById("detail-numbers").textContent = `${main}\n${sub}`;
+    ScoreboardView.fillStats(document.getElementById("detail-numbers"), entry, true);
     ScoreboardView.fillDetails(document.getElementById("detail-body"), entry);
     this.setModal("game-modal", true);
   }
