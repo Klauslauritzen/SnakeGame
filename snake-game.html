@@ -1439,7 +1439,7 @@ canvas.fireworks.active {
   body.in-game {
     --board-max: clamp(400px, min(calc(100vh - 250px), calc(100vw - 80px)), 800px);
     /* the board size from Video Settings: --board-share 0 is the old 400 px, 1 is the biggest */
-    --board: calc(400px + (var(--board-max) - 400px) * var(--board-share, 1));
+    --board: calc(400px + (var(--board-max) - 400px) * var(--board-share, 0.6667));
   }
 
   body.in-game #game-canvas {
@@ -1975,6 +1975,7 @@ const BOARD_SIZES = [
   { name: "Max", share: 1 },
 ];
 const BOARD_SIZE_KEY = "snake-board-size";
+const DEFAULT_BOARD_SIZE = 2; // Large, until the player picks something else (the choice is then remembered)
 const SCOREBOARD_SIZE = 5;     // entries on the short leaderboard
 // Rockets when you make the top 5 for a period. "All time" gets the big fireworks show
 const FIREWORK_ROCKETS = { day: 1, week: 2, month: 10 };
@@ -4849,7 +4850,7 @@ class Menu {
 // It is set as the CSS variable --board-share, which style.css uses to work out the board size
 class VideoSettings {
   constructor() {
-    this.sizeIndex = BOARD_SIZES.length - 1; // Max, unless something else is saved
+    this.sizeIndex = DEFAULT_BOARD_SIZE; // unless the player has picked a size before
     try {
       const saved = Number(localStorage.getItem(BOARD_SIZE_KEY));
       if (localStorage.getItem(BOARD_SIZE_KEY) !== null && BOARD_SIZES[saved]) this.sizeIndex = saved;

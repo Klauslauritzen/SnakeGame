@@ -27,6 +27,7 @@ const BOARD_SIZES = [
   { name: "Max", share: 1 },
 ];
 const BOARD_SIZE_KEY = "snake-board-size";
+const DEFAULT_BOARD_SIZE = 2; // Large, until the player picks something else (the choice is then remembered)
 const SCOREBOARD_SIZE = 5;     // entries on the short leaderboard
 // Rockets when you make the top 5 for a period. "All time" gets the big fireworks show
 const FIREWORK_ROCKETS = { day: 1, week: 2, month: 10 };

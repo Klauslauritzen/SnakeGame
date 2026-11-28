@@ -3,7 +3,7 @@
 // It is set as the CSS variable --board-share, which style.css uses to work out the board size
 class VideoSettings {
   constructor() {
-    this.sizeIndex = BOARD_SIZES.length - 1; // Max, unless something else is saved
+    this.sizeIndex = DEFAULT_BOARD_SIZE; // unless the player has picked a size before
     try {
       const saved = Number(localStorage.getItem(BOARD_SIZE_KEY));
       if (localStorage.getItem(BOARD_SIZE_KEY) !== null && BOARD_SIZES[saved]) this.sizeIndex = saved;

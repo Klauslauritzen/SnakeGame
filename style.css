@@ -1432,7 +1432,7 @@ canvas.fireworks.active {
   body.in-game {
     --board-max: clamp(400px, min(calc(100vh - 250px), calc(100vw - 80px)), 800px);
     /* the board size from Video Settings: --board-share 0 is the old 400 px, 1 is the biggest */
-    --board: calc(400px + (var(--board-max) - 400px) * var(--board-share, 1));
+    --board: calc(400px + (var(--board-max) - 400px) * var(--board-share, 0.6667));
   }
 
   body.in-game #game-canvas {
