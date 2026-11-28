@@ -70,6 +70,8 @@ class Game {
       // ingen æbler: fuglene er der fra start, og stjernerne kommer med jævne mellemrum
       this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
       for (let i = 0; i < RUSH_START_BIRDS; i++) this.spawnBird();
+      // og der ligger en stjerne fra start, så man kan komme i gang (uden den ekstra fugl, stjernen ellers giver)
+      this.powerups.spawn(this.randomFreeCell(), true, "star");
     } else {
       this.placeApple();
     }

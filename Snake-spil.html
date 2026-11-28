@@ -1507,7 +1507,7 @@ canvas.fireworks.active {
           </div>
 
           <p class="rules-note">Power-ups kan stacke og giver ingen point.</p>
-          <p class="rules-note"><b>Birdrush:</b> Ingen frugter, kun fugle og stjerner. Tag en stjerne, så kan du spise fugle i 10 sekunder. Uden stjerne slår fuglene dig ihjel. For hver fugl du spiser, kommer der nye fugle hurtigere, og for hver 5. bliver du hurtigere. Slangen er altid 5 led.</p>
+          <p class="rules-note"><b>Birdrush:</b> Ingen frugter, kun fugle og stjerner. Der ligger en stjerne fra start. Tag en stjerne, så kan du spise fugle i 10 sekunder. Uden stjerne slår fuglene dig ihjel. For hver fugl du spiser, kommer der nye fugle hurtigere, og for hver 5. bliver du hurtigere. Slangen er altid 5 led.</p>
           <button id="rules-close" data-close="rules-modal">Luk</button>
         </div>
       </div>
@@ -1607,7 +1607,7 @@ canvas.fireworks.active {
 <!-- Fyrværkeri: dækker hele siden, ligger øverst og tager ikke imod klik -->
 <canvas id="fireworks" class="fireworks"></canvas>
 
-<!-- ?v=17 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
+<!-- ?v=18 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
 <script>
 // ---- Konstanter for hele spillet ----
 
@@ -4395,6 +4395,8 @@ class Game {
       // ingen æbler: fuglene er der fra start, og stjernerne kommer med jævne mellemrum
       this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
       for (let i = 0; i < RUSH_START_BIRDS; i++) this.spawnBird();
+      // og der ligger en stjerne fra start, så man kan komme i gang (uden den ekstra fugl, stjernen ellers giver)
+      this.powerups.spawn(this.randomFreeCell(), true, "star");
     } else {
       this.placeApple();
     }
