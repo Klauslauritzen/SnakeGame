@@ -1587,7 +1587,7 @@ canvas.fireworks.active {
 <div id="achievements-modal" class="modal hidden">
   <div class="modal-box">
     <h3>🏆 Achievements</h3>
-    <p class="rules-note">Tæller alle dine spil sammen i denne browser. Platin og diamant er skjulte, til du når dem.</p>
+    <p class="rules-note">Hvert mål skal klares i ét spil. Platin og diamant er skjulte, til du når dem. Gemmes i denne browser.</p>
     <div id="achievements-list" class="ach-list"></div>
     <button data-close="achievements-modal">Luk</button>
   </div>
@@ -1607,7 +1607,7 @@ canvas.fireworks.active {
 <!-- Fyrværkeri: dækker hele siden, ligger øverst og tager ikke imod klik -->
 <canvas id="fireworks" class="fireworks"></canvas>
 
-<!-- ?v=18 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
+<!-- ?v=19 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
 <script>
 // ---- Konstanter for hele spillet ----
 
@@ -1701,7 +1701,7 @@ const TOP_SPEED_FRUITS = 45;   // så mange frugter før man når topfarten
 const SPEED_FACTOR = Math.pow(MIN_TICK_DELAY / START_TICK_DELAY, SPEED_STEP_EVERY / TOP_SPEED_FRUITS);
 
 // Achievements gemmes kun i browseren under denne nøgle
-const ACHIEVEMENTS_KEY = "snake-achievements";
+const ACHIEVEMENTS_KEY = "snake-achievements-v2"; // v2: målene gælder ét spil (v1 lagde alle spil sammen)
 
 // Birdrush: kun fugle og stjerner. Slangen vokser ikke, men bliver hurtigere, og der kommer flere og flere fugle
 const RUSH_START_LENGTH = 5;          // slangen er så lang hele spillet
@@ -3402,12 +3402,15 @@ class Fireworks {
     this.launchIn = 0;  // ms til næste raket
     this.interval = 500;
     this.rocketsLeft = null; // med et fast antal raketter: hvor mange der mangler. null = så længe timeLeft varer
-    this.label = null;       // tekst som "TOP 3", som den første raket skriver på himlen
+    this.labels = [];        // tekster der skal skrives på himlen, fx { text: "TOP 3" } eller { text: "Pointjæger", medal: "🥇" }
+    this.labelIn = 0;        // ms til næste tekst-raket (de kommer med lidt afstand, så de ikke står oven i hinanden)
+    this.medals = [];        // medaljer der står over en tekst
   }
 
   // rank er placeringen (1 er bedst). En 1. plads giver mere og længere fyrværkeri.
-  // Med count sendes præcis så mange raketter op i stedet. Med label skriver den første raket teksten på himlen
-  start(rank, { count = null, label = null } = {}) {
+  // Med count sendes præcis så mange raketter op i stedet. Med label skriver den første raket teksten på himlen,
+  // og labels er flere tekster (med medalje), som kommer bagefter
+  start(rank, { count = null, label = null, labels = [] } = {}) {
     // har man bedt computeren om at undgå animationer, springer vi det over
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     this.resize();
@@ -3416,7 +3419,9 @@ class Fireworks {
     this.active = true;
     this.canvas.classList.add("active");
     this.rocketsLeft = count;
-    this.label = label;
+    this.labels = [...(label ? [{ text: label }] : []), ...labels];
+    this.labelIn = 0;
+    this.medals = [];
     this.timeLeft = count ? Infinity : rank === 1 ? 7000 : 4500;
     this.interval = count ? 450 : rank === 1 ? 260 : 520;
     this.launchIn = 0;
@@ -3429,7 +3434,8 @@ class Fireworks {
     this.sparks = [];
     this.timeLeft = 0;
     this.rocketsLeft = null;
-    this.label = null;
+    this.labels = [];
+    this.medals = [];
     this.canvas.classList.remove("active");
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
@@ -3439,6 +3445,17 @@ class Fireworks {
     const root = document.documentElement;
     this.canvas.width = (root && root.clientWidth) || window.innerWidth || 800;
     this.canvas.height = (root && root.clientHeight) || window.innerHeight || 600;
+  }
+
+  // Kun tekst-raketter (fx achievements), med et par almindelige raketter omkring.
+  // Kører fyrværkeriet allerede, kommer teksterne bare i køen
+  celebrate(labels) {
+    if (labels.length === 0) return;
+    if (this.active) {
+      this.labels.push(...labels);
+      return;
+    }
+    this.start(2, { count: 2 + labels.length, labels });
   }
 
   launch() {
@@ -3455,10 +3472,11 @@ class Fireworks {
   }
 
   // Raketten med tekst: går lige op midt på skærmen og springer ud til teksten
-  launchLabel(text) {
+  launchLabel({ text, medal = null }) {
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const targetY = h * 0.28;
+    // med medalje springer den lidt længere nede, så medaljen over teksten kan være på skærmen
+    const targetY = medal ? Math.max(h * 0.28, this.labelSize(text) * 2.2) : h * 0.28;
     this.rockets.push({
       x: w / 2,
       y: h,
@@ -3466,12 +3484,19 @@ class Fireworks {
       vy: -(h - targetY) / 1000,
       hue: 48, // guld
       label: text,
+      medal,
     });
   }
 
   // Punkterne i teksten: teksten tegnes på et lille lærred, og hver n'te lysende pixel bliver til en gnist
+  // Skriftens størrelse: så stor som muligt, men en lang tekst skal stadig kunne være på skærmen
+  labelSize(text) {
+    const w = this.canvas.width;
+    return Math.round(Math.min(w * 0.17, 120, (w * 0.9) / (text.length * 0.62)));
+  }
+
   labelPoints(text, cx, cy) {
-    const size = Math.round(Math.min(this.canvas.width * 0.17, 120));
+    const size = this.labelSize(text);
     const off = document.createElement("canvas");
     const octx = off.getContext("2d");
     octx.font = `bold ${size}px "Courier New", monospace`;
@@ -3496,6 +3521,12 @@ class Fireworks {
 
   // Tekst-raketten springer: gnisterne flyver ud fra raketten og lægger sig, så de danner teksten
   explodeLabel(rocket) {
+    // medaljen står over teksten og vokser lidt frem
+    if (rocket.medal) {
+      const size = this.labelSize(rocket.label);
+      const medalSize = Math.max(40, size * 0.85);
+      this.medals.push({ emoji: rocket.medal, x: rocket.x, y: rocket.y - size * 0.55 - medalSize * 0.55, size: medalSize, age: 0, life: 3000 });
+    }
     this.labelPoints(rocket.label, rocket.x, rocket.y).forEach(p => {
       const hue = 40 + Math.random() * 20;
       this.sparks.push({
@@ -3555,20 +3586,26 @@ class Fireworks {
 
     this.timeLeft -= dt;
     if (this.rocketsLeft === 0) this.timeLeft = 0; // alle raketter er sendt op
+    // teksterne kommer først og med 3 sekunders afstand, så hver står færdig, før den næste kommer
+    this.labelIn -= dt;
+    if (this.labels.length > 0 && this.labelIn <= 0) {
+      this.launchLabel(this.labels.shift());
+      this.labelIn = 3200;
+    }
     if (this.timeLeft > 0) {
       this.launchIn -= dt;
       if (this.launchIn <= 0) {
-        // teksten kommer først, så den står færdig, mens de andre raketter springer
-        if (this.label) {
-          this.launchLabel(this.label);
-          this.label = null;
-        } else {
-          this.launch();
-          if (this.rocketsLeft !== null) this.rocketsLeft -= 1;
-        }
+        this.launch();
+        if (this.rocketsLeft !== null) this.rocketsLeft -= 1;
         this.launchIn = this.interval * (0.6 + Math.random() * 0.8);
       }
     }
+
+    this.medals.forEach(m => {
+      m.age += dt;
+      m.life -= dt;
+    });
+    this.medals = this.medals.filter(m => m.life > 0);
 
     this.rockets.forEach(r => {
       r.y += r.vy * dt;
@@ -3601,7 +3638,8 @@ class Fireworks {
     });
     this.sparks = this.sparks.filter(s => s.life > 0);
 
-    if (this.timeLeft <= 0 && this.rockets.length === 0 && this.sparks.length === 0) {
+    const waiting = this.labels.length > 0 || this.medals.length > 0;
+    if (this.timeLeft <= 0 && !waiting && this.rockets.length === 0 && this.sparks.length === 0) {
       this.stop();
       return;
     }
@@ -3623,6 +3661,17 @@ class Fireworks {
       ctx.fill();
     });
 
+    // medaljerne: toner frem, vokser lidt og toner ud igen sammen med teksten
+    this.medals.forEach(m => {
+      const appear = Math.min(1, m.age / 400);
+      ctx.globalAlpha = Math.min(appear, m.life / 700, 1);
+      ctx.font = `${Math.round(m.size * (0.6 + 0.4 * appear))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(m.emoji, m.x, m.y);
+      ctx.globalAlpha = 1;
+    });
+
     this.sparks.forEach(s => {
       const fade = Math.min(1, s.life / 700);
       ctx.fillStyle = `rgba(${s.color}, ${fade})`;
@@ -3635,21 +3684,22 @@ class Fireworks {
 
 </script>
 <script>
-// ---- Achievements: mål der tæller sammen over alle dine spil. Gemmes kun i browseren (localStorage) ----
-// Hvert mål har fem trin: bronze, sølv og guld kan man se, platin og diamant er skjulte, til man når dem
+// ---- Achievements: mål der skal klares i ét spil. Gemmes kun i browseren (localStorage) ----
+// Hvert mål har fem trin: bronze, sølv og guld kan man se, platin og diamant er skjulte, til man når dem.
+// Man får hvert trin én gang: beskeden og fyrværkeriet kommer kun det spil, hvor man når det første gang
 class Achievements {
   constructor() {
     const data = this.load();
-    this.totals = data.totals; // fx { fruits: 120, score: 34000, ... }
-    this.reached = data.reached; // højeste trin nået for hvert mål (-1 = intet endnu), fx { fruits: 2 }
+    this.best = data.best;       // bedste tal i ét spil for hvert mål, fx { score: 12000 }
+    this.reached = data.reached; // højeste trin nået for hvert mål (-1 = intet endnu), fx { score: 1 }
   }
 
   load() {
-    const empty = { totals: {}, reached: {} };
+    const empty = { best: {}, reached: {} };
     try {
       const data = JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY));
       if (!data || typeof data !== "object") return empty;
-      return { totals: data.totals || {}, reached: data.reached || {} };
+      return { best: data.best || {}, reached: data.reached || {} };
     } catch (e) {
       return empty;
     }
@@ -3657,67 +3707,70 @@ class Achievements {
 
   save() {
     try {
-      localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({ totals: this.totals, reached: this.reached }));
+      localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({ best: this.best, reached: this.reached }));
     } catch (e) {
       // localStorage utilgængelig: målene gælder så kun indtil siden lukkes
     }
   }
 
-  total(key) {
-    return this.totals[key] || 0;
+  bestOf(key) {
+    return this.best[key] || 0;
   }
 
-  // Højeste trin nået for et mål (0 = bronze ... 4 = diamant), eller -1
-  levelOf(def) {
+  // Højeste trin et tal giver for et mål (0 = bronze ... 4 = diamant), eller -1
+  static levelFor(def, value) {
     let level = -1;
     def.tiers.forEach((goal, i) => {
-      if (this.total(def.key) >= goal) level = i;
+      if (value >= goal) level = i;
     });
     return level;
   }
 
-  // Lægger et færdigt spil til. Returnerer de trin, man lige har nået: [{ def, tier }]
+  levelOf(def) {
+    return this.reached[def.key] ?? -1;
+  }
+
+  // Et færdigt spil. Returnerer de mål, hvor man lige har nået et nyt trin: [{ def, tier }] (højeste nye trin pr. mål)
   record(stats) {
-    const add = {
+    const classic = stats.mode !== "birdrush";
+    const values = {
       fruits: stats.fruits,
       score: stats.score,
-      birds: stats.mode === "birdrush" ? 0 : stats.birds, // kun fugle fra det klassiske spil tæller
+      combo: stats.combo,
+      birds: classic ? stats.birds : 0, // kun fugle fra det klassiske spil tæller
       length: stats.max_length || 0,
-      time: stats.time, // lagt sammen, men målet bruger det længste spil (bestTime)
+      time: stats.time,
       powerups: stats.powerups,
-      games: 1,
     };
-    Object.keys(add).forEach(key => {
-      this.totals[key] = this.total(key) + (Number(add[key]) || 0);
-    });
-    // spilletid gælder ét spil: det længste
-    this.totals.bestTime = Math.max(this.total("bestTime"), Number(stats.time) || 0);
 
     const unlocked = [];
     Achievements.DEFS.forEach(def => {
-      const before = this.reached[def.key] ?? -1;
-      const now = this.levelOf(def);
-      for (let tier = before + 1; tier <= now; tier++) unlocked.push({ def, tier });
-      this.reached[def.key] = Math.max(before, now);
+      const value = Number(values[def.key]) || 0;
+      this.best[def.key] = Math.max(this.bestOf(def.key), value);
+      const before = this.levelOf(def);
+      const now = Achievements.levelFor(def, value);
+      if (now > before) {
+        this.reached[def.key] = now;
+        unlocked.push({ def, tier: now });
+      }
     });
     this.save();
     return unlocked;
   }
 
-  // Tallet vist pænt: tid som timer og minutter, ellers med punktum for hver tusinde
+  // Tallet vist pænt: tid som minutter og sekunder, ellers med punktum for hver tusinde
   static format(def, value) {
-    if (def.key === "bestTime") {
-      const h = Math.floor(value / 3600);
-      const m = Math.floor((value % 3600) / 60);
+    if (def.key === "time") {
+      const m = Math.floor(value / 60);
       const s = value % 60;
-      if (h > 0) return `${h} t ${m} min`;
       return s > 0 ? `${m}:${String(s).padStart(2, "0")} min` : `${m} min`;
     }
     return value.toLocaleString("da-DK");
   }
 }
 
-// Trinnene. hidden betyder, at man ikke kan se målet, før man har nået det
+// Trinnene. hidden betyder, at man ikke kan se målet, før man har nået det.
+// Fra guld og op skriver en raket målets navn på himlen med medaljen over
 Achievements.TIERS = [
   { name: "Bronze", color: "#cd7f32", icon: "🥉" },
   { name: "Sølv", color: "#c0c0c0", icon: "🥈" },
@@ -3725,17 +3778,17 @@ Achievements.TIERS = [
   { name: "Platin", color: "#a0e7e5", icon: "💠", hidden: true },
   { name: "Diamant", color: "#b9f2ff", icon: "💎", hidden: true },
 ];
+Achievements.ROCKET_FROM_TIER = 2; // guld
 
-// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant.
-// Alle lægges sammen over alle spil, undtagen Udholdenhed, som er det længste enkelte spil
+// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant, i ét spil
 Achievements.DEFS = [
-  { key: "fruits", title: "Frugtsamler", what: "frugter i alt", tiers: [25, 50, 100, 500, 1000] },
-  { key: "score", title: "Pointjæger", what: "point i alt", tiers: [5000, 10000, 25000, 100000, 500000] },
-  { key: "birds", title: "Fuglefænger", what: "fugle i alt (kun klassisk)", tiers: [10, 25, 50, 250, 1000] },
-  { key: "length", title: "Kæmpeslange", what: "led (længste slange i hvert spil, lagt sammen)", tiers: [50, 100, 250, 1000, 2500] },
-  { key: "bestTime", title: "Udholdenhed", what: "i dit længste spil", tiers: [240, 450, 900, 1800, 3600] },
-  { key: "powerups", title: "Power-up samler", what: "power-ups i alt", tiers: [25, 75, 200, 750, 2000] },
-  { key: "games", title: "Stamgæst", what: "spil spillet", tiers: [20, 50, 100, 1000, 5000] },
+  { key: "score", title: "Pointjæger", what: "point", tiers: [5000, 10000, 25000, 50000, 75000] },
+  { key: "fruits", title: "Frugtsamler", what: "frugter", tiers: [25, 50, 100, 125, 150] },
+  { key: "combo", title: "Combomester", what: "i combo", tiers: [10, 25, 50, 75, 100] },
+  { key: "birds", title: "Fuglefænger", what: "fugle (kun klassisk)", tiers: [3, 6, 10, 15, 25] },
+  { key: "length", title: "Kæmpeslange", what: "led lang", tiers: [25, 50, 100, 125, 150] },
+  { key: "time", title: "Udholdenhed", what: "spilletid", tiers: [240, 450, 900, 1800, 3600] },
+  { key: "powerups", title: "Power-up samler", what: "power-ups", tiers: [5, 10, 15, 20, 30] },
 ];
 
 // Vinduet med alle mål og beskeden på game over-skærmen
@@ -3746,13 +3799,13 @@ class AchievementsView {
     this.newEl = document.getElementById("new-achievements");
   }
 
-  // Alle mål med trin, tal og en bjælke frem mod næste trin. Skjulte trin står som "?", til de er nået
+  // Alle mål med trin, dit bedste spil og en bjælke frem mod næste trin. Skjulte trin står som "?", til de er nået
   render() {
     const a = this.achievements;
     this.listEl.replaceChildren();
     Achievements.DEFS.forEach(def => {
       const level = a.levelOf(def);
-      const value = a.total(def.key);
+      const value = a.bestOf(def.key);
       const card = document.createElement("div");
       card.className = "ach-card";
       if (level >= 0) card.style.setProperty("--tier", Achievements.TIERS[level].color);
@@ -3766,24 +3819,6 @@ class AchievementsView {
       tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Ikke nået endnu";
       head.append(title, tierText);
 
-      // næste mål: et skjult trin viser ikke sit tal
-      const next = def.tiers[level + 1];
-      const nextTier = Achievements.TIERS[level + 1];
-      const progress = document.createElement("div");
-      progress.className = "ach-progress";
-      const fill = document.createElement("div");
-      fill.className = "ach-fill";
-      const from = level >= 0 ? def.tiers[level] : 0;
-      fill.style.width = next == null ? "100%" : `${Math.min(100, ((value - from) / (next - from)) * 100)}%`;
-      progress.appendChild(fill);
-
-      const text = document.createElement("span");
-      text.className = "ach-text";
-      const have = `${Achievements.format(def, value)} ${def.what}`;
-      if (next == null) text.textContent = `${have} · alle trin nået!`;
-      else if (nextTier.hidden) text.textContent = `${have} · næste: ??? (skjult)`;
-      else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}`;
-
       // de fem trin som små mærker. Skjulte trin, man ikke har nået, står som ?
       const badges = document.createElement("div");
       badges.className = "ach-badges";
@@ -3796,22 +3831,41 @@ class AchievementsView {
         badges.appendChild(badge);
       });
 
+      // bjælken: dit bedste spil frem mod næste trin
+      const next = def.tiers[level + 1];
+      const nextTier = Achievements.TIERS[level + 1];
+      const progress = document.createElement("div");
+      progress.className = "ach-progress";
+      const fill = document.createElement("div");
+      fill.className = "ach-fill";
+      fill.style.width = next == null ? "100%" : `${Math.min(100, (value / next) * 100)}%`;
+      progress.appendChild(fill);
+
+      const text = document.createElement("span");
+      text.className = "ach-text";
+      const have = `Bedste spil: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
+      if (next == null) text.textContent = `${have} · alle trin nået!`;
+      else if (nextTier.hidden) text.textContent = `${have} · næste: ??? (skjult)`;
+      else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)} i ét spil`;
+
       card.append(head, badges, progress, text);
       this.listEl.appendChild(card);
     });
   }
 
-  // På game over: de trin man lige har nået, eller ingenting
+  // På game over: de trin man lige har nået for første gang, eller ingenting
   showNew(unlocked) {
-    this.newEl.replaceChildren();
     this.newEl.classList.toggle("hidden", unlocked.length === 0);
-    if (unlocked.length === 0) return;
-    // kun det højeste nye trin for hvert mål, så beskeden er kort
-    const best = new Map();
-    unlocked.forEach(({ def, tier }) => best.set(def, Math.max(tier, best.get(def) ?? -1)));
-    this.newEl.textContent = "Ny achievement: " + [...best]
-      .map(([def, tier]) => `${Achievements.TIERS[tier].icon} ${def.title} ${Achievements.TIERS[tier].name}`)
+    this.newEl.textContent = unlocked.length === 0 ? "" : "Ny achievement: " + unlocked
+      .map(({ def, tier }) => `${Achievements.TIERS[tier].icon} ${def.title} ${Achievements.TIERS[tier].name}`)
       .join(" · ");
+  }
+
+  // Raketterne for de nye trin fra guld og op: målets navn med medaljen
+  static rocketLabels(unlocked) {
+    return unlocked
+      .filter(({ tier }) => tier >= Achievements.ROCKET_FROM_TIER)
+      .map(({ def, tier }) => ({ text: def.title, medal: Achievements.TIERS[tier].icon }));
   }
 }
 
@@ -4431,20 +4485,25 @@ class Game {
     this.ui.menu.showGameOver(stats);
     // achievements tæller alle rigtige spil med (ikke et, hvor man aldrig kom i gang)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
-    this.ui.achievementsView.showNew(played ? this.ui.achievementsView.achievements.record(stats) : []);
+    const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];
+    this.ui.achievementsView.showNew(unlocked);
     this.ui.scoreboardView.render(this.scoreboard);
 
-    this.celebrate(this.scoreboard.lastPlacement);
+    this.celebrate(this.scoreboard.lastPlacement, AchievementsView.rocketLabels(unlocked));
   }
 
   // Fyrværkeri, når man kommer på top 5. "Altid" giver det store (længere og vildere for en 1. plads),
   // måneden 10 raketter, ugen 2 og dagen 1. Er det top 5 på point- eller combo-listen, skriver en raket "TOP 1" til "TOP 5"
-  celebrate(placement) {
-    if (!placement || placement.rank > SCOREBOARD_SIZE) return;
+  // Nye achievements fra guld og op (labels) får en raket med navn og medalje, efter "TOP"-raketten
+  celebrate(placement, labels = []) {
+    if (!placement || placement.rank > SCOREBOARD_SIZE) {
+      this.ui.fireworks.celebrate(labels);
+      return;
+    }
     const key = Scoreboard.PERIODS[placement.periodIndex].key;
     const label = placement.topRank ? `TOP ${placement.topRank}` : null;
     const count = key === "all" ? null : FIREWORK_ROCKETS[key];
-    this.ui.fireworks.start(placement.rank, { count, label });
+    this.ui.fireworks.start(placement.rank, { count, label, labels });
   }
 
   // ---- Tid og fart ----

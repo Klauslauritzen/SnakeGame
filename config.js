@@ -90,7 +90,7 @@ const TOP_SPEED_FRUITS = 45;   // så mange frugter før man når topfarten
 const SPEED_FACTOR = Math.pow(MIN_TICK_DELAY / START_TICK_DELAY, SPEED_STEP_EVERY / TOP_SPEED_FRUITS);
 
 // Achievements gemmes kun i browseren under denne nøgle
-const ACHIEVEMENTS_KEY = "snake-achievements";
+const ACHIEVEMENTS_KEY = "snake-achievements-v2"; // v2: målene gælder ét spil (v1 lagde alle spil sammen)
 
 // Birdrush: kun fugle og stjerner. Slangen vokser ikke, men bliver hurtigere, og der kommer flere og flere fugle
 const RUSH_START_LENGTH = 5;          // slangen er så lang hele spillet

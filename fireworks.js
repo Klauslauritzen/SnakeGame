@@ -12,12 +12,15 @@ class Fireworks {
     this.launchIn = 0;  // ms til næste raket
     this.interval = 500;
     this.rocketsLeft = null; // med et fast antal raketter: hvor mange der mangler. null = så længe timeLeft varer
-    this.label = null;       // tekst som "TOP 3", som den første raket skriver på himlen
+    this.labels = [];        // tekster der skal skrives på himlen, fx { text: "TOP 3" } eller { text: "Pointjæger", medal: "🥇" }
+    this.labelIn = 0;        // ms til næste tekst-raket (de kommer med lidt afstand, så de ikke står oven i hinanden)
+    this.medals = [];        // medaljer der står over en tekst
   }
 
   // rank er placeringen (1 er bedst). En 1. plads giver mere og længere fyrværkeri.
-  // Med count sendes præcis så mange raketter op i stedet. Med label skriver den første raket teksten på himlen
-  start(rank, { count = null, label = null } = {}) {
+  // Med count sendes præcis så mange raketter op i stedet. Med label skriver den første raket teksten på himlen,
+  // og labels er flere tekster (med medalje), som kommer bagefter
+  start(rank, { count = null, label = null, labels = [] } = {}) {
     // har man bedt computeren om at undgå animationer, springer vi det over
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     this.resize();
@@ -26,7 +29,9 @@ class Fireworks {
     this.active = true;
     this.canvas.classList.add("active");
     this.rocketsLeft = count;
-    this.label = label;
+    this.labels = [...(label ? [{ text: label }] : []), ...labels];
+    this.labelIn = 0;
+    this.medals = [];
     this.timeLeft = count ? Infinity : rank === 1 ? 7000 : 4500;
     this.interval = count ? 450 : rank === 1 ? 260 : 520;
     this.launchIn = 0;
@@ -39,7 +44,8 @@ class Fireworks {
     this.sparks = [];
     this.timeLeft = 0;
     this.rocketsLeft = null;
-    this.label = null;
+    this.labels = [];
+    this.medals = [];
     this.canvas.classList.remove("active");
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
@@ -49,6 +55,17 @@ class Fireworks {
     const root = document.documentElement;
     this.canvas.width = (root && root.clientWidth) || window.innerWidth || 800;
     this.canvas.height = (root && root.clientHeight) || window.innerHeight || 600;
+  }
+
+  // Kun tekst-raketter (fx achievements), med et par almindelige raketter omkring.
+  // Kører fyrværkeriet allerede, kommer teksterne bare i køen
+  celebrate(labels) {
+    if (labels.length === 0) return;
+    if (this.active) {
+      this.labels.push(...labels);
+      return;
+    }
+    this.start(2, { count: 2 + labels.length, labels });
   }
 
   launch() {
@@ -65,10 +82,11 @@ class Fireworks {
   }
 
   // Raketten med tekst: går lige op midt på skærmen og springer ud til teksten
-  launchLabel(text) {
+  launchLabel({ text, medal = null }) {
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const targetY = h * 0.28;
+    // med medalje springer den lidt længere nede, så medaljen over teksten kan være på skærmen
+    const targetY = medal ? Math.max(h * 0.28, this.labelSize(text) * 2.2) : h * 0.28;
     this.rockets.push({
       x: w / 2,
       y: h,
@@ -76,12 +94,19 @@ class Fireworks {
       vy: -(h - targetY) / 1000,
       hue: 48, // guld
       label: text,
+      medal,
     });
   }
 
   // Punkterne i teksten: teksten tegnes på et lille lærred, og hver n'te lysende pixel bliver til en gnist
+  // Skriftens størrelse: så stor som muligt, men en lang tekst skal stadig kunne være på skærmen
+  labelSize(text) {
+    const w = this.canvas.width;
+    return Math.round(Math.min(w * 0.17, 120, (w * 0.9) / (text.length * 0.62)));
+  }
+
   labelPoints(text, cx, cy) {
-    const size = Math.round(Math.min(this.canvas.width * 0.17, 120));
+    const size = this.labelSize(text);
     const off = document.createElement("canvas");
     const octx = off.getContext("2d");
     octx.font = `bold ${size}px "Courier New", monospace`;
@@ -106,6 +131,12 @@ class Fireworks {
 
   // Tekst-raketten springer: gnisterne flyver ud fra raketten og lægger sig, så de danner teksten
   explodeLabel(rocket) {
+    // medaljen står over teksten og vokser lidt frem
+    if (rocket.medal) {
+      const size = this.labelSize(rocket.label);
+      const medalSize = Math.max(40, size * 0.85);
+      this.medals.push({ emoji: rocket.medal, x: rocket.x, y: rocket.y - size * 0.55 - medalSize * 0.55, size: medalSize, age: 0, life: 3000 });
+    }
     this.labelPoints(rocket.label, rocket.x, rocket.y).forEach(p => {
       const hue = 40 + Math.random() * 20;
       this.sparks.push({
@@ -165,20 +196,26 @@ class Fireworks {
 
     this.timeLeft -= dt;
     if (this.rocketsLeft === 0) this.timeLeft = 0; // alle raketter er sendt op
+    // teksterne kommer først og med 3 sekunders afstand, så hver står færdig, før den næste kommer
+    this.labelIn -= dt;
+    if (this.labels.length > 0 && this.labelIn <= 0) {
+      this.launchLabel(this.labels.shift());
+      this.labelIn = 3200;
+    }
     if (this.timeLeft > 0) {
       this.launchIn -= dt;
       if (this.launchIn <= 0) {
-        // teksten kommer først, så den står færdig, mens de andre raketter springer
-        if (this.label) {
-          this.launchLabel(this.label);
-          this.label = null;
-        } else {
-          this.launch();
-          if (this.rocketsLeft !== null) this.rocketsLeft -= 1;
-        }
+        this.launch();
+        if (this.rocketsLeft !== null) this.rocketsLeft -= 1;
         this.launchIn = this.interval * (0.6 + Math.random() * 0.8);
       }
     }
+
+    this.medals.forEach(m => {
+      m.age += dt;
+      m.life -= dt;
+    });
+    this.medals = this.medals.filter(m => m.life > 0);
 
     this.rockets.forEach(r => {
       r.y += r.vy * dt;
@@ -211,7 +248,8 @@ class Fireworks {
     });
     this.sparks = this.sparks.filter(s => s.life > 0);
 
-    if (this.timeLeft <= 0 && this.rockets.length === 0 && this.sparks.length === 0) {
+    const waiting = this.labels.length > 0 || this.medals.length > 0;
+    if (this.timeLeft <= 0 && !waiting && this.rockets.length === 0 && this.sparks.length === 0) {
       this.stop();
       return;
     }
@@ -231,6 +269,17 @@ class Fireworks {
       ctx.beginPath();
       ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
       ctx.fill();
+    });
+
+    // medaljerne: toner frem, vokser lidt og toner ud igen sammen med teksten
+    this.medals.forEach(m => {
+      const appear = Math.min(1, m.age / 400);
+      ctx.globalAlpha = Math.min(appear, m.life / 700, 1);
+      ctx.font = `${Math.round(m.size * (0.6 + 0.4 * appear))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(m.emoji, m.x, m.y);
+      ctx.globalAlpha = 1;
     });
 
     this.sparks.forEach(s => {

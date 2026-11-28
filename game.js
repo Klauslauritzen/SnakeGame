@@ -106,20 +106,25 @@ class Game {
     this.ui.menu.showGameOver(stats);
     // achievements tæller alle rigtige spil med (ikke et, hvor man aldrig kom i gang)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
-    this.ui.achievementsView.showNew(played ? this.ui.achievementsView.achievements.record(stats) : []);
+    const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];
+    this.ui.achievementsView.showNew(unlocked);
     this.ui.scoreboardView.render(this.scoreboard);
 
-    this.celebrate(this.scoreboard.lastPlacement);
+    this.celebrate(this.scoreboard.lastPlacement, AchievementsView.rocketLabels(unlocked));
   }
 
   // Fyrværkeri, når man kommer på top 5. "Altid" giver det store (længere og vildere for en 1. plads),
   // måneden 10 raketter, ugen 2 og dagen 1. Er det top 5 på point- eller combo-listen, skriver en raket "TOP 1" til "TOP 5"
-  celebrate(placement) {
-    if (!placement || placement.rank > SCOREBOARD_SIZE) return;
+  // Nye achievements fra guld og op (labels) får en raket med navn og medalje, efter "TOP"-raketten
+  celebrate(placement, labels = []) {
+    if (!placement || placement.rank > SCOREBOARD_SIZE) {
+      this.ui.fireworks.celebrate(labels);
+      return;
+    }
     const key = Scoreboard.PERIODS[placement.periodIndex].key;
     const label = placement.topRank ? `TOP ${placement.topRank}` : null;
     const count = key === "all" ? null : FIREWORK_ROCKETS[key];
-    this.ui.fireworks.start(placement.rank, { count, label });
+    this.ui.fireworks.start(placement.rank, { count, label, labels });
   }
 
   // ---- Tid og fart ----
