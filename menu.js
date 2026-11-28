@@ -10,6 +10,53 @@ class ScoreboardView {
     return `${m}:${s}`;
   }
 
+  // Tidspunktet et spil sluttede, fx "28/11 kl. 14:32". Er det et andet år, kommer året med
+  static formatWhen(ms) {
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, "0");
+    const year = d.getFullYear() === new Date().getFullYear() ? "" : `/${d.getFullYear()}`;
+    return `${d.getDate()}/${d.getMonth() + 1}${year} kl. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  // Detaljerne om et spil: slangens længde og en lille tegning af hver power-up med antal.
+  // Bruges på game over-skærmen og i vinduet, der åbnes, når man klikker på et spil i top-listen
+  static fillDetails(el, entry) {
+    el.replaceChildren();
+    const lengths = document.createElement("p");
+    lengths.className = "details-lengths";
+    lengths.textContent = entry.max_length == null
+      ? "Længden blev ikke gemt for dette spil"
+      : `Længst: ${entry.max_length} led · Til sidst: ${entry.end_length} led`;
+    el.appendChild(lengths);
+
+    if (entry.powerup_counts == null) {
+      const none = document.createElement("p");
+      none.className = "details-lengths";
+      none.textContent = "Power-ups blev ikke gemt for dette spil";
+      el.appendChild(none);
+      return;
+    }
+    const list = document.createElement("div");
+    list.className = "details-powerups";
+    POWERUP_TYPES.forEach(type => {
+      const n = entry.powerup_counts[type] || 0;
+      const item = document.createElement("span");
+      item.className = n > 0 ? "details-pu" : "details-pu details-none";
+      item.title = POWERUP_LABELS[type];
+      const canvas = document.createElement("canvas");
+      canvas.width = 22;
+      canvas.height = 22;
+      const c = canvas.getContext("2d");
+      c.translate(0.5, 1);
+      Sprites.fruit(c, type, 10.5, 10);
+      const text = document.createElement("span");
+      text.textContent = `${POWERUP_LABELS[type]} ${n}`;
+      item.append(canvas, text);
+      list.appendChild(item);
+    });
+    el.appendChild(list);
+  }
+
   // Stort forbogstav i hvert ord i et navn: "klaus lauritzen" bliver til "Klaus Lauritzen".
   // Resten af bogstaverne beholdes, som de er skrevet. Kun visningen ændres, ikke det gemte navn
   static capitalize(name) {
@@ -30,6 +77,7 @@ class ScoreboardView {
         { key: "birds", text: `${entry.birds} fugle` },
         { key: "powerups", text: `${entry.powerups} power-ups` },
         { key: "specials", text: `${entry.specials} special frugter` },
+        ...(entry.created > 0 ? [{ key: "created", text: ScoreboardView.formatWhen(entry.created) }] : []),
       ],
     };
   }
@@ -138,7 +186,17 @@ class ScoreboardView {
       entries.forEach(entry => {
         const li = document.createElement("li");
         // det spil man lige har spillet, får en anden baggrund
-        if (entry === scoreboard.lastEntry) li.className = "lb-current";
+        li.className = entry === scoreboard.lastEntry ? "lb-current lb-click" : "lb-click";
+        // klik (eller Enter) på et spil viser detaljerne om det
+        li.tabIndex = 0;
+        li.title = "Se detaljer om spillet";
+        li.addEventListener("click", () => this.onSelect && this.onSelect(entry));
+        li.addEventListener("keydown", e => {
+          if (e.key === "Enter" && this.onSelect) {
+            e.stopPropagation();
+            this.onSelect(entry);
+          }
+        });
         // øverste linje: navn til venstre, og point, frugter og combo til højre
         const row = document.createElement("div");
         row.className = "lb-row";
@@ -209,6 +267,7 @@ class Menu {
     this.finalScoreEl = document.getElementById("final-score");
     this.finalFruitsEl = document.getElementById("final-fruits");
     this.finalStatsEl = document.getElementById("final-stats");
+    this.finalDetailsEl = document.getElementById("final-details");
 
     this.bindOptionRows();
     this.bindModals();
@@ -264,9 +323,23 @@ class Menu {
     this.finalScoreEl.textContent = stats.score;
     this.finalFruitsEl.textContent = stats.fruits;
     this.finalStatsEl.textContent = `Længste combo: ${stats.combo}\n${ScoreboardView.describe(stats)[1]}`;
+    ScoreboardView.fillDetails(this.finalDetailsEl, stats);
     document.body.classList.remove("in-game");
     this.showScreen("gameover");
     this.gameOverAt = performance.now();
+  }
+
+  // Vinduet med alt om ét spil fra top-listen
+  showGameDetails(entry) {
+    document.getElementById("detail-title").textContent = ScoreboardView.capitalize(entry.name);
+    const where = entry.mobile ? "📱 Telefon" : "💻 Computer";
+    document.getElementById("detail-when").textContent = entry.created > 0
+      ? `${where} · sluttede ${ScoreboardView.formatWhen(entry.created)}`
+      : where;
+    const [main, sub] = ScoreboardView.describe({ ...entry, created: 0 });
+    document.getElementById("detail-numbers").textContent = `${main}\n${sub}`;
+    ScoreboardView.fillDetails(document.getElementById("detail-body"), entry);
+    this.setModal("game-modal", true);
   }
 
   // Game over-skærmen er fremme, ingen pop-up er åben, og den har stået lidt,

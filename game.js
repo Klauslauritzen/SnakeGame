@@ -46,6 +46,7 @@ class Game {
     this.waitingForStart = true;
     this.food = null;
     this.applesEaten = 0;
+    this.score.trackLength(this.snake.length); // startlængden
     this.intro = {
       fruitDone: false,
       // uden power-ups er der ingen garanteret power-up
@@ -85,6 +86,8 @@ class Game {
     this.sound.gameOver();
     this.effects.burstAtCell(this.snake.head, "#e94560", 30);
 
+    this.score.trackLength(this.snake.length);
+    this.score.endLength = this.snake.length;
     const stats = this.score.stats();
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
@@ -320,6 +323,7 @@ class Game {
     this.effects.floatTextAtCell(at, `+${gained}`);
 
     this.score.fruits += 1;
+    this.score.trackLength(this.snake.length);
     if (this.score.fruits % SPEED_STEP_EVERY === 0) this.startTimer(); // nyt fart-trin
 
     this.effects.burstAtCell(at, color, 14);
@@ -343,6 +347,7 @@ class Game {
 
   activatePowerUp(type, at) {
     this.score.powerups += 1;
+    this.score.countPowerup(type);
     if (type === "shrink") this.snake.shrink(Math.max(SHRINK_MIN, Math.round(this.snake.length * SHRINK_SHARE)));
     else this.powerups.activate(type);
     if (type === "star") this.spawnStarBird();

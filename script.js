@@ -150,4 +150,5 @@ scoreboardView.render(scoreboard);
 
 // Den fælles top-liste hentes ved start, og listerne tegnes igen, hver gang den er hentet
 scoreboard.onChange = () => scoreboardView.render(scoreboard);
+scoreboardView.onSelect = entry => menu.showGameDetails(entry);
 scoreboard.refresh();

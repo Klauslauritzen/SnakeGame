@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Snake</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <!-- Lyd til/fra: altid synlig i hjørnet -->
@@ -114,7 +114,7 @@
             </div>
             <div class="rule-card" style="--accent: #f72585">
               <canvas class="rule-icon" data-sprite="shrink" width="40" height="40"></canvas>
-              <div class="rule-text"><b>Kort</b><span>Slangen bliver 20 % kortere, mindst 3 led</span></div>
+              <div class="rule-text"><b>Kort</b><span>Slangen bliver 20 % kortere, mindst 4 led, men aldrig under 2</span></div>
             </div>
             <div class="rule-card" style="--accent: #ff9f1c">
               <canvas class="rule-icon" data-sprite="double" width="40" height="40"></canvas>
@@ -176,6 +176,7 @@
       <h2>Game Over</h2>
       <p>Du fik <span id="final-score">0</span> point og <span id="final-fruits">0</span> frugter</p>
       <p id="final-stats" class="final-stats"></p>
+      <div id="final-details" class="game-details"></div>
       <div class="scoreboard">
         <div class="board-nav">
           <h3 class="board-title">Flest point</h3>
@@ -207,24 +208,35 @@
   </div>
 </div>
 
+<!-- Alt om ét spil. Åbnes ved klik på et spil i en top-liste -->
+<div id="game-modal" class="modal hidden">
+  <div class="modal-box game-box">
+    <h3 id="detail-title"></h3>
+    <p id="detail-when" class="game-when"></p>
+    <p id="detail-numbers" class="final-stats"></p>
+    <div id="detail-body" class="game-details"></div>
+    <button data-close="game-modal">Luk</button>
+  </div>
+</div>
+
 <!-- Fyrværkeri: dækker hele siden, ligger øverst og tager ikke imod klik -->
 <canvas id="fireworks" class="fireworks"></canvas>
 
-<!-- ?v=12 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
-<script src="config.js?v=12"></script>
-<script src="sound.js?v=12"></script>
-<script src="effects.js?v=12"></script>
-<script src="score.js?v=12"></script>
-<script src="scoreboard.js?v=12"></script>
-<script src="snake.js?v=12"></script>
-<script src="birds.js?v=12"></script>
-<script src="powerups.js?v=12"></script>
-<script src="sprites.js?v=12"></script>
-<script src="renderer.js?v=12"></script>
-<script src="hud.js?v=12"></script>
-<script src="fireworks.js?v=12"></script>
-<script src="menu.js?v=12"></script>
-<script src="game.js?v=12"></script>
-<script src="script.js?v=12"></script>
+<!-- ?v=13 tvinger browseren til at hente filerne på ny. Hæv tallet (overalt, også i style.css-linket) ved hver opdatering -->
+<script src="config.js?v=13"></script>
+<script src="sound.js?v=13"></script>
+<script src="effects.js?v=13"></script>
+<script src="score.js?v=13"></script>
+<script src="scoreboard.js?v=13"></script>
+<script src="snake.js?v=13"></script>
+<script src="birds.js?v=13"></script>
+<script src="powerups.js?v=13"></script>
+<script src="sprites.js?v=13"></script>
+<script src="renderer.js?v=13"></script>
+<script src="hud.js?v=13"></script>
+<script src="fireworks.js?v=13"></script>
+<script src="menu.js?v=13"></script>
+<script src="game.js?v=13"></script>
+<script src="script.js?v=13"></script>
 </body>
 </html>

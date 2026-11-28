@@ -16,6 +16,19 @@ class Score {
     this.powerups = 0;     // power-ups taget
     this.specials = 0;     // special frugter spist (pære, mango, vandmelon)
     this.playTimeMs = 0;   // spilletid i ms, uden pauser
+    this.powerupCounts = {}; // hvor mange af hver power-up man har taget, fx { slow: 2, star: 1 }
+    this.maxLength = 0;    // slangens største længde i spillet
+    this.endLength = 0;    // slangens længde, da spillet sluttede
+  }
+
+  // Tæller en power-up med
+  countPowerup(type) {
+    this.powerupCounts[type] = (this.powerupCounts[type] || 0) + 1;
+  }
+
+  // Husker slangens længde, hvis den er den største indtil nu
+  trackLength(length) {
+    this.maxLength = Math.max(this.maxLength, length);
   }
 
   // Point for et æble: stiger med antal fangede frugter. Hvert langsomt ur sætter det SLOW_POINT_STAGES trin tilbage
@@ -72,6 +85,9 @@ class Score {
       specials: this.specials,
       combo: this.maxCombo,
       time: Math.round(this.playTimeMs / 1000),
+      powerup_counts: { ...this.powerupCounts },
+      max_length: this.maxLength,
+      end_length: this.endLength,
     };
   }
 }

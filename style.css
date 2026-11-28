@@ -875,6 +875,70 @@ canvas.fireworks.active {
 
 /* Står sidst, så reglerne her vinder over de almindelige regler ovenfor */
 /* ---- Smal skærm: alt skaleres ned til telefonens bredde, og menuen kan ses på én skærm ---- */
+/* Spil i top-listen kan klikkes for at se detaljerne */
+.lb-click {
+  cursor: pointer;
+}
+
+.lb-click:hover,
+.lb-click:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.lb-current.lb-click:hover {
+  background: rgba(78, 204, 163, 0.28);
+}
+
+/* Detaljer om et spil: længden og power-ups med tegning og antal */
+.game-details {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: #bbb;
+}
+
+.details-lengths {
+  margin: 0 0 4px;
+}
+
+.details-powerups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.details-pu {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #eee;
+}
+
+.details-pu canvas {
+  width: 22px;
+  height: 22px;
+}
+
+/* power-ups man ikke fik, står svagere */
+.details-none {
+  opacity: 0.35;
+}
+
+.game-box {
+  text-align: center;
+}
+
+.game-when {
+  margin: -4px 0 8px;
+  font-size: 13px;
+  color: #bbb;
+}
+
+.game-box .final-stats {
+  margin-top: 0;
+}
+
 @media (max-width: 560px) {
   body {
     align-items: flex-start;

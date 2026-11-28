@@ -56,8 +56,8 @@ const SLOW_STEPS = 3;         // hvert ur tager farten så mange trin tilbage fo
 const SLOW_POINT_STAGES = 2;   // og sætter æblets point så mange trin tilbage pr. ur
 const MAX_SHIELDS = 9;         // højst så mange skjolde man kan have
 const SHRINK_SHARE = 0.2;      // den korte power-up fjerner så stor en del af slangen (20 %)
-const SHRINK_MIN = 3;          // men altid mindst så mange led
-const MIN_SNAKE_LENGTH = 3;    // slangen bliver aldrig kortere end dette
+const SHRINK_MIN = 4;          // men altid mindst så mange led
+const MIN_SNAKE_LENGTH = 2;    // slangen bliver aldrig kortere end dette
 const BONUS_FRUITS = {
   pear: { color: "#b5c94b" },
   mango: { color: "#ffb703" },

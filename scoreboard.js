@@ -64,9 +64,24 @@ class Scoreboard {
       time: Number(entry.time) || 0,
       mobile: entry.mobile === true, // ældre poster uden mobile hører til computerlisten
     };
+    // power-ups pr. type og slangens længde. Ældre spil har dem ikke, så de bliver null
+    clean.powerup_counts = Scoreboard.cleanCounts(entry.powerup_counts);
+    clean.max_length = entry.max_length == null ? null : Number(entry.max_length) || 0;
+    clean.end_length = entry.end_length == null ? null : Number(entry.end_length) || 0;
     // hvornår spillet blev spillet (ms). Gamle poster uden tid tæller kun med under "Altid"
     clean.created = Number(entry.created) || Date.parse(entry.created_at) || 0;
     if (entry.id != null) clean.id = entry.id;
+    return clean;
+  }
+
+  // Kun kendte power-ups med et tal, så intet andet kan snige sig ind fra databasen
+  static cleanCounts(counts) {
+    if (!counts || typeof counts !== "object") return null;
+    const clean = {};
+    POWERUP_TYPES.forEach(type => {
+      const n = Number(counts[type]) || 0;
+      if (n > 0) clean[type] = n;
+    });
     return clean;
   }
 

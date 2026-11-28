@@ -70,3 +70,10 @@ $$;
 
 grant execute on function public.top_scores(timestamptz, timestamptz, timestamptz, int) to anon;
 create index if not exists scores_created_at_idx on public.scores (created_at);
+
+-- Tilføjet senere: detaljer om hvert spil. Power-ups pr. type (fx {"slow": 2, "star": 1}),
+-- slangens største længde og længden da spillet sluttede. Ældre spil har null
+alter table public.scores
+  add column if not exists powerup_counts jsonb check (powerup_counts is null or (jsonb_typeof(powerup_counts) = 'object' and pg_column_size(powerup_counts) < 500)),
+  add column if not exists max_length integer check (max_length between 0 and 10000),
+  add column if not exists end_length integer check (end_length between 0 and 10000);
