@@ -73,6 +73,14 @@ class Achievements {
     return unlocked;
   }
 
+  // Hvad der skal til for et trin, fx "25.000 point i ét spil"
+  static goalText(def, tier) {
+    const n = Achievements.format(def, def.tiers[tier]);
+    if (def.key === "games") return `${n} spil spillet`;
+    if (def.key === "time") return `${n} i ét spil`;
+    return `${n} ${def.what} i ét spil`;
+  }
+
   // Tallet vist pænt: tid som minutter og sekunder, ellers med punktum for hver tusinde
   static format(def, value) {
     if (def.key === "time") {
@@ -136,21 +144,32 @@ class AchievementsView {
       tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Ikke nået endnu";
       head.append(title, tierText);
 
-      // de fem trin som små mærker. Skjulte trin, man ikke har nået, står som ?
+      const text = document.createElement("span");
+      text.className = "ach-text";
+
+      // trinnene som små medaljer. Skjulte trin vises slet ikke, før man har nået dem.
+      // Hold musen over (eller tryk på) en medalje for at se, hvad der skal til
       const badges = document.createElement("div");
       badges.className = "ach-badges";
       Achievements.TIERS.forEach((tier, i) => {
-        const badge = document.createElement("span");
         const got = i <= level;
+        if (tier.hidden && !got) return;
+        const badge = document.createElement("span");
         badge.className = got ? "ach-badge got" : "ach-badge";
-        badge.textContent = got || !tier.hidden ? tier.icon : "?";
-        badge.title = got || !tier.hidden ? `${tier.name}: ${Achievements.format(def, def.tiers[i])}` : "Skjult";
+        badge.textContent = tier.icon;
+        const goal = `${tier.name}: ${Achievements.goalText(def, i)}`;
+        badge.title = goal;
+        badge.addEventListener("click", () => {
+          text.textContent = goal;
+          clearTimeout(badge.resetTimer);
+          badge.resetTimer = setTimeout(() => { text.textContent = status; }, 2500);
+        });
         badges.appendChild(badge);
       });
 
-      // bjælken: dit bedste spil frem mod næste trin
-      const next = def.tiers[level + 1];
+      // bjælken: dit bedste spil frem mod næste trin, som man kan se
       const nextTier = Achievements.TIERS[level + 1];
+      const next = nextTier && !nextTier.hidden ? def.tiers[level + 1] : null;
       const progress = document.createElement("div");
       progress.className = "ach-progress";
       const fill = document.createElement("div");
@@ -158,14 +177,11 @@ class AchievementsView {
       fill.style.width = next == null ? "100%" : `${Math.min(100, (value / next) * 100)}%`;
       progress.appendChild(fill);
 
-      const text = document.createElement("span");
-      text.className = "ach-text";
       const have = def.key === "games"
         ? `${value} spil spillet`
         : `Bedste spil: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
-      if (next == null) text.textContent = `${have} · alle trin nået!`;
-      else if (nextTier.hidden) text.textContent = `${have} · næste: ??? (skjult)`;
-      else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}${def.key === "games" ? " spil" : " i ét spil"}`;
+      const status = next == null ? have : `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}${def.key === "games" ? " spil" : " i ét spil"}`;
+      text.textContent = status;
 
       card.append(head, badges, progress, text);
       this.listEl.appendChild(card);

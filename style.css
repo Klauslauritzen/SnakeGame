@@ -1042,6 +1042,7 @@ canvas.fireworks.active {
   font-size: 16px;
   color: #777;
   opacity: 0.35;
+  cursor: help; /* hold musen over for at se, hvad der skal til */
 }
 
 .ach-badge.got {
