@@ -55,6 +55,7 @@ class Achievements {
       length: stats.max_length || 0,
       time: stats.time,
       powerups: stats.powerups,
+      games: this.bestOf("games") + 1, // antal spil i alt
     };
 
     const unlocked = [];
@@ -94,15 +95,17 @@ Achievements.TIERS = [
 ];
 Achievements.ROCKET_FROM_TIER = 2; // guld
 
-// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant, i ét spil
+// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant, i ét spil (undtagen Stamgæst)
 Achievements.DEFS = [
-  { key: "score", title: "Pointjæger", what: "point", tiers: [5000, 10000, 25000, 50000, 75000] },
-  { key: "fruits", title: "Frugtsamler", what: "frugter", tiers: [25, 50, 100, 125, 150] },
+  { key: "score", title: "Pointjæger", what: "point", tiers: [5000, 10000, 25000, 100000, 500000] },
+  { key: "fruits", title: "Frugtsamler", what: "frugter", tiers: [25, 50, 100, 500, 1000] },
   { key: "combo", title: "Combomester", what: "i combo", tiers: [10, 25, 50, 75, 100] },
-  { key: "birds", title: "Fuglefænger", what: "fugle (kun klassisk)", tiers: [3, 6, 10, 15, 25] },
-  { key: "length", title: "Kæmpeslange", what: "led lang", tiers: [25, 50, 100, 125, 150] },
+  { key: "birds", title: "Fuglefænger", what: "fugle (kun klassisk)", tiers: [10, 25, 50, 250, 1000] },
+  { key: "length", title: "Kæmpeslange", what: "led lang", tiers: [50, 100, 250, 1000, 2500] },
   { key: "time", title: "Udholdenhed", what: "spilletid", tiers: [240, 450, 900, 1800, 3600] },
-  { key: "powerups", title: "Power-up samler", what: "power-ups", tiers: [5, 10, 15, 20, 30] },
+  { key: "powerups", title: "Power-up samler", what: "power-ups", tiers: [25, 75, 200, 750, 2000] },
+  // den eneste, der tæller over flere spil: hvor mange spil man har spillet
+  { key: "games", title: "Stamgæst", what: "spil spillet", tiers: [20, 50, 100, 1000, 5000] },
 ];
 
 // Vinduet med alle mål og beskeden på game over-skærmen
@@ -157,10 +160,12 @@ class AchievementsView {
 
       const text = document.createElement("span");
       text.className = "ach-text";
-      const have = `Bedste spil: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
+      const have = def.key === "games"
+        ? `${value} spil spillet`
+        : `Bedste spil: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
       if (next == null) text.textContent = `${have} · alle trin nået!`;
       else if (nextTier.hidden) text.textContent = `${have} · næste: ??? (skjult)`;
-      else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)} i ét spil`;
+      else text.textContent = `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}${def.key === "games" ? " spil" : " i ét spil"}`;
 
       card.append(head, badges, progress, text);
       this.listEl.appendChild(card);
