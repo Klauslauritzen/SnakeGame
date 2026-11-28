@@ -1,7 +1,7 @@
-// ---- Lyd (8-bit style via Web Audio API) ----
+// ---- Sound (8-bit style via the Web Audio API) ----
 class Sound {
   constructor() {
-    this.ctx = null; // oprettes først ved det første spil, fordi browsere kræver et klik først
+    this.ctx = null; // created at the first game, because browsers require a click first
     this.enabled = true;
   }
 
@@ -11,13 +11,13 @@ class Sound {
     }
   }
 
-  // Slår lyden til eller fra. Returnerer om den nu er til
+  // Toggles the sound. Returns whether it is now on
   toggle() {
     this.enabled = !this.enabled;
     return this.enabled;
   }
 
-  // Kort tone der glider fra én frekvens til en anden. delay er ventetid i sekunder før den starter
+  // Short tone that slides from one frequency to another. delay is the wait in seconds before it starts
   sweep(fromHz, toHz, duration, rampTime, delay = 0, type = "square") {
     if (!this.ctx || !this.enabled) return;
     const start = this.ctx.currentTime + delay;
@@ -46,39 +46,39 @@ class Sound {
     this.sweep(220, 60, 0.4, 0.4);
   }
 
-  // To korte, lyse toner, så det lyder som en fugl
+  // Two short, high tones, so it sounds like a bird
   birdChirp() {
     this.sweep(2200, 3000, 0.08, 0.07, 0, "sine");
     this.sweep(2600, 3400, 0.1, 0.09, 0.1, "sine");
   }
 
-  // Combo-tone: stiger en halvtone for hvert combo-trin, så man kan høre hvor langt man er
+  // Combo tone: goes up a semitone for each combo step, so you can hear how far you are
   comboNote(combo) {
     const steps = Math.min(combo - 1, 12);
     const hz = 523 * Math.pow(2, steps / 12);
     this.sweep(hz, hz, 0.12, 0.12, 0, "triangle");
   }
 
-  // Lyd når man går op i multiplikator: en hurtig opadgående arpeggio
+  // Sound when the multiplier goes up: a quick rising arpeggio
   levelUp() {
     this.sweep(523, 523, 0.1, 0.1, 0, "triangle");
     this.sweep(659, 659, 0.1, 0.1, 0.09, "triangle");
     this.sweep(784, 784, 0.16, 0.16, 0.18, "triangle");
   }
 
-  // Fanfare når man kommer på top 5: fire toner op
+  // Fanfare when you make the top 5: four rising tones
   fanfare() {
     [523, 659, 784, 1047].forEach((hz, i) => {
       this.sweep(hz, hz, i === 3 ? 0.35 : 0.14, i === 3 ? 0.35 : 0.14, i * 0.12, "triangle");
     });
   }
 
-  // Et lille knald, når en fyrværkeriraket springer
+  // A small pop when a firework rocket bursts
   pop() {
     this.sweep(260, 50, 0.16, 0.14, 0, "sawtooth");
   }
 
-  // Lyd for combo'en: en arpeggio ved ny multiplikator, ellers en tone der stiger med combo'en
+  // Combo sound: an arpeggio on a new multiplier, otherwise a tone that rises with the combo
   comboFeedback(before, mult, combo) {
     if (mult > before) this.levelUp();
     else if (combo >= 2) this.comboNote(combo);

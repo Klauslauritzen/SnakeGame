@@ -1,5 +1,5 @@
-// ---- Fyrværkeri: når man kommer på top 5, springer raketter over hele skærmen ----
-// Tegner på et gennemsigtigt lærred, der dækker siden og ikke tager imod klik
+// ---- Fireworks: when you make the top 5, rockets burst all over the screen ----
+// Draws on a transparent canvas that covers the page and ignores clicks
 class Fireworks {
   constructor(canvas, sound) {
     this.canvas = canvas;
@@ -8,20 +8,20 @@ class Fireworks {
     this.active = false;
     this.rockets = [];
     this.sparks = [];
-    this.timeLeft = 0;  // hvor længe der stadig sendes nye raketter op
-    this.launchIn = 0;  // ms til næste raket
+    this.timeLeft = 0;  // how long new rockets are still launched
+    this.launchIn = 0;  // ms until the next rocket
     this.interval = 500;
-    this.rocketsLeft = null; // med et fast antal raketter: hvor mange der mangler. null = så længe timeLeft varer
-    this.labels = [];        // tekster der skal skrives på himlen, fx { text: "TOP 3" } eller { text: "Pointjæger", medal: "🥇" }
-    this.labelIn = 0;        // ms til næste tekst-raket (de kommer med lidt afstand, så de ikke står oven i hinanden)
-    this.medals = [];        // medaljer der står over en tekst
+    this.rocketsLeft = null; // with a fixed number of rockets: how many are left. null = as long as timeLeft lasts
+    this.labels = [];        // texts to write in the sky, e.g. { text: "TOP 3" } or { text: "Score Hunter", medal: "🥇" }
+    this.labelIn = 0;        // ms until the next text rocket (they come with a gap, so they do not overlap)
+    this.medals = [];        // medals shown above a text
   }
 
-  // rank er placeringen (1 er bedst). En 1. plads giver mere og længere fyrværkeri.
-  // Med count sendes præcis så mange raketter op i stedet. Med label skriver den første raket teksten på himlen,
-  // og labels er flere tekster (med medalje), som kommer bagefter
+  // rank is the placement (1 is best). 1st place gives more and longer fireworks.
+  // With count exactly that many rockets are launched instead. With label the first rocket writes the text in the sky,
+  // and labels are more texts (with a medal) that come afterwards
   start(rank, { count = null, label = null, labels = [] } = {}) {
-    // har man bedt computeren om at undgå animationer, springer vi det over
+    // if the user has asked the system to reduce motion, we skip it
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     this.resize();
     this.rockets = [];
@@ -50,15 +50,15 @@ class Fireworks {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  // Lærredet får samme størrelse som det synlige område (uden rullebjælke), så tegningen ikke bliver skaleret
+  // The canvas gets the size of the visible area (without scrollbar), so the drawing is not scaled
   resize() {
     const root = document.documentElement;
     this.canvas.width = (root && root.clientWidth) || window.innerWidth || 800;
     this.canvas.height = (root && root.clientHeight) || window.innerHeight || 600;
   }
 
-  // Kun tekst-raketter (fx achievements), med et par almindelige raketter omkring.
-  // Kører fyrværkeriet allerede, kommer teksterne bare i køen
+  // Only text rockets (e.g. achievements), with a few normal rockets around them.
+  // If the fireworks are already running, the texts are just queued
   celebrate(labels) {
     if (labels.length === 0) return;
     if (this.active) {
@@ -76,30 +76,30 @@ class Fireworks {
       x: w * (0.1 + Math.random() * 0.8),
       y: h,
       targetY,
-      vy: -(h - targetY) / (800 + Math.random() * 300), // px pr. ms, så den når målet på ca. 1 sekund
+      vy: -(h - targetY) / (800 + Math.random() * 300), // px per ms, so it reaches the target in about 1 second
       hue: Math.floor(Math.random() * 360),
     });
   }
 
-  // Raketten med tekst: går lige op midt på skærmen og springer ud til teksten
+  // The text rocket: goes straight up in the middle of the screen and bursts into the text
   launchLabel({ text, medal = null }) {
     const w = this.canvas.width;
     const h = this.canvas.height;
-    // med medalje springer den lidt længere nede, så medaljen over teksten kan være på skærmen
+    // with a medal it bursts a bit lower, so the medal above the text fits on the screen
     const targetY = medal ? Math.max(h * 0.28, this.labelSize(text) * 2.2) : h * 0.28;
     this.rockets.push({
       x: w / 2,
       y: h,
       targetY,
       vy: -(h - targetY) / 1000,
-      hue: 48, // guld
+      hue: 48, // gold
       label: text,
       medal,
     });
   }
 
-  // Punkterne i teksten: teksten tegnes på et lille lærred, og hver n'te lysende pixel bliver til en gnist
-  // Skriftens størrelse: så stor som muligt, men en lang tekst skal stadig kunne være på skærmen
+  // The points of the text: the text is drawn on a small canvas, and every nth lit pixel becomes a spark
+  // The font size: as big as possible, but a long text must still fit on the screen
   labelSize(text) {
     const w = this.canvas.width;
     return Math.round(Math.min(w * 0.17, 120, (w * 0.9) / (text.length * 0.62)));
@@ -129,9 +129,9 @@ class Fireworks {
     return points;
   }
 
-  // Tekst-raketten springer: gnisterne flyver ud fra raketten og lægger sig, så de danner teksten
+  // The text rocket bursts: the sparks fly out from the rocket and settle so they form the text
   explodeLabel(rocket) {
-    // medaljen står over teksten og vokser lidt frem
+    // the medal sits above the text and grows in a little
     if (rocket.medal) {
       const size = this.labelSize(rocket.label);
       const medalSize = Math.max(40, size * 0.85);
@@ -147,7 +147,7 @@ class Fireworks {
         toX: p.x,
         toY: p.y,
         age: 0,
-        travel: 500 + Math.random() * 250, // ms om at nå sin plads
+        travel: 500 + Math.random() * 250, // ms to reach its spot
         vx: 0,
         vy: 0,
         life: 2600 + Math.random() * 400,
@@ -158,13 +158,13 @@ class Fireworks {
     this.sound.pop();
   }
 
-  // En raket springer: lysende gnister flyver ud i alle retninger, med nogle få hvide imellem
+  // A rocket bursts: glowing sparks fly out in all directions, with a few white ones mixed in
   explode(rocket) {
     if (rocket.label) return this.explodeLabel(rocket);
     const count = 60 + Math.floor(Math.random() * 30);
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 0.08 + Math.random() * 0.28; // px pr. ms
+      const speed = 0.08 + Math.random() * 0.28; // px per ms
       const white = Math.random() < 0.12;
       const hue = (rocket.hue + (Math.random() - 0.5) * 50 + 360) % 360;
       this.sparks.push({
@@ -180,7 +180,7 @@ class Fireworks {
     this.sound.pop();
   }
 
-  // Farver som "r, g, b", så gnisterne kan tones ud med en alfa-værdi
+  // Colors as "r, g, b", so the sparks can fade out with an alpha value
   hslToRgb(h, s, l) {
     const a = s * Math.min(l, 1 - l);
     const f = n => {
@@ -190,13 +190,13 @@ class Fireworks {
     return [f(0), f(8), f(4)].map(v => Math.round(v * 255)).join(", ");
   }
 
-  // dt er tiden siden sidste billede i ms
+  // dt is the time since the last frame in ms
   update(dt) {
     if (!this.active) return;
 
     this.timeLeft -= dt;
-    if (this.rocketsLeft === 0) this.timeLeft = 0; // alle raketter er sendt op
-    // teksterne kommer først og med 3 sekunders afstand, så hver står færdig, før den næste kommer
+    if (this.rocketsLeft === 0) this.timeLeft = 0; // all rockets have been launched
+    // the texts come first and about 3 seconds apart, so each one is complete before the next arrives
     this.labelIn -= dt;
     if (this.labels.length > 0 && this.labelIn <= 0) {
       this.launchLabel(this.labels.shift());
@@ -227,7 +227,7 @@ class Fireworks {
     this.rockets = this.rockets.filter(r => !r.done);
 
     this.sparks.forEach(s => {
-      // gnister fra tekst-raketten glider hen til deres plads i teksten, står stille og falder til sidst lidt ned
+      // sparks from the text rocket glide to their spot in the text, hold still and drop a little at the end
       if (s.toX !== undefined) {
         s.age += dt;
         const t = Math.min(1, s.age / s.travel);
@@ -238,7 +238,7 @@ class Fireworks {
         s.life -= dt;
         return;
       }
-      s.vy += 0.00045 * dt; // tyngdekraft
+      s.vy += 0.00045 * dt; // gravity
       const drag = Math.pow(0.997, dt);
       s.vx *= drag;
       s.vy *= drag;
@@ -258,7 +258,7 @@ class Fireworks {
 
   draw() {
     const { ctx, canvas } = this;
-    // tidligere billeder tones langsomt ud, så gnisterne efterlader en hale
+    // earlier frames fade slowly, so the sparks leave a trail
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -271,7 +271,7 @@ class Fireworks {
       ctx.fill();
     });
 
-    // medaljerne: toner frem, vokser lidt og toner ud igen sammen med teksten
+    // the medals: fade in, grow a little and fade out again together with the text
     this.medals.forEach(m => {
       const appear = Math.min(1, m.age / 400);
       ctx.globalAlpha = Math.min(appear, m.life / 700, 1);

@@ -1,15 +1,15 @@
-// ---- Slangen: led, retning og kø af retningsskift ----
+// ---- The snake: segments, direction and a queue of turns ----
 class Snake {
   constructor() {
     this.reset();
   }
 
-  // Slangen starter midt på banen og kører mod højre. length er antal led (3 i det klassiske spil)
+  // The snake starts in the middle of the board, moving right. length is the number of segments (3 in Classic)
   reset(length = 3) {
     this.segments = [];
     for (let i = 0; i < length; i++) this.segments.push({ x: 10 - i, y: 10 });
     this.direction = "RIGHT";
-    this.turnQueue = []; // retningsskift der venter på næste tick (max 2)
+    this.turnQueue = []; // turns waiting for the next tick (max 2)
   }
 
   get head() {
@@ -24,7 +24,7 @@ class Snake {
     return this.segments.some(seg => seg.x === x && seg.y === y);
   }
 
-  // Lægger et retningsskift i køen. Man kan ikke vende 180 grader ind i sig selv, heller ikke ved to hurtige tryk
+  // Queues a turn. You cannot make a 180 into yourself, not even with two quick presses
   queueTurn(dir) {
     const last = this.turnQueue.length > 0 ? this.turnQueue[this.turnQueue.length - 1] : this.direction;
     if (dir !== last && dir !== OPPOSITE[last] && this.turnQueue.length < 2) {
@@ -32,12 +32,12 @@ class Snake {
     }
   }
 
-  // Tager næste retningsskift i køen i brug (ét pr. tick)
+  // Applies the next queued turn (one per tick)
   applyTurn() {
     if (this.turnQueue.length > 0) this.direction = this.turnQueue.shift();
   }
 
-  // Feltet hovedet flytter til. Uden mure løber slangen rundt, og med mure giver væggen null
+  // The cell the head moves to. Without walls the snake wraps around, and with walls hitting the wall gives null
   nextHead(walls) {
     const [dx, dy] = DIR_VECTOR[this.direction];
     let x = this.head.x + dx;
@@ -51,7 +51,7 @@ class Snake {
     return { x, y };
   }
 
-  // Sætter et nyt hoved foran. Kald dropTail() bagefter, hvis slangen ikke skal vokse
+  // Puts a new head in front. Call dropTail() afterwards if the snake should not grow
   advance(newHead) {
     this.segments.unshift(newHead);
   }
@@ -60,13 +60,13 @@ class Snake {
     this.segments.pop();
   }
 
-  // Fjerner de sidste led, men aldrig så slangen bliver kortere end MIN_SNAKE_LENGTH
+  // Removes the last segments, but never makes the snake shorter than MIN_SNAKE_LENGTH
   shrink(amount) {
     const n = Math.min(amount, this.length - MIN_SNAKE_LENGTH);
     if (n > 0) this.segments.splice(this.length - n, n);
   }
 
-  // Antal felter af slangens egen krop i en lige linje fra cell og fremad i den retning, den kører
+  // Number of cells of the snake's own body in a straight line from cell and forward in its direction
   runLength(cell, walls) {
     const [dx, dy] = DIR_VECTOR[this.direction];
     let x = cell.x;

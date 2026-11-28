@@ -1,7 +1,7 @@
-// ---- Sprites: tegning af frugter, power-ups og fugle. Ren tegning uden spillogik ----
-// c er den tegnekontekst, der tegnes på: banen eller et lille ikon i panelet over banen
+// ---- Sprites: drawing of fruits, power-ups and birds. Pure drawing without game logic ----
+// c is the drawing context: the board or a small icon in the panel above the board
 class Sprites {
-  // Tegner en frugt eller power-up med en lille skygge under
+  // Draws a fruit or power-up with a small shadow below
   static fruit(c, type, cx, cy) {
     c.fillStyle = "rgba(0, 0, 0, 0.3)";
     c.beginPath();
@@ -90,7 +90,7 @@ class Sprites {
     c.stroke();
   }
 
-  // Skive med fladen opad: grøn skal, rødt frugtkød og sorte kerner
+  // Slice with the flat side up: green rind, red flesh and black seeds
   static watermelon(c, cx, cy) {
     const cy2 = cy + 1;
     c.fillStyle = "#2a9d8f";
@@ -113,7 +113,7 @@ class Sprites {
     });
   }
 
-  // Gylden stjerne: den der gør fuglene spiselige
+  // Golden Star: the one that makes birds edible
   static star(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.star.color;
     c.strokeStyle = "#f4a261";
@@ -132,7 +132,7 @@ class Sprites {
     c.stroke();
   }
 
-  // Skjold: blåt skjold med hvid glans
+  // Shield: blue shield with a white shine
   static shield(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.shield.color;
     c.strokeStyle = "#0077b6";
@@ -152,7 +152,7 @@ class Sprites {
     c.fill();
   }
 
-  // Langsomt ur: lilla urskive med to visere
+  // Slow: purple clock face with two hands
   static clock(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.slow.color;
     c.strokeStyle = "#3c1d6e";
@@ -169,7 +169,7 @@ class Sprites {
     c.stroke();
   }
 
-  // Dobbelt point: orange rund med et stort 2-tal
+  // Double points: orange circle with a big 2
   static double(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.double.color;
     c.beginPath();
@@ -182,7 +182,7 @@ class Sprites {
     c.fillText("2", cx, cy + 0.5);
   }
 
-  // Forstærker: turkis rund med en hvid pil opad
+  // Buff: turquoise circle with a white arrow pointing up
   static buff(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.buff.color;
     c.beginPath();
@@ -201,7 +201,7 @@ class Sprites {
     c.fill();
   }
 
-  // Korte-power-up: pink rund med et hvidt minus
+  // Shrink: pink circle with a white minus
   static shrink(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.shrink.color;
     c.beginPath();
@@ -215,7 +215,7 @@ class Sprites {
     c.stroke();
   }
 
-  // Fugl set fra siden, tegnet omkring (0, 0) og skaleret op så den er tydelig
+  // Bird seen from the side, drawn around (0, 0) and scaled up so it is clear
   static bird(c, color, cx, cy) {
     const p = BIRD_COLORS[color];
     c.save();
@@ -251,7 +251,7 @@ class Sprites {
     c.closePath();
     c.fill();
 
-    // øje med hvid og sort pupil
+    // eye with white and a black pupil
     c.fillStyle = "#fff";
     c.beginPath();
     c.arc(6, -3, 1.3, 0, Math.PI * 2);

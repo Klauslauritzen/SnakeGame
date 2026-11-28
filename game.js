@@ -1,5 +1,5 @@
-// ---- Game: spillets regler og spil-loop. Binder slange, point, power-ups, fugle og effekter sammen ----
-// ui samler det, der vises: { menu, hud, statusRow, bonusPanel, scoreboardView, renderer }
+// ---- Game: the game rules and the game loop. Ties together the snake, score, power-ups, birds and effects ----
+// ui holds everything that is displayed: { menu, hud, statusRow, bonusPanel, scoreboardView, renderer, ... }
 class Game {
   constructor(ui, sound, scoreboard) {
     this.ui = ui;
@@ -18,15 +18,15 @@ class Game {
     };
     this.food = null;
     this.timer = null;
-    this.started = false; // er der kørt et spil endnu, så banen kan tegnes
+    this.started = false; // has a game been played yet, so the board can be drawn
     this.isRunning = false;
     this.isPaused = false;
     this.waitingForStart = false;
   }
 
-  // ---- Start og slut ----
+  // ---- Start and end ----
   start(settings) {
-    this.stop(); // stopper et evt. gammelt spil og fyrværkeriet fra det forrige spil
+    this.stop(); // stops an old game and the fireworks from the previous game
     this.settings = settings;
     this.sound.init();
     this.reset();
@@ -34,7 +34,7 @@ class Game {
     this.ui.menu.showGame();
   }
 
-  // Birdrush: kun fugle og stjerner
+  // Birdrush: only birds and stars
   get isRush() {
     return this.settings.mode === "birdrush";
   }
@@ -46,20 +46,20 @@ class Game {
     this.birds.reset(this.settings.difficulty, this.isRush);
     this.effects.reset();
     this.scoreboard.clearLast();
-    this.isPaused = false;
+    this.setPaused(false);
     this.isRunning = true;
     this.waitingForStart = true;
     this.food = null;
     this.applesEaten = 0;
-    this.score.trackLength(this.snake.length); // startlængden
+    this.score.trackLength(this.snake.length); // the starting length
     this.intro = {
       fruitDone: false,
-      // uden power-ups er der ingen garanteret power-up
+      // with power-ups off there is no guaranteed power-up
       powerupDone: !this.settings.powerupsOn,
       powerupApple: Game.pickIntroPowerupApple(),
     };
-    // Ur og forstærker kommer altid mindst én gang, før man har spist GUARANTEE_BY_FRUIT frugter.
-    // Hver får et tilfældigt frugt-tal, hvor den senest kommer, hvis den ikke er kommet af sig selv
+    // Slow and Buff always spawn at least once before you have eaten GUARANTEE_BY_FRUIT fruits.
+    // Each gets a random fruit count where it spawns at the latest, if it has not spawned on its own
     this.guaranteed = {};
     if (this.settings.powerupsOn) {
       GUARANTEED_POWERUPS.forEach(type => {
@@ -67,10 +67,10 @@ class Game {
       });
     }
     if (this.isRush) {
-      // ingen æbler: fuglene er der fra start, og stjernerne kommer med jævne mellemrum
+      // no apples: the birds are there from the start, and stars spawn at regular intervals
       this.rushStarIn = randomBetween(RUSH_STAR_MIN_INTERVAL, RUSH_STAR_MAX_INTERVAL);
       for (let i = 0; i < RUSH_START_BIRDS; i++) this.spawnBird();
-      // og der ligger en stjerne fra start, så man kan komme i gang (uden den ekstra fugl, stjernen ellers giver)
+      // and a Star is on the board from the start, so you can get going (without the extra bird a Star normally brings)
       this.powerups.spawn(this.randomFreeCell(), true, "star");
     } else {
       this.placeApple();
@@ -78,7 +78,7 @@ class Game {
     this.ui.hud.update(this);
   }
 
-  // Vælger, efter hvilket æble den garanterede power-up kommer: 4. (40 %), 5. (40 %) eller 6. (20 %)
+  // Picks after which apple the guaranteed power-up spawns: 4th (40 %), 5th (40 %) or 6th (20 %)
   static pickIntroPowerupApple() {
     let roll = Math.random();
     for (const option of INTRO_POWERUP_APPLES) {
@@ -93,6 +93,13 @@ class Game {
     this.ui.fireworks.stop();
   }
 
+  // Leave the game from the pause menu: the game ends without being saved
+  quit() {
+    this.stop();
+    this.isRunning = false;
+    this.setPaused(false);
+  }
+
   endGame() {
     this.isRunning = false;
     this.stop();
@@ -104,7 +111,7 @@ class Game {
     const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
-    // achievements tæller alle rigtige spil med (ikke et, hvor man aldrig kom i gang)
+    // achievements count every real game (not one where you never got going)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
     const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];
     this.ui.achievementsView.showNew(unlocked);
@@ -113,9 +120,9 @@ class Game {
     this.celebrate(this.scoreboard.lastPlacement, AchievementsView.rocketLabels(unlocked));
   }
 
-  // Fyrværkeri, når man kommer på top 5. "Altid" giver det store (længere og vildere for en 1. plads),
-  // måneden 10 raketter, ugen 2 og dagen 1. Er det top 5 på point- eller combo-listen, skriver en raket "TOP 1" til "TOP 5"
-  // Nye achievements fra guld og op (labels) får en raket med navn og medalje, efter "TOP"-raketten
+  // Fireworks when you make the top 5. "All time" gives the big show (longer and wilder for 1st place),
+  // the month 10 rockets, the week 2 and the day 1. In the top 5 for Points or Combo, a rocket writes "TOP 1" to "TOP 5".
+  // New achievements from Gold and up (labels) get a rocket with name and medal, after the "TOP" rocket
   celebrate(placement, labels = []) {
     if (!placement || placement.rank > SCOREBOARD_SIZE) {
       this.ui.fireworks.celebrate(labels);
@@ -127,22 +134,22 @@ class Game {
     this.ui.fireworks.start(placement.rank, { count, label, labels });
   }
 
-  // ---- Tid og fart ----
-  // Fart-trinnet lige nu: ét trin pr. SPEED_STEP_EVERY frugter, og hvert ur tager SLOW_STEPS trin tilbage.
-  // Trinnene bliver ved med at tælle efter topfarten, så med mange frugter æder urene kun af "overskuddet":
-  // med 100 frugter og 3 ure er man på 20 - 9 = 11 trin og stadig i topfart
+  // ---- Time and speed ----
+  // The current speed stage: one stage per SPEED_STEP_EVERY fruits, and each Slow takes SLOW_STEPS stages back.
+  // The stages keep counting past top speed, so with many fruits the Slows only eat into the "surplus":
+  // with 100 fruits and 3 Slows you are at stage 20 - 9 = 11 and still at top speed
   speedStage() {
-    if (this.isRush) return Math.floor(this.score.birds / SPEED_STEP_EVERY); // i Birdrush giver fuglene farten
+    if (this.isRush) return Math.floor(this.score.birds / SPEED_STEP_EVERY); // in Birdrush the birds set the speed
     const stage = Math.floor(this.score.fruits / SPEED_STEP_EVERY) - SLOW_STEPS * this.powerups.slowLevel;
     return Math.max(0, stage);
   }
 
-  // Tick-tiden i ms for et fart-trin: starter på START_TICK_DELAY og ganges med SPEED_FACTOR pr. trin, ned til MIN_TICK_DELAY
+  // Tick time in ms for a speed stage: starts at START_TICK_DELAY and is multiplied by SPEED_FACTOR per stage, down to MIN_TICK_DELAY
   static tickForStage(stage) {
     return Math.max(MIN_TICK_DELAY, Math.round(START_TICK_DELAY * Math.pow(SPEED_FACTOR, stage)));
   }
 
-  // Tick-tiden i ms lige nu. Urene kan aldrig gøre en langsommere end startfarten
+  // The current tick time in ms. Slows can never make you slower than the starting speed
   effectiveTick() {
     return Game.tickForStage(this.speedStage());
   }
@@ -153,8 +160,9 @@ class Game {
   }
 
   // ---- Input ----
-  // Piletasterne drejer slangen. Den første piletast starter spillet
+  // The arrow keys turn the snake. The first arrow key starts the game
   steer(dir) {
+    if (this.isPaused) return;
     if (this.waitingForStart) {
       this.waitingForStart = false;
       this.startTimer();
@@ -162,12 +170,17 @@ class Game {
     this.snake.queueTurn(dir);
   }
 
-  togglePause() {
-    if (this.isRunning && !this.waitingForStart) this.isPaused = !this.isPaused;
+  setPaused(paused) {
+    this.isPaused = paused;
+    this.ui.menu.showPauseMenu(paused);
   }
 
-  // ---- Banen ----
-  // Finder en ledig celle, som hverken er slangen, frugterne eller fuglene
+  togglePause() {
+    if (this.isRunning && !this.waitingForStart) this.setPaused(!this.isPaused);
+  }
+
+  // ---- The board ----
+  // Finds a free cell that is not the snake, a fruit or a bird
   randomFreeCell() {
     let cell;
     do {
@@ -188,16 +201,16 @@ class Game {
     this.food = this.randomFreeCell();
   }
 
-  // Lægger en special frugt eller power-up på banen. Der kan ligge flere på samme tid.
-  // kind er "fruit", "powerup" eller ikke angivet (så afgør chancerne)
+  // Spawns a bonus fruit or power-up on the board. Several can be on the board at once.
+  // kind is "fruit", "powerup" or a power-up type, or left out (then the chances decide)
   spawnBonus(kind) {
     const bonus = this.powerups.spawn(this.randomFreeCell(), this.settings.powerupsOn, kind);
-    delete this.guaranteed[bonus.type]; // er den kommet, er garantien opfyldt
+    delete this.guaranteed[bonus.type]; // once it has spawned, the guarantee is fulfilled
     if (bonus.type === "star") this.spawnStarBird();
   }
 
-  // En garanteret power-up, hvis det er dens tur (eller for sent). Højst én pr. æble.
-  // Returnerer true, hvis der kom en
+  // A guaranteed power-up, if it is its turn (or overdue). At most one per apple.
+  // Returns true if one spawned
   spawnGuaranteed() {
     const due = Object.keys(this.guaranteed).find(type => this.score.fruits >= this.guaranteed[type]);
     if (!due) return false;
@@ -205,9 +218,9 @@ class Game {
     return true;
   }
 
-  // Kaldes når et æble er spist. Hvert æble kan give én special frugt eller power-up.
-  // I starten af et spil er det styret, så man bliver vænnet til det: intet før 2. æble,
-  // så altid en special frugt, og så altid en power-up efter 4., 5. eller 6. æble. Derefter er det tilfældigt
+  // Called when an apple is eaten. Each apple can spawn one bonus fruit or power-up.
+  // At the start of a game it is scripted, so new players get used to it: nothing before apple 2,
+  // then always a bonus fruit, then always a power-up after apple 4, 5 or 6. After that it is random
   bonusAfterApple() {
     const n = this.applesEaten;
     if (!this.intro.fruitDone) {
@@ -228,9 +241,9 @@ class Game {
     if (Math.random() < BONUS_CHANCE) this.spawnBonus();
   }
 
-  // Må en fugl dukke op her? Aldrig i den linje slangen kører i (heller ikke efter et retningsskift, der venter),
-  // og altid mindst BIRD_MIN_DISTANCE felter fra hovedet. Uden mure tæller afstanden også rundt om kanten,
-  // for der er feltet foran hovedet i den anden side af banen
+  // Can a bird spawn here? Never in the line the snake is moving in (also after a queued turn),
+  // and always at least BIRD_MIN_DISTANCE cells from the head. Without walls the distance also counts across the edge,
+  // because the cell in front of the head can be on the other side of the board
   isBirdSpawnAllowed(cell) {
     const head = this.snake.head;
     const directions = [this.snake.direction, ...this.snake.turnQueue];
@@ -244,15 +257,15 @@ class Game {
     return Math.max(gap(cell.x, head.x), gap(cell.y, head.y)) >= BIRD_MIN_DISTANCE;
   }
 
-  // En ekstra fugl, når stjernen dukker op, og igen når man tager den, så der altid er en fugl at spise.
-  // Den kommer kun, hvis der er færre end MAX_BIRDS_WITH_STAR fugle, og aldrig på sværhed "Ingen"
+  // An extra bird when the Star spawns, and again when you pick it up, so there is always a bird to eat.
+  // It only spawns if there are fewer than MAX_BIRDS_WITH_STAR birds, and never on difficulty "None"
   spawnStarBird() {
     if (this.birds.settings.maxBirds === 0) return;
     if (this.birds.list.length >= MAX_BIRDS_WITH_STAR) return;
     this.spawnBird();
   }
 
-  // Finder en plads, hvor fuglen må stå. Er banen ved at være fuld, prøver den et begrænset antal gange og giver op
+  // Finds a spot where the bird is allowed. If the board is almost full, it tries a limited number of times and gives up
   spawnBird() {
     for (let tries = 0; tries < 60; tries++) {
       const cell = this.randomFreeCell();
@@ -263,7 +276,7 @@ class Game {
     }
   }
 
-  // Birdrush: en stjerne med jævne mellemrum
+  // Birdrush: a Star at regular intervals
   rushTick(step) {
     this.rushStarIn -= step;
     if (this.rushStarIn > 0) return;
@@ -271,30 +284,30 @@ class Game {
     this.spawnBonus("star");
   }
 
-  // ---- Point ----
-  // Tid til at holde en combo: hver forstærker giver 1 sekund mere
+  // ---- Points ----
+  // Time to keep a combo: each Buff adds 1 second
   get comboWindow() {
     return COMBO_WINDOW + COMBO_BUFF_BONUS * this.powerups.buffLevel;
   }
 
-  // I Birdrush stiger pointene med antal fugle i stedet for frugter
+  // In Birdrush the points go up with the number of birds instead of fruits
   applePoints() {
     if (this.isRush) return BASE_POINTS + this.score.birds * POINTS_INCREMENT;
     return this.score.applePoints(this.powerups.slowLevel);
   }
 
-  // Special frugt giver 1,1 til 2 gange æblets point, jo hurtigere den spises
+  // A bonus fruit gives 1.1 to 2 times the apple's points, the faster you eat it the more
   bonusPoints(bonus) {
     return Math.round(this.applePoints() * this.powerups.pointFactor(bonus));
   }
 
-  // ---- Spil-loop ----
+  // ---- Game loop ----
   tick() {
     if (this.isPaused) return;
 
     this.snake.applyTurn();
 
-    // alle timere tæller i rigtig tid. Det langsomme ur ændrer kun farten, og fuglenes tid er fast
+    // all timers count in real time. Slow only changes the speed, and the birds' time is fixed
     const step = this.effectiveTick();
     this.score.tick(step);
     this.powerups.tick(step);
@@ -305,11 +318,11 @@ class Game {
     const newHead = this.snake.nextHead(this.settings.walls);
     if (!newHead) return this.crash();
 
-    // en fugl er dødelig, medmindre stjernen er aktiv
+    // a bird is deadly, unless the Star is active
     const hitBird = this.birds.at(newHead.x, newHead.y);
     if (hitBird && !this.powerups.canEatBirds) return this.crash(hitBird);
 
-    // med skjold kan man køre hen over sin egen krop: ét skjold pr. felt i en lige linje
+    // with shields you can pass over your own body: one shield per cell in a straight line
     if (!this.powerups.consumeGhostTick() && this.snake.occupies(newHead.x, newHead.y)) {
       if (!this.passOverBody(newHead)) return this.endGame();
     }
@@ -326,13 +339,13 @@ class Game {
       this.collectBonus(hitBonus, newHead);
     } else if (hitBird) {
       this.eatBird(hitBird, newHead);
-      this.snake.dropTail(); // fugle giver kun point: slangen bliver ikke længere
+      this.snake.dropTail(); // birds only give points: the snake does not grow
     } else {
       this.snake.dropTail();
     }
   }
 
-  // Dødelig kollision med væg eller fugl: ét skjold beskytter. Hovedet bliver stående, og skjoldet forbruges
+  // Deadly collision with a wall or bird: one shield protects you. The head stays put and the shield is used up
   crash(hitBird) {
     if (!this.powerups.useShield()) return this.endGame();
     this.effects.flashShield();
@@ -340,7 +353,7 @@ class Game {
     this.effects.burstAtCell(this.snake.head, BONUS_FRUITS.shield.color, 20);
   }
 
-  // Kør hen over sin egen krop med skjold. Returnerer om det lykkedes
+  // Pass over your own body with shields. Returns whether it worked
   passOverBody(cell) {
     const run = this.snake.runLength(cell, this.settings.walls);
     if (!this.powerups.passOver(run)) return false;
@@ -349,8 +362,8 @@ class Game {
     return true;
   }
 
-  // ---- At spise ting ----
-  // Fælles for alle frugter: combo, point, fart og effekter
+  // ---- Eating things ----
+  // Shared by all fruits: combo, points, speed and effects
   eatFruit(points, color, at) {
     const before = this.score.multiplier;
     const mult = this.score.registerCombo(this.comboWindow);
@@ -359,7 +372,7 @@ class Game {
 
     this.score.fruits += 1;
     this.score.trackLength(this.snake.length);
-    if (this.score.fruits % SPEED_STEP_EVERY === 0) this.startTimer(); // nyt fart-trin
+    if (this.score.fruits % SPEED_STEP_EVERY === 0) this.startTimer(); // new speed stage
 
     this.effects.burstAtCell(at, color, 14);
     this.sound.eat();
@@ -367,7 +380,7 @@ class Game {
     this.ui.hud.update(this);
   }
 
-  // Special frugt eller power-up. Power-ups giver en effekt men ingen point, og de tæller ikke med i combo'en eller farten
+  // Bonus fruit or power-up. Power-ups give an effect but no points, and they do not count towards the combo or the speed
   collectBonus(bonus, at) {
     this.powerups.remove(bonus);
 
@@ -387,18 +400,18 @@ class Game {
     else if (type === "star" && this.isRush) this.powerups.starTimeLeft += RUSH_STAR_DURATION;
     else this.powerups.activate(type);
     if (type === "star") this.spawnStarBird();
-    if (type === "slow") this.startTimer(); // tag den nye fart i brug med det samme
+    if (type === "slow") this.startTimer(); // use the new speed right away
 
     this.effects.burstAtCell(at, BONUS_FRUITS[type].color, 14);
     this.sound.eat();
   }
 
-  // Fuglen spises (kun med stjernen aktiv). Den giver kun point: slangen bliver hverken længere eller hurtigere.
-  // Fugle giver altid 2 gange æblets point og tæller med i combo'en ligesom frugter
+  // The bird is eaten (only with the Star active). It only gives points: the snake gets neither longer nor faster.
+  // Birds always give 2 times the apple's points and count towards the combo like fruits
   eatBird(bird, at) {
     this.birds.eat(bird);
     this.score.birds += 1;
-    if (this.isRush && this.score.birds % SPEED_STEP_EVERY === 0) this.startTimer(); // nyt fart-trin
+    if (this.isRush && this.score.birds % SPEED_STEP_EVERY === 0) this.startTimer(); // new speed stage
 
     const before = this.score.multiplier;
     const mult = this.score.registerCombo(this.comboWindow);
@@ -412,8 +425,8 @@ class Game {
     this.ui.hud.update(this);
   }
 
-  // ---- Tegning ----
-  // Kaldes af render-loopet med tiden siden sidste billede i ms
+  // ---- Drawing ----
+  // Called by the render loop with the time since the last frame in ms
   frame(dt) {
     this.effects.update(dt);
     this.ui.fireworks.update(dt);

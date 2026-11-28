@@ -1,22 +1,22 @@
-// ---- Top-lister med navne (gemmes i browserens localStorage, og online hvis ONLINE_URL er sat) ----
-// Hver post har navn, point, frugter, fugle, power-ups, special frugter, længste combo og tid.
-// Der er fem lister (point, frugter, tid, combo og fugle), og man skifter mellem dem ved at klikke på fanerne.
-// Hver liste findes for i dag, denne uge, denne måned og altid, og for telefon og computer hver for sig.
-// Vi gemmer de poster, der er med i top 100 på mindst én af listerne.
-// Online er listen fælles for alle spillere. Den lokale kopi vises med det samme, og den online liste
-// erstatter den, når den er hentet. Virker nettet ikke, bruges den lokale liste
+// ---- Leaderboards with names (saved in the browser's localStorage, and online if ONLINE_URL is set) ----
+// Each entry has a name, points, fruits, birds, power-ups, bonus fruits, longest combo and time.
+// There are five leaderboards (points, fruits, time, combo and birds), and you switch between them with the tabs.
+// Each one exists for today, this week, this month and all time, and for mobile and desktop separately.
+// We keep the entries that are in the top 100 on at least one of the leaderboards.
+// Online the leaderboard is shared by all players. The local copy is shown right away, and the online one
+// replaces it once it has loaded. If the network is down, the local leaderboard is used
 class Scoreboard {
   constructor() {
     this.entries = this.load();
-    this.boardIndex = 0;   // hvilken liste der vises lige nu
-    // Telefon og computer har hver sin top-liste, for det er sværere at spille på telefon.
-    // Man ser sin egen enheds liste først, men kan skifte til den anden
+    this.boardIndex = 0;   // which leaderboard is showing right now
+    // Mobile and desktop each have their own leaderboard, because playing on a phone is harder.
+    // You see your own device's leaderboard first, but you can switch to the other one
     this.mobile = IS_TOUCH;
-    this.periodIndex = Scoreboard.PERIODS.length - 1; // "Altid" vises først
-    this.mode = "classic"; // klassisk eller birdrush: hver spiltype har sine egne lister
-    this.lastEntry = null; // det spil man lige har spillet, så det kan fremhæves i listerne
-    this.lastPlacement = null; // dets bedste placering: { boardIndex, rank }, eller null hvis det ikke kom med
-    this.onChange = null;  // kaldes, når den online liste er hentet, så den kan tegnes igen
+    this.periodIndex = Scoreboard.PERIODS.length - 1; // "All Time" is shown first
+    this.mode = "classic"; // classic or birdrush: each game mode has its own leaderboards
+    this.lastEntry = null; // the game you just played, so it can be highlighted on the leaderboards
+    this.lastPlacement = null; // its best placement: { boardIndex, rank }, or null if it did not make it
+    this.onChange = null;  // called when the online leaderboard has loaded, so it can be redrawn
   }
 
   get isOnline() {
@@ -27,12 +27,12 @@ class Scoreboard {
     return Scoreboard.BOARDS[this.boardIndex];
   }
 
-  // Listerne for en spiltype. Birdrush har ingen frugter, så den liste er der ikke
+  // The leaderboards for a game mode. Birdrush has no fruits, so that leaderboard is left out
   static boardsFor(mode) {
     return Scoreboard.BOARDS.filter(b => !b.modes || b.modes.includes(mode));
   }
 
-  // Skifter spiltype. Findes den viste liste ikke for spiltypen, vises point-listen
+  // Switches game mode. If the leaderboard showing does not exist for the mode, the Points leaderboard is shown
   setMode(mode) {
     this.mode = mode === "birdrush" ? "birdrush" : "classic";
     if (!Scoreboard.boardsFor(this.mode).includes(this.board)) this.boardIndex = 0;
@@ -42,11 +42,11 @@ class Scoreboard {
     return Scoreboard.PERIODS[this.periodIndex];
   }
 
-  // Hvornår hver periode startede, i browserens egen tid: i dag kl. 0, mandag kl. 0 og den 1. i måneden kl. 0
+  // When each period started, in the browser's own time: today at 0:00, Monday at 0:00 and the 1st of the month at 0:00
   static periodStarts(now = new Date()) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const week = new Date(day);
-    week.setDate(day.getDate() - ((day.getDay() + 6) % 7)); // getDay giver 0 for søndag
+    week.setDate(day.getDate() - ((day.getDay() + 6) % 7)); // getDay gives 0 for Sunday
     const month = new Date(now.getFullYear(), now.getMonth(), 1);
     return { day: day.getTime(), week: week.getTime(), month: month.getTime(), all: -Infinity };
   }
@@ -55,15 +55,15 @@ class Scoreboard {
     try {
       const data = JSON.parse(localStorage.getItem(SCOREBOARD_KEY));
       if (Array.isArray(data)) return data.map(Scoreboard.clean);
-      // en gammel enkelt rekord flyttes over, så den ikke går tabt
+      // an old single high score is migrated, so it is not lost
       const old = parseInt(localStorage.getItem(OLD_HIGH_SCORE_KEY), 10);
-      return old > 0 ? [{ name: "Ukendt", score: old, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0 }] : [];
+      return old > 0 ? [{ name: "Unknown", score: old, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0 }] : [];
     } catch (e) {
       return [];
     }
   }
 
-  // En post med de rigtige typer. Ældre poster mangler nogle tal, så de får 0. id findes kun på online poster
+  // An entry with the right types. Older entries are missing some stats, so they get 0. id only exists on online entries
   static clean(entry) {
     const clean = {
       name: String(entry.name),
@@ -74,20 +74,20 @@ class Scoreboard {
       specials: Number(entry.specials) || 0,
       combo: Number(entry.combo) || 0,
       time: Number(entry.time) || 0,
-      mobile: entry.mobile === true, // ældre poster uden mobile hører til computerlisten
+      mobile: entry.mobile === true, // older entries without mobile belong on the desktop leaderboard
       mode: entry.mode === "birdrush" ? "birdrush" : "classic",
     };
-    // power-ups pr. type og slangens længde. Ældre spil har dem ikke, så de bliver null
+    // power-ups per type and the snake's length. Older games do not have them, so they are null
     clean.powerup_counts = Scoreboard.cleanCounts(entry.powerup_counts);
     clean.max_length = entry.max_length == null ? null : Number(entry.max_length) || 0;
     clean.end_length = entry.end_length == null ? null : Number(entry.end_length) || 0;
-    // hvornår spillet blev spillet (ms). Gamle poster uden tid tæller kun med under "Altid"
+    // when the game was played (ms). Old entries without a time only count under "All Time"
     clean.created = Number(entry.created) || Date.parse(entry.created_at) || 0;
     if (entry.id != null) clean.id = entry.id;
     return clean;
   }
 
-  // Kun kendte power-ups med et tal, så intet andet kan snige sig ind fra databasen
+  // Only known power-ups with a number, so nothing else can sneak in from the database
   static cleanCounts(counts) {
     if (!counts || typeof counts !== "object") return null;
     const clean = {};
@@ -102,12 +102,12 @@ class Scoreboard {
     try {
       localStorage.setItem(SCOREBOARD_KEY, JSON.stringify(this.entries));
     } catch (e) {
-      // localStorage utilgængelig — listerne gælder så kun indtil siden lukkes
+      // localStorage unavailable: the leaderboards then only last until the page is closed
     }
   }
 
-  // De bedste på en liste for telefon eller computer og en periode (som standard dem, der vises nu).
-  // Med nameFilter vises kun spillere, hvis navn indeholder teksten (uden store/små bogstaver)
+  // The best on a leaderboard for mobile or desktop and a period (by default the ones showing now).
+  // With nameFilter only players whose name contains the text are shown (case-insensitive)
   topFor(board, limit = SCOREBOARD_SIZE, nameFilter = "", mobile = this.mobile, period = this.period, mode = this.mode) {
     const needle = nameFilter.trim().toLowerCase();
     const since = Scoreboard.periodStarts()[period.key];
@@ -117,7 +117,7 @@ class Scoreboard {
     return pool.sort(board.sort).slice(0, limit);
   }
 
-  // Alle lister for begge enheder og alle perioder: de poster, der skal gemmes
+  // All leaderboards for both devices, all periods and all modes: the entries to keep
   allTops() {
     return Scoreboard.MODES.flatMap(mode => Scoreboard.boardsFor(mode).flatMap(board => [false, true].flatMap(mobile =>
       Scoreboard.PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period, mode))
@@ -128,13 +128,13 @@ class Scoreboard {
     if (index >= 0 && index < Scoreboard.PERIODS.length) this.periodIndex = index;
   }
 
-  // Skifter mellem telefonens og computerens top-liste
+  // Switches between the mobile and desktop leaderboard
   setDevice(mobile) {
     this.mobile = mobile;
   }
 
-  // Gemmer et spil. Posten beholdes, hvis den er med i top 100 på en af listerne.
-  // Bagefter vises den liste, hvor spillet fik den bedste placering (se placementOf)
+  // Saves a game. The entry is kept if it is in the top 100 on one of the leaderboards.
+  // Afterwards the leaderboard where the game placed best is shown (see placementOf)
   submit(name, stats) {
     if (stats.score <= 0 && stats.fruits <= 0 && stats.time <= 0) {
       this.lastEntry = null;
@@ -143,11 +143,11 @@ class Scoreboard {
       this.periodIndex = Scoreboard.PERIODS.length - 1;
       return;
     }
-    // tal der mangler, bliver 0, så sorteringen altid virker
+    // missing stats become 0, so sorting always works
     const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, mode: "classic", ...stats, mobile: IS_TOUCH, created: Date.now() };
     this.entries.push(entry);
     this.lastEntry = entry;
-    this.mobile = IS_TOUCH; // efter spillet vises listen for den enhed og spiltype, man spillede
+    this.mobile = IS_TOUCH; // after the game the leaderboard for the device and mode you played is shown
     this.setMode(entry.mode);
     const keep = new Set(this.allTops());
     this.entries = this.entries.filter(e => keep.has(e));
@@ -159,19 +159,19 @@ class Scoreboard {
   }
 
   // ---- Online ----
-  // Kald til Supabase. Den nye "publishable" nøgle sendes kun som apikey, den gamle "anon" nøgle også som Authorization
-  // path er det, der står efter /rest/v1/: tabellen eller rpc/funktionen
+  // Request to Supabase. The new "publishable" key is only sent as apikey, the old "anon" key also as Authorization.
+  // path is what comes after /rest/v1/: the table or rpc/function
   request(path, options = {}) {
     const headers = { apikey: ONLINE_KEY, "Content-Type": "application/json", ...options.headers };
     if (ONLINE_KEY.startsWith("eyJ")) headers.Authorization = `Bearer ${ONLINE_KEY}`;
     return fetch(`${ONLINE_URL}/rest/v1/${path}`, { ...options, headers }).then(res => {
-      if (!res.ok) throw new Error(`Top-listen svarede ${res.status}`);
+      if (!res.ok) throw new Error(`Leaderboard responded ${res.status}`);
       return res.json();
     });
   }
 
-  // Henter alle spil, der er med i top 100 på en af listerne, for begge enheder og alle perioder, i ét kald.
-  // Databasens funktion top_scores (se supabase-opsaetning.sql) får periodernes start i browserens egen tid
+  // Fetches every game in the top 100 on one of the leaderboards, for both devices and all periods, in one request.
+  // The database function top_scores (see supabase-setup.sql) gets the period starts in the browser's own time
   refresh() {
     if (!this.isOnline) return Promise.resolve();
     const starts = Scoreboard.periodStarts();
@@ -185,21 +185,21 @@ class Scoreboard {
       .then(rows => {
         const byId = new Map();
         rows.forEach(entry => byId.set(entry.id, Scoreboard.clean(entry)));
-        // det seneste spil skal stadig kunne fremhæves, så det beholder sin plads blandt de nye poster
+        // the latest game must still be highlightable, so it keeps its place among the new entries
         const last = this.lastEntry;
         if (last && last.id != null && byId.has(last.id)) byId.set(last.id, last);
         this.entries = [...byId.values()];
-        if (last && last.id == null) this.entries.push(last); // er endnu ikke sendt
+        if (last && last.id == null) this.entries.push(last); // not sent yet
         this.save();
         if (this.onChange) this.onChange();
       })
-      .catch(err => console.warn("Kunne ikke hente den fælles top-liste:", err));
+      .catch(err => console.warn("Could not load the shared leaderboard:", err));
   }
 
-  // Sender et spil til den fælles liste og henter listen igen bagefter
+  // Sends a game to the shared leaderboard and fetches the leaderboard again afterwards
   upload(entry) {
     if (!this.isOnline) return;
-    // id og tidspunkt sætter databasen selv
+    // the database sets id and time itself
     const { id, created, ...row } = entry;
     this.request(ONLINE_TABLE, { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) })
       .then(([saved]) => {
@@ -207,11 +207,11 @@ class Scoreboard {
         entry.created = Date.parse(saved.created_at) || entry.created;
         return this.refresh();
       })
-      .catch(err => console.warn("Kunne ikke gemme spillet på den fælles top-liste:", err));
+      .catch(err => console.warn("Could not save the game to the shared leaderboard:", err));
   }
 
-  // Den bedste placering for posten i én periode: { boardIndex, rank }, hvor rank 1 er bedst.
-  // Ved lige placering vinder den første liste. Med boards kan man nøjes med nogle af listerne
+  // The entry's best placement in one period: { boardIndex, rank }, where rank 1 is best.
+  // On a tie the first leaderboard wins. With boards you can limit it to some of the leaderboards
   bestIn(entry, period, boards = Scoreboard.boardsFor(entry.mode)) {
     let best = null;
     boards.forEach(board => {
@@ -223,12 +223,12 @@ class Scoreboard {
     return best;
   }
 
-  // Hvor spillet står bedst. Den største periode, hvor det kom på top 5, vinder: altid, så måned, uge og dag.
-  // Kom det ikke på top 5 nogen steder, bruges den bedste placering under "Altid" (top 100).
-  // Svaret er { periodIndex, boardIndex, rank, topRank }, eller null hvis det ikke er med nogen steder.
-  // topRank er placeringen på point- eller combo-listen i samme periode, hvis den er top 5 (ellers null)
+  // Where the game placed best. The largest period where it made the top 5 wins: all time, then month, week and day.
+  // If it did not make the top 5 anywhere, the best placement under "All Time" (top 100) is used.
+  // The result is { periodIndex, boardIndex, rank, topRank }, or null if it is not on any leaderboard.
+  // topRank is the placement on the Points or Combo leaderboard in the same period, if it is top 5 (otherwise null)
   placementOf(entry) {
-    const order = [...Scoreboard.PERIODS.keys()].reverse(); // altid, måned, uge, dag
+    const order = [...Scoreboard.PERIODS.keys()].reverse(); // all time, month, week, day
     for (const periodIndex of order) {
       const period = Scoreboard.PERIODS[periodIndex];
       const best = this.bestIn(entry, period);
@@ -243,35 +243,35 @@ class Scoreboard {
     return allTime ? { periodIndex: allIndex, ...allTime, topRank: null } : null;
   }
 
-  // Går til en bestemt liste, når man klikker på dens fane
+  // Goes to a specific leaderboard when you click its tab
   setBoard(index) {
     if (Scoreboard.boardsFor(this.mode).includes(Scoreboard.BOARDS[index])) this.boardIndex = index;
   }
 
-  // Nyt spil: intet er "det seneste spil" endnu
+  // New game: nothing is "the latest game" yet
   clearLast() {
     this.lastEntry = null;
     this.lastPlacement = null;
   }
 }
 
-// title er overskriften på listen, tab er teksten på fanen, og stat er det tal, listen er sorteret efter
-// (det bliver fremhævet i hver post). record betyder, at top 5 her giver raketten med "TOP 1" til "TOP 5"
+// title is the heading of the leaderboard, tab is the text on the tab, and stat is what the leaderboard is sorted by
+// (it is highlighted in every entry). record means a top 5 here gives the "TOP 1" to "TOP 5" rocket
 Scoreboard.BOARDS = [
-  { title: "Flest point", tab: "Point", stat: "score", record: true, sort: (a, b) => b.score - a.score || b.fruits - a.fruits },
-  { title: "Flest frugter", tab: "Frugter", stat: "fruits", modes: ["classic"], sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
-  { title: "Længste spil", tab: "Tid", stat: "time", sort: (a, b) => b.time - a.time || b.score - a.score },
-  { title: "Længste combo", tab: "Combo", stat: "combo", record: true, sort: (a, b) => b.combo - a.combo || b.score - a.score },
-  { title: "Flest fugle", tab: "Fugle", stat: "birds", sort: (a, b) => b.birds - a.birds || b.score - a.score },
+  { title: "Most Points", tab: "Points", stat: "score", record: true, sort: (a, b) => b.score - a.score || b.fruits - a.fruits },
+  { title: "Most Fruits", tab: "Fruits", stat: "fruits", modes: ["classic"], sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
+  { title: "Longest Game", tab: "Time", stat: "time", sort: (a, b) => b.time - a.time || b.score - a.score },
+  { title: "Longest Combo", tab: "Combo", stat: "combo", record: true, sort: (a, b) => b.combo - a.combo || b.score - a.score },
+  { title: "Most Birds", tab: "Birds", stat: "birds", sort: (a, b) => b.birds - a.birds || b.score - a.score },
 ];
 
-// Spiltyperne. Hver har sine egne lister
+// The game modes. Each has its own leaderboards
 Scoreboard.MODES = ["classic", "birdrush"];
 
-// Perioderne. key bruges af periodStarts. Den sidste er "Altid", som vises først
+// The periods. key is used by periodStarts. The last one is "All Time", which is shown first
 Scoreboard.PERIODS = [
-  { key: "day", label: "I dag" },
-  { key: "week", label: "Denne uge" },
-  { key: "month", label: "Denne måned" },
-  { key: "all", label: "Altid" },
+  { key: "day", label: "Today" },
+  { key: "week", label: "This Week" },
+  { key: "month", label: "This Month" },
+  { key: "all", label: "All Time" },
 ];

@@ -1,12 +1,12 @@
-// ---- Renderer: tegner banen, slangen, frugter, fugle, effekter og overlays ----
-// ink er tekstfarven på banen, accent er farven til specialtekst
+// ---- Renderer: draws the board, snake, fruits, birds, effects and overlays ----
+// ink is the text color on the board, accent is the color for special text
 const THEMES = {
   dark: { base: "#0f0f1a", checker: "rgba(78, 204, 163, 0.04)", ink: "#fff", accent: "#ffd60a" },
   forest: { base: "#1f4a2e", checker: "rgba(0, 0, 0, 0.08)", decor: "#2c6240", ink: "#fff", accent: "#ffd60a" },
   beach: { base: "#e6c97a", checker: "rgba(140, 90, 20, 0.08)", decor: "#d4a84f", ink: "#2b2013", accent: "#9a6b00" },
 };
 
-// Udseende for de tre slangetyper. Håret bruges kun, når slangen er en hun
+// Skins for the three snake types. The hair is only used when the snake is female
 const SNAKE_STYLES = {
   original: {
     head: "#4ecca3",
@@ -15,12 +15,12 @@ const SNAKE_STYLES = {
     hair: { fill: "#f7e7a1", edge: "#c9a94a" },
   },
   tiger: {
-    head: "#f5f5f5",
-    bodyA: "#f5f5f5", // grundfarven på kroppen
-    stripe: "#111111", // sorte striber på tværs af kroppen
+    head: "#f5f5f5",   // the head is one solid color, no stripes
+    bodyA: "#f5f5f5",  // base color of the body
+    stripe: "#111111", // black stripes across the body
     hair: { fill: "#1b1b1b", edge: "#666666" },
   },
-  sandorm: {
+  sandworm: {
     head: "#ff8c42",
     bodyA: "#f4a261",
     bodyB: "#e9833f",
@@ -28,10 +28,10 @@ const SNAKE_STYLES = {
   },
 };
 
-// Med stjernen bliver slangen guld. De sidste 3 sekunder blinker den mellem guld og sit eget udseende
+// With the Star the snake turns gold. For the last 3 seconds it blinks between gold and its own skin
 const GOLD_STYLE = { head: "#ffe066", bodyA: "#ffd60a", bodyB: "#f2b705" };
 
-// Forskellen mellem to felter, så en slange der går ud over kanten tæller som et lille skridt
+// Difference between two cells, so a snake that wraps around the edge counts as one small step
 function wrapDelta(d) {
   if (d > GRID_SIZE / 2) return d - GRID_SIZE;
   if (d < -GRID_SIZE / 2) return d + GRID_SIZE;
@@ -41,11 +41,11 @@ function wrapDelta(d) {
 class Renderer {
   constructor(canvas) {
     this.ctx = canvas.getContext("2d");
-    this.forestDecor = Renderer.makeDecor(28, 6, 10); // buske
-    this.beachDecor = Renderer.makeDecor(70, 1, 2.5); // sandkorn
+    this.forestDecor = Renderer.makeDecor(28, 6, 10); // bushes
+    this.beachDecor = Renderer.makeDecor(70, 1, 2.5); // grains of sand
   }
 
-  // Faste tilfældige positioner for pynten, så den ikke flimrer mellem billeder
+  // Fixed random positions for the decor, so it does not flicker between frames
   static makeDecor(count, minR, maxR) {
     let seed = 7;
     const rand = () => {
@@ -59,7 +59,7 @@ class Renderer {
     }));
   }
 
-  // ---- Hele billedet ----
+  // ---- The whole frame ----
   draw(game) {
     const { ctx } = this;
     const { settings, powerups, effects } = game;
@@ -68,15 +68,15 @@ class Renderer {
     this.drawBackground(settings.theme);
 
     const scale = this.fruitScale(game);
-    if (game.food) this.drawFruitAt("apple", game.food, scale); // Birdrush har ingen æbler
+    if (game.food) this.drawFruitAt("apple", game.food, scale); // Birdrush has no apples
 
-    // special frugter og power-ups (blinker de sidste to sekunder)
+    // bonus fruits and power-ups (blink for the last two seconds)
     powerups.bonuses.forEach(b => {
       const blinking = b.timeLeft < 2000 && Math.floor(b.timeLeft / 150) % 2 === 0;
       if (!blinking) this.drawFruitAt(b.type, b, scale);
     });
 
-    // skjoldet blinker kort, når det er brugt
+    // the shield flashes briefly after it is used
     ctx.globalAlpha = effects.shieldFlash > 0 && Math.floor(effects.shieldFlash / 100) % 2 === 0 ? 0.3 : 1;
     this.drawSnake(game);
     ctx.globalAlpha = 1;
@@ -90,18 +90,19 @@ class Renderer {
       ctx.font = "bold 13px 'Courier New', monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
-      ctx.fillText(`Fugle kan spises: ${Math.ceil(powerups.starTimeLeft / 1000)}s`, CANVAS_SIZE / 2, CANVAS_SIZE - 6);
+      ctx.fillText(`Birds are food: ${Math.ceil(powerups.starTimeLeft / 1000)}s`, CANVAS_SIZE / 2, CANVAS_SIZE - 6);
     }
 
-    // start-overlay: slangen står stille, indtil man trykker på en piletast
+    // start overlay: the snake stands still until you press an arrow key
     if (game.waitingForStart) {
-      const startText = IS_TOUCH ? "Swipe eller tryk på en pil" : "Tryk på en piletast for at starte";
+      const startText = IS_TOUCH ? "Swipe or tap an arrow" : "Press an arrow key to start";
       this.drawOverlay("rgba(15, 15, 26, 0.5)", "bold 18px", startText);
     }
 
-    // pause-overlay
+    // pause: the board is dimmed, and the pause menu is shown on top of it
     if (game.isPaused) {
-      this.drawOverlay("rgba(15, 15, 26, 0.6)", "bold 32px", "PAUSE");
+      ctx.fillStyle = "rgba(15, 15, 26, 0.6)";
+      ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
     }
   }
 
@@ -116,14 +117,14 @@ class Renderer {
     ctx.fillText(text, CANVAS_SIZE / 2, CANVAS_SIZE / 2);
   }
 
-  // ---- Baggrund ----
+  // ---- Background ----
   drawBackground(themeName) {
     const { ctx } = this;
     const theme = THEMES[themeName];
     ctx.fillStyle = theme.base;
     ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-    // lyse felter i et skakbrætsmønster, så det er lettere at se rækker og kolonner
+    // light cells in a checkerboard pattern, so rows and columns are easier to see
     ctx.fillStyle = theme.checker;
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
@@ -142,13 +143,13 @@ class Renderer {
     }
   }
 
-  // ---- Frugter ----
-  // Frugterne vokser lidt for hvert combo-trin
+  // ---- Fruits ----
+  // Fruits grow a little with each combo stage
   fruitScale(game) {
     return 1 + 0.12 * (game.score.multiplier - 1);
   }
 
-  // Tegner en frugt i en celle, skaleret med combo
+  // Draws a fruit in a cell, scaled by the combo
   drawFruitAt(type, cell, scale) {
     const { ctx } = this;
     ctx.save();
@@ -158,14 +159,14 @@ class Renderer {
     ctx.restore();
   }
 
-  // ---- Slangen ----
+  // ---- The snake ----
   activeSnakeStyle(game) {
     const base = SNAKE_STYLES[game.settings.snakeType];
     const starTimeLeft = game.powerups.starTimeLeft;
     if (starTimeLeft <= 0) return base;
     const blinkOff = starTimeLeft < 3000 && Math.floor(starTimeLeft / 150) % 2 === 0;
     if (blinkOff) return base;
-    // tigerens sorte striber bliver sorte: det er de hvide dele, der bliver guld
+    // the tiger's black stripes stay black: only the white parts turn gold
     return { ...base, head: GOLD_STYLE.head, bodyA: GOLD_STYLE.bodyA, bodyB: GOLD_STYLE.bodyB };
   }
 
@@ -177,14 +178,14 @@ class Renderer {
     if (style.stripe) {
       this.drawStripedBody(snake, style);
     } else {
-      // kroppen skifter farve mellem to led, så slangen får et skællet udseende
+      // the body alternates between two colors, so the snake looks scaly
       snake.segments.forEach((seg, i) => {
         if (i === 0) ctx.fillStyle = style.head;
         else ctx.fillStyle = i % 2 === 0 ? style.bodyA : style.bodyB;
         ctx.beginPath();
         ctx.roundRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2, 5);
         ctx.fill();
-        // tynd mørk kant, så slangen også ses mod grønt og sand
+        // thin dark outline, so the snake is visible on green and sand too
         ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
@@ -196,11 +197,11 @@ class Renderer {
     if (game.powerups.shieldCount > 0) this.drawShieldRing(snake, game.powerups.shieldCount);
   }
 
-  // Et felt i tigermønster: hvidt, med to sorte striber der går tværs over slangens retning
+  // One cell in tiger pattern: white, with two black stripes across the snake's direction
   drawTigerSegment(cx, cy, ux, uy, style) {
     const { ctx } = this;
     const half = CELL / 2 - 1;
-    const nx = -uy; // vinkelret på retningen
+    const nx = -uy; // perpendicular to the direction
     const ny = ux;
 
     ctx.save();
@@ -222,17 +223,29 @@ class Renderer {
     ctx.restore();
   }
 
-  // Tigerkrop: hvert felt får sine egne tigerstriber, og hovedet vender i bevægelsesretningen
+  // The tiger's head: one solid color with a thin dark outline, no stripes
+  drawTigerHead(cx, cy, style) {
+    const { ctx } = this;
+    const half = CELL / 2 - 1;
+    ctx.beginPath();
+    ctx.roundRect(cx - half, cy - half, half * 2, half * 2, 5);
+    ctx.fillStyle = style.head;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Tiger body: every cell gets its own stripes across the direction of the body. The head is plain
   drawStripedBody(snake, style) {
     const segs = snake.segments;
     segs.forEach((seg, i) => {
       const cx = cellCenterPx(seg.x);
       const cy = cellCenterPx(seg.y);
       if (i === 0) {
-        const [ux, uy] = DIR_VECTOR[snake.direction];
-        this.drawTigerSegment(cx, cy, ux, uy, style);
+        this.drawTigerHead(cx, cy, style);
       } else {
-        // retningen i kroppen er fra halen mod hovedet
+        // the direction in the body goes from the tail towards the head
         const before = segs[i - 1];
         const after = segs[Math.min(segs.length - 1, i + 1)];
         const tx = wrapDelta(before.x - after.x);
@@ -243,14 +256,14 @@ class Renderer {
     });
   }
 
-  // Langt hår: lokker der flagrer bagud og en hårbund over hovedet.
-  // Tegnes før øjnene, så de ligger ovenpå
+  // Long hair: locks that flow backwards and a hairline over the head.
+  // Drawn before the eyes, so the eyes are on top
   drawWig(snake, hair) {
     const { ctx } = this;
     const hx = cellCenterPx(snake.head.x);
     const hy = cellCenterPx(snake.head.y);
     const [dx, dy] = DIR_VECTOR[snake.direction];
-    const px = -dy; // vinkelret på retningen
+    const px = -dy; // perpendicular to the direction
     const py = dx;
     const angle = Math.atan2(dy, dx);
 
@@ -258,7 +271,7 @@ class Renderer {
     ctx.strokeStyle = hair.edge;
     ctx.lineWidth = 1;
 
-    // to lange lokker der flagrer bagud, den ene til hver side
+    // two long locks flowing backwards, one on each side
     [-4, 4].forEach(side => {
       ctx.beginPath();
       ctx.ellipse(hx - dx * 13 + px * side, hy - dy * 13 + py * side, 8, 3, angle, 0, Math.PI * 2);
@@ -266,14 +279,14 @@ class Renderer {
       ctx.stroke();
     });
 
-    // hårbund over bagerste halvdel af hovedet
+    // hair over the back half of the head
     ctx.beginPath();
     ctx.ellipse(hx - dx * 4, hy - dy * 4, 6, 7, angle, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
 
-  // Øjnene kigger i den retning slangen bevæger sig
+  // The eyes look in the direction the snake is moving
   drawEyes(snake) {
     const { ctx } = this;
     const cx = cellCenterPx(snake.head.x);
@@ -291,7 +304,7 @@ class Renderer {
       ctx.beginPath();
       ctx.arc(cx + dx, cy + dy, 2.2, 0, Math.PI * 2);
       ctx.fill();
-      // lille kant, så det hvide øje også ses på det hvide tigerhoved
+      // thin outline, so the white eye is visible on the white tiger head too
       ctx.strokeStyle = "#111";
       ctx.lineWidth = 0.8;
       ctx.stroke();
@@ -305,13 +318,13 @@ class Renderer {
   drawShieldRing(snake, shieldCount) {
     const { ctx } = this;
     ctx.strokeStyle = BONUS_FRUITS.shield.color;
-    ctx.lineWidth = 1.5 + Math.min(shieldCount, 4); // ringen bliver tykkere med flere skjolde
+    ctx.lineWidth = 1.5 + Math.min(shieldCount, 4); // the ring gets thicker with more shields
     ctx.beginPath();
     ctx.arc(cellCenterPx(snake.head.x), cellCenterPx(snake.head.y), 13, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // ---- Fugle ----
+  // ---- Birds ----
   drawBirds(game, theme) {
     const { ctx } = this;
     game.birds.list.forEach(b => {
@@ -319,7 +332,7 @@ class Renderer {
       const cy = cellCenterPx(b.y);
       const blinking = b.timeLeft < 1000 && Math.floor(b.timeLeft / 150) % 2 === 0;
 
-      // gylden ring: fuglen kan spises nu
+      // golden ring: the bird can be eaten right now
       if (game.powerups.canEatBirds) {
         ctx.strokeStyle = BONUS_FRUITS.star.color;
         ctx.lineWidth = 2;
@@ -329,11 +342,11 @@ class Renderer {
       }
 
       if (!blinking) Sprites.bird(ctx, b.color, cx, cy);
-      if (b.lifetime !== Infinity) this.drawBirdTimer(b, cx, cy, theme); // i Birdrush bliver fuglene
+      if (b.lifetime !== Infinity) this.drawBirdTimer(b, cx, cy, theme); // in Birdrush the birds never despawn
     });
   }
 
-  // Ring der tømmes og et sekundtal, så man kan se hvor længe fuglen er der
+  // A ring that empties and a seconds counter, so you can see how long the bird stays
   drawBirdTimer(b, cx, cy, theme) {
     const { ctx } = this;
     const radius = 13;
@@ -352,7 +365,7 @@ class Renderer {
     ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fraction);
     ctx.stroke();
 
-    // sekundtallet vises over fuglen, eller under hvis fuglen står øverst
+    // the seconds are shown above the bird, or below it if the bird is in the top row
     const labelY = b.y === 0 ? cy + 20 : cy - 20;
     ctx.fillStyle = theme.ink;
     ctx.font = "bold 10px 'Courier New', monospace";
@@ -361,7 +374,7 @@ class Renderer {
     ctx.fillText(`${Math.ceil(b.timeLeft / 1000)}s`, cx, labelY);
   }
 
-  // ---- Effekter ----
+  // ---- Effects ----
   drawParticles(effects) {
     const { ctx } = this;
     effects.particles.forEach(p => {

@@ -1,4 +1,4 @@
-// ---- Fugle: dukker op med tilfældige mellemrum og forsvinder efter en tilfældig, fast tid ----
+// ---- Birds: spawn at random intervals and despawn after a random, fixed time ----
 class Birds {
   constructor() {
     this.list = [];
@@ -6,7 +6,7 @@ class Birds {
     this.difficulty = "normal";
   }
 
-  // I Birdrush (rush) bliver fuglene, til de bliver spist, og de kommer oftere for hver fugl man spiser
+  // In Birdrush (rush) the birds stay until they are eaten, and they spawn faster for each bird you eat
   reset(difficulty, rush = false) {
     this.difficulty = difficulty;
     this.rush = rush;
@@ -15,7 +15,7 @@ class Birds {
     this.spawnIn = this.nextInterval();
   }
 
-  // Sværhed styrer fuglene: ingen fugle, normalt, eller flere fugle der dukker op oftere
+  // The difficulty controls the birds: no birds, normal, or more birds that spawn more often
   get settings() {
     if (this.rush) {
       const interval = Math.max(RUSH_BIRD_MIN_INTERVAL, RUSH_BIRD_INTERVAL * Math.pow(RUSH_BIRD_FACTOR, this.eaten));
@@ -55,14 +55,14 @@ class Birds {
     this.list = this.list.filter(b => b !== bird);
   }
 
-  // En fugl er spist. I Birdrush kommer de næste fugle så lidt hurtigere
+  // A bird was eaten. In Birdrush the next birds then spawn a little faster
   eat(bird) {
     this.remove(bird);
     this.eaten += 1;
   }
 
-  // Kaldes én gang pr. tick. step er den rigtige tid i ms. Fuglenes tid er fast og påvirkes ikke af power-ups.
-  // Returnerer true, når en ny fugl skal dukke op (og der er plads til den)
+  // Called once per tick. step is the real time in ms. The birds' time is fixed and not affected by power-ups.
+  // Returns true when a new bird should spawn (and there is room for it)
   tick(step) {
     this.list.forEach(b => { b.timeLeft -= step; });
     this.list = this.list.filter(b => b.timeLeft > 0);

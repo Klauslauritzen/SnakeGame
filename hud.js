@@ -1,6 +1,6 @@
-// ---- HUD: tal og paneler over banen ----
+// ---- HUD: numbers and panels above the board ----
 
-// Point, combo og hvad næste æble giver
+// Points, combo and what the next apple gives
 class Hud {
   constructor() {
     this.scoreEl = document.getElementById("score");
@@ -13,12 +13,12 @@ class Hud {
     this.scoreEl.textContent = game.score.points;
     this.comboEl.textContent = game.score.multiplier;
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
-    this.nextLabelEl.textContent = game.isRush ? "Næste fugl" : "Næste frugt";
+    this.nextLabelEl.textContent = game.isRush ? "Next Bird" : "Next Fruit";
   }
 }
 
-// Combo-tallet over banen: hvor høj ens combo er. Det blinker, når der er COMBO_BLINK_MS eller mindre
-// tilbage til næste frugt, og er skjult, når der ikke er en combo
+// The combo counter above the board: how high your combo is. It blinks when COMBO_BLINK_MS or less
+// is left to reach the next fruit, and it is hidden when there is no combo
 class ComboMeter {
   constructor() {
     this.el = document.getElementById("combo-meter");
@@ -37,7 +37,7 @@ class ComboMeter {
   }
 }
 
-// Rækken over banen: de power-ups man har lige nu, og hvor mange eller hvor længe
+// The row above the board: the power-ups you have right now, and how many or how long
 class StatusRow {
   constructor() {
     this.el = document.getElementById("status-row");
@@ -47,22 +47,22 @@ class StatusRow {
   update(powerups) {
     const items = [];
     if (powerups.shieldCount > 0) {
-      items.push({ text: `Skjold ${powerups.shieldCount}`, color: BONUS_FRUITS.shield.color });
+      items.push({ text: `Shield ${powerups.shieldCount}`, color: BONUS_FRUITS.shield.color });
     }
     if (powerups.slowLevel > 0) {
-      items.push({ text: `Ur ${powerups.slowLevel}`, color: BONUS_FRUITS.slow.color });
+      items.push({ text: `Slow ${powerups.slowLevel}`, color: BONUS_FRUITS.slow.color });
     }
     if (powerups.starTimeLeft > 0) {
-      items.push({ text: `Stjerne ${Math.ceil(powerups.starTimeLeft / 1000)}s`, color: BONUS_FRUITS.star.color });
+      items.push({ text: `Star ${Math.ceil(powerups.starTimeLeft / 1000)}s`, color: BONUS_FRUITS.star.color });
     }
     if (powerups.doubleTimeLeft > 0) {
-      items.push({ text: `Dobbelt ${Math.ceil(powerups.doubleTimeLeft / 1000)}s`, color: BONUS_FRUITS.double.color });
+      items.push({ text: `Double ${Math.ceil(powerups.doubleTimeLeft / 1000)}s`, color: BONUS_FRUITS.double.color });
     }
     if (powerups.buffLevel > 0) {
-      items.push({ text: `Forstærk ${powerups.buffLevel}`, color: BONUS_FRUITS.buff.color });
+      items.push({ text: `Buff ${powerups.buffLevel}`, color: BONUS_FRUITS.buff.color });
     }
 
-    // genopbyg kun, når noget er ændret
+    // only rebuild when something changed
     const key = items.map(i => i.text).join("|");
     if (key === this.lastKey) return;
     this.lastKey = key;
@@ -78,14 +78,14 @@ class StatusRow {
   }
 }
 
-// Panelet over banen har en lille boks for hver special frugt og power-up, der ligger på banen
+// The panel above the board has a small box for each bonus fruit and power-up on the board
 class BonusPanel {
   constructor() {
     this.el = document.getElementById("bonus-panel");
-    this.items = new Map(); // special frugt -> dens boks i panelet
+    this.items = new Map(); // bonus -> its box in the panel
   }
 
-  // En boks med billede af special frugten, point eller navn, og en tidslinje
+  // A box with a picture of the bonus, its points or name, and a timer bar
   createItem(bonus) {
     const el = document.createElement("div");
     el.className = "bonus-item";
@@ -118,7 +118,7 @@ class BonusPanel {
   update(game) {
     const bonuses = game.powerups.bonuses;
 
-    // fjern bokse for dem, der er væk
+    // remove boxes for the ones that are gone
     this.items.forEach((item, bonus) => {
       if (!bonuses.includes(bonus)) {
         item.el.remove();

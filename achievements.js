@@ -1,11 +1,11 @@
-// ---- Achievements: mål der skal klares i ét spil. Gemmes kun i browseren (localStorage) ----
-// Hvert mål har fem trin: bronze, sølv og guld kan man se, platin og diamant er skjulte, til man når dem.
-// Man får hvert trin én gang: beskeden og fyrværkeriet kommer kun det spil, hvor man når det første gang
+// ---- Achievements: goals you have to reach in a single game. Saved only in the browser (localStorage) ----
+// Each goal has five tiers: Bronze, Silver and Gold are visible, Platinum and Diamond are hidden until you reach them.
+// You unlock each tier once: the message and the fireworks only show in the game where you first reach it
 class Achievements {
   constructor() {
     const data = this.load();
-    this.best = data.best;       // bedste tal i ét spil for hvert mål, fx { score: 12000 }
-    this.reached = data.reached; // højeste trin nået for hvert mål (-1 = intet endnu), fx { score: 1 }
+    this.best = data.best;       // best value in one game for each goal, e.g. { score: 12000 }
+    this.reached = data.reached; // highest tier reached for each goal (-1 = none yet), e.g. { score: 1 }
   }
 
   load() {
@@ -23,7 +23,7 @@ class Achievements {
     try {
       localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify({ best: this.best, reached: this.reached }));
     } catch (e) {
-      // localStorage utilgængelig: målene gælder så kun indtil siden lukkes
+      // localStorage unavailable: the achievements then only last until the page is closed
     }
   }
 
@@ -31,7 +31,7 @@ class Achievements {
     return this.best[key] || 0;
   }
 
-  // Højeste trin et tal giver for et mål (0 = bronze ... 4 = diamant), eller -1
+  // The highest tier a value gives for a goal (0 = Bronze ... 4 = Diamond), or -1
   static levelFor(def, value) {
     let level = -1;
     def.tiers.forEach((goal, i) => {
@@ -44,18 +44,18 @@ class Achievements {
     return this.reached[def.key] ?? -1;
   }
 
-  // Et færdigt spil. Returnerer de mål, hvor man lige har nået et nyt trin: [{ def, tier }] (højeste nye trin pr. mål)
+  // A finished game. Returns the goals where you just reached a new tier: [{ def, tier }] (highest new tier per goal)
   record(stats) {
     const classic = stats.mode !== "birdrush";
     const values = {
       fruits: stats.fruits,
       score: stats.score,
       combo: stats.combo,
-      birds: classic ? stats.birds : 0, // kun fugle fra det klassiske spil tæller
+      birds: classic ? stats.birds : 0, // only birds from Classic count
       length: stats.max_length || 0,
       time: stats.time,
       powerups: stats.powerups,
-      games: this.bestOf("games") + 1, // antal spil i alt
+      games: this.bestOf("games") + 1, // games played in total
     };
 
     const unlocked = [];
@@ -73,50 +73,50 @@ class Achievements {
     return unlocked;
   }
 
-  // Hvad der skal til for et trin, fx "25.000 point i ét spil"
+  // What a tier takes, e.g. "25,000 Points in One Game"
   static goalText(def, tier) {
     const n = Achievements.format(def, def.tiers[tier]);
-    if (def.key === "games") return `${n} spil spillet`;
-    if (def.key === "time") return `${n} i ét spil`;
-    return `${n} ${def.what} i ét spil`;
+    if (def.key === "games") return `${n} Games Played`;
+    if (def.key === "time") return `${n} in One Game`;
+    return `${n} ${def.what} in One Game`;
   }
 
-  // Tallet vist pænt: tid som minutter og sekunder, ellers med punktum for hver tusinde
+  // The value shown nicely: time as minutes and seconds, otherwise with a comma for every thousand
   static format(def, value) {
     if (def.key === "time") {
       const m = Math.floor(value / 60);
       const s = value % 60;
-      return s > 0 ? `${m}:${String(s).padStart(2, "0")} min` : `${m} min`;
+      return s > 0 ? `${m}:${String(s).padStart(2, "0")} Min` : `${m} Min`;
     }
-    return value.toLocaleString("da-DK");
+    return value.toLocaleString("en-US");
   }
 }
 
-// Trinnene. hidden betyder, at man ikke kan se målet, før man har nået det.
-// Fra guld og op skriver en raket målets navn på himlen med medaljen over
+// The tiers. hidden means you cannot see the tier until you reach it.
+// From Gold and up a rocket writes the goal's name in the sky with the medal above it
 Achievements.TIERS = [
   { name: "Bronze", color: "#cd7f32", icon: "🥉" },
-  { name: "Sølv", color: "#c0c0c0", icon: "🥈" },
-  { name: "Guld", color: "#ffd700", icon: "🥇" },
-  { name: "Platin", color: "#a0e7e5", icon: "💠", hidden: true },
-  { name: "Diamant", color: "#b9f2ff", icon: "💎", hidden: true },
+  { name: "Silver", color: "#c0c0c0", icon: "🥈" },
+  { name: "Gold", color: "#ffd700", icon: "🥇" },
+  { name: "Platinum", color: "#a0e7e5", icon: "💠", hidden: true },
+  { name: "Diamond", color: "#b9f2ff", icon: "💎", hidden: true },
 ];
-Achievements.ROCKET_FROM_TIER = 2; // guld
+Achievements.ROCKET_FROM_TIER = 2; // Gold
 
-// Målene. tiers er tallet for bronze, sølv, guld, platin og diamant, i ét spil (undtagen Stamgæst)
+// The goals. tiers are the values for Bronze, Silver, Gold, Platinum and Diamond, in one game (except Veteran)
 Achievements.DEFS = [
-  { key: "score", title: "Pointjæger", what: "point", tiers: [5000, 10000, 25000, 100000, 500000] },
-  { key: "fruits", title: "Frugtsamler", what: "frugter", tiers: [25, 50, 100, 500, 1000] },
-  { key: "combo", title: "Combomester", what: "i combo", tiers: [10, 25, 50, 75, 100] },
-  { key: "birds", title: "Fuglefænger", what: "fugle (kun klassisk)", tiers: [10, 25, 50, 250, 1000] },
-  { key: "length", title: "Kæmpeslange", what: "led lang", tiers: [50, 100, 250, 1000, 2500] },
-  { key: "time", title: "Udholdenhed", what: "spilletid", tiers: [240, 450, 900, 1800, 3600] },
-  { key: "powerups", title: "Power-up samler", what: "power-ups", tiers: [25, 75, 200, 750, 2000] },
-  // den eneste, der tæller over flere spil: hvor mange spil man har spillet
-  { key: "games", title: "Stamgæst", what: "spil spillet", tiers: [20, 50, 100, 1000, 5000] },
+  { key: "score", title: "Score Hunter", what: "Points", tiers: [5000, 10000, 25000, 100000, 500000] },
+  { key: "fruits", title: "Fruit Collector", what: "Fruits", tiers: [25, 50, 100, 500, 1000] },
+  { key: "combo", title: "Combo Master", what: "Combo", tiers: [10, 25, 50, 75, 100] },
+  { key: "birds", title: "Bird Hunter", what: "Birds (Classic Only)", tiers: [10, 25, 50, 250, 1000] },
+  { key: "length", title: "Giant Snake", what: "Length", tiers: [50, 100, 250, 1000, 2500] },
+  { key: "time", title: "Endurance", what: "Play Time", tiers: [240, 450, 900, 1800, 3600] },
+  { key: "powerups", title: "Power Collector", what: "Power-ups", tiers: [25, 75, 200, 750, 2000] },
+  // the only one that counts across games: how many games you have played
+  { key: "games", title: "Veteran", what: "Games Played", tiers: [20, 50, 100, 1000, 5000] },
 ];
 
-// Vinduet med alle mål og beskeden på game over-skærmen
+// The window with all goals and the message on the game over screen
 class AchievementsView {
   constructor(achievements) {
     this.achievements = achievements;
@@ -124,7 +124,7 @@ class AchievementsView {
     this.newEl = document.getElementById("new-achievements");
   }
 
-  // Alle mål med trin, dit bedste spil og en bjælke frem mod næste trin. Skjulte trin står som "?", til de er nået
+  // All goals with tiers, your best game and a bar towards the next tier
   render() {
     const a = this.achievements;
     this.listEl.replaceChildren();
@@ -141,14 +141,14 @@ class AchievementsView {
       title.textContent = def.title;
       const tierText = document.createElement("span");
       tierText.className = "ach-tier";
-      tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Ikke nået endnu";
+      tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Not Reached Yet";
       head.append(title, tierText);
 
       const text = document.createElement("span");
       text.className = "ach-text";
 
-      // trinnene som små medaljer. Skjulte trin vises slet ikke, før man har nået dem.
-      // Hold musen over (eller tryk på) en medalje for at se, hvad der skal til
+      // the tiers as small medals. Hidden tiers are not shown at all until you reach them.
+      // Hover over (or tap) a medal to see what it takes
       const badges = document.createElement("div");
       badges.className = "ach-badges";
       Achievements.TIERS.forEach((tier, i) => {
@@ -167,7 +167,7 @@ class AchievementsView {
         badges.appendChild(badge);
       });
 
-      // bjælken: dit bedste spil frem mod næste trin, som man kan se
+      // the bar: your best game towards the next visible tier
       const nextTier = Achievements.TIERS[level + 1];
       const next = nextTier && !nextTier.hidden ? def.tiers[level + 1] : null;
       const progress = document.createElement("div");
@@ -178,9 +178,9 @@ class AchievementsView {
       progress.appendChild(fill);
 
       const have = def.key === "games"
-        ? `${value} spil spillet`
-        : `Bedste spil: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
-      const status = next == null ? have : `${have} · ${nextTier.name} ved ${Achievements.format(def, next)}${def.key === "games" ? " spil" : " i ét spil"}`;
+        ? `${value} Games Played`
+        : `Best Game: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
+      const status = next == null ? have : `${have} · ${nextTier.name} at ${Achievements.format(def, next)}${def.key === "games" ? " Games" : " in One Game"}`;
       text.textContent = status;
 
       card.append(head, badges, progress, text);
@@ -188,15 +188,15 @@ class AchievementsView {
     });
   }
 
-  // På game over: de trin man lige har nået for første gang, eller ingenting
+  // On game over: the tiers you just reached for the first time, or nothing
   showNew(unlocked) {
     this.newEl.classList.toggle("hidden", unlocked.length === 0);
-    this.newEl.textContent = unlocked.length === 0 ? "" : "Ny achievement: " + unlocked
+    this.newEl.textContent = unlocked.length === 0 ? "" : "New Achievement: " + unlocked
       .map(({ def, tier }) => `${Achievements.TIERS[tier].icon} ${def.title} ${Achievements.TIERS[tier].name}`)
       .join(" · ");
   }
 
-  // Raketterne for de nye trin fra guld og op: målets navn med medaljen
+  // The rockets for new tiers from Gold and up: the goal's name with the medal
   static rocketLabels(unlocked) {
     return unlocked
       .filter(({ tier }) => tier >= Achievements.ROCKET_FROM_TIER)

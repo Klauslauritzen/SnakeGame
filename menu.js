@@ -1,26 +1,24 @@
-// ---- Menu og top-lister: skærme, indstillinger, pop-ups, lyd-ikon og visning af listerne ----
+// ---- Menu and leaderboards: screens, settings, pop-ups, sound icon and the leaderboard views ----
 
-// Viser den valgte top-liste i alle bokse: den korte (top 5) i menuen og på game over-skærmen,
-// og den fulde (top 100) i pop-up'en, hvor man også kan søge på navn
+// Shows the selected leaderboard in every box: the short one (top 5) in the menu and on the game over screen,
+// and the full one (top 100) in the pop-up, where you can also search by name
 class ScoreboardView {
-  // Sekunder som m:ss
+  // Seconds as m:ss
   static formatTime(seconds) {
     const m = Math.floor(seconds / 60);
     const s = String(seconds % 60).padStart(2, "0");
     return `${m}:${s}`;
   }
 
-  // Tidspunktet et spil sluttede, fx "28/11 kl. 14:32". Er det et andet år, kommer året med
+  // When a game ended, e.g. "28/11 14:32". If it is another year, the year is included
   static formatWhen(ms) {
     const d = new Date(ms);
     const pad = n => String(n).padStart(2, "0");
     const year = d.getFullYear() === new Date().getFullYear() ? "" : `/${d.getFullYear()}`;
-    return `${d.getDate()}/${d.getMonth() + 1}${year} kl. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `${d.getDate()}/${d.getMonth() + 1}${year} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  // Detaljerne om et spil: slangens længde og en lille tegning af hver power-up med antal.
-  // Bruges på game over-skærmen og i vinduet, der åbnes, når man klikker på et spil i top-listen
-  // Et lille ikon (22 x 22) til en stat. Frugter, fugle og power-ups bruger spillets egne tegninger
+  // A small icon (22 x 22) for a stat. Fruits, birds and power-ups use the game's own sprites
   static statIcon(kind) {
     const canvas = document.createElement("canvas");
     canvas.width = 22;
@@ -33,7 +31,7 @@ class ScoreboardView {
       c.textBaseline = "middle";
       c.fillText(emoji, 11, 12);
     } else if (kind === "length") {
-      // en lille grøn slange i en bue med hoved og øje
+      // a small green snake in a curve with a head and an eye
       c.strokeStyle = "#4ecca3";
       c.lineWidth = 4;
       c.lineCap = "round";
@@ -72,7 +70,7 @@ class ScoreboardView {
     return canvas;
   }
 
-  // Ét felt i et gitter: ikon og tekst. dim gør det svagt (fx en power-up man ikke fik)
+  // One cell in a grid: icon and text. dim makes it faded (e.g. a power-up you did not get)
   static statItem(kind, text, dim = false) {
     const item = document.createElement("span");
     item.className = dim ? "details-pu details-none" : "details-pu";
@@ -82,34 +80,34 @@ class ScoreboardView {
     return item;
   }
 
-  // Tallene for et spil med ikoner i tre kolonner. withMain tager point og frugter med (de står allerede øverst på game over)
+  // The stats for a game with icons in three columns. withMain includes Points and Fruits (they are already at the top on game over)
   static fillStats(el, entry, withMain = false) {
     el.replaceChildren();
     const rush = entry.mode === "birdrush";
     const items = [];
-    if (withMain) items.push(["score", `${entry.score} point`]);
-    if (withMain && !rush) items.push(["fruits", `${entry.fruits} frugter`]);
-    items.push(["combo", `${entry.combo} combo`]);
+    if (withMain) items.push(["score", `${entry.score} Points`]);
+    if (withMain && !rush) items.push(["fruits", `${entry.fruits} Fruits`]);
+    items.push(["combo", `Combo ${entry.combo}`]);
     items.push(["time", ScoreboardView.formatTime(entry.time)]);
-    items.push(["birds", `${entry.birds} fugle`]);
-    if (!rush) items.push(["powerups", `${entry.powerups} power-ups`]);
-    if (!rush) items.push(["specials", `${entry.specials} special`]);
-    if (entry.max_length != null) {
-      items.push(["length", `Længst ${entry.max_length}`]);
-    }
+    items.push(["birds", `${entry.birds} Birds`]);
+    if (!rush) items.push(["powerups", `${entry.powerups} Power-ups`]);
+    if (!rush) items.push(["specials", `${entry.specials} Bonus`]);
+    if (entry.max_length != null) items.push(["length", `Length ${entry.max_length}`]);
     const grid = document.createElement("div");
     grid.className = "details-grid";
     items.forEach(([kind, text]) => grid.appendChild(ScoreboardView.statItem(kind, text)));
     el.appendChild(grid);
   }
 
+  // Each power-up with its sprite and how many you picked up.
+  // Used on the game over screen and in the window that opens when you click a game on the leaderboard
   static fillDetails(el, entry) {
     el.replaceChildren();
-    if (entry.mode === "birdrush") return; // Birdrush har kun stjernen
+    if (entry.mode === "birdrush") return; // Birdrush only has the Star
     if (entry.powerup_counts == null) {
       const none = document.createElement("p");
       none.className = "details-lengths";
-      none.textContent = "Power-ups blev ikke gemt for dette spil";
+      none.textContent = "Power-Ups Were Not Saved For This Game";
       el.appendChild(none);
       return;
     }
@@ -124,42 +122,42 @@ class ScoreboardView {
     el.appendChild(list);
   }
 
-  // Stort forbogstav i hvert ord i et navn: "klaus lauritzen" bliver til "Klaus Lauritzen".
-  // Resten af bogstaverne beholdes, som de er skrevet. Kun visningen ændres, ikke det gemte navn
+  // Capital first letter in every word of a name: "klaus lauritzen" becomes "Klaus Lauritzen".
+  // The other letters stay as typed. Only the display changes, not the saved name
   static capitalize(name) {
     return name.replace(/(^|\s)(\S)/g, (match, space, letter) => space + letter.toUpperCase());
   }
 
-  // Tallene i en post, delt i to linjer: den vigtigste (point, frugter og længste combo) og resten.
-  // key er navnet på tallet, så det tal listen er sorteret efter, kan fremhæves
+  // The stats of an entry, split into two lines: the main one (points, fruits and longest combo) and the rest.
+  // key is the name of the stat, so the stat the leaderboard is sorted by can be highlighted
   static parts(entry) {
     return {
-      // Birdrush har ingen frugter, så der står fuglene på frugternes plads
+      // Birdrush has no fruits, so the birds take the fruits' place
       main: [
-        { key: "score", text: `${entry.score} point` },
+        { key: "score", text: `${entry.score} Points` },
         entry.mode === "birdrush"
-          ? { key: "birds", text: `${entry.birds} fugle` }
-          : { key: "fruits", text: `${entry.fruits} frugter` },
-        { key: "combo", text: `combo: ${entry.combo}` },
+          ? { key: "birds", text: `${entry.birds} Birds` }
+          : { key: "fruits", text: `${entry.fruits} Fruits` },
+        { key: "combo", text: `Combo ${entry.combo}` },
       ],
       sub: [
         { key: "time", text: ScoreboardView.formatTime(entry.time) },
-        ...(entry.mode === "birdrush" ? [] : [{ key: "birds", text: `${entry.birds} fugle` }]),
-        { key: "powerups", text: `${entry.powerups} power-ups` },
-        { key: "specials", text: `${entry.specials} special frugter` },
+        ...(entry.mode === "birdrush" ? [] : [{ key: "birds", text: `${entry.birds} Birds` }]),
+        { key: "powerups", text: `${entry.powerups} Power-ups` },
+        { key: "specials", text: `${entry.specials} Bonus Fruits` },
         ...(entry.created > 0 ? [{ key: "created", text: ScoreboardView.formatWhen(entry.created) }] : []),
       ],
     };
   }
 
-  // De to linjer som almindelig tekst
+  // The two lines as plain text
   static describe(entry) {
     const { main, sub } = ScoreboardView.parts(entry);
     const join = list => list.map(p => p.text).join(" · ");
     return [join(main), join(sub)];
   }
 
-  // Fylder en linje med tallene, hver for sig, så det valgte tal (hotKey) kan fremhæves
+  // Fills a line with the stats, each on its own, so the selected stat (hotKey) can be highlighted
   static fillLine(lineEl, parts, hotKey) {
     parts.forEach((part, i) => {
       if (i > 0) {
@@ -175,8 +173,8 @@ class ScoreboardView {
     });
   }
 
-  // Fanerne øverst i listen viser, hvilken side man er på: den valgte har grøn baggrund og fed skrift.
-  // Man kan klikke på en fane for at gå direkte til siden
+  // The tabs at the top of the list show which leaderboard you are on: the selected one has a green background and bold text.
+  // Click a tab to go straight to that leaderboard
   renderTabs(tabsEl, scoreboard) {
     if (!tabsEl) return;
     tabsEl.replaceChildren();
@@ -192,8 +190,8 @@ class ScoreboardView {
     });
   }
 
-  // Under overskriften: kontakten mellem computerens og telefonens top-liste (den valgte er grøn)
-  // og en liste til at vælge periode: i dag, denne uge, denne måned eller altid
+  // Below the title: the switch between the desktop and mobile leaderboard (the selected one is green)
+  // and a dropdown to pick the period: today, this week, this month or all time
   renderDevice(navEl, scoreboard) {
     if (!navEl) return;
     let device = navEl.querySelector(".board-device");
@@ -203,19 +201,19 @@ class ScoreboardView {
       controls.className = "board-controls";
       period = document.createElement("select");
       period.className = "board-period";
-      period.setAttribute("aria-label", "Periode");
+      period.setAttribute("aria-label", "Period");
       Scoreboard.PERIODS.forEach((p, i) => period.add(new Option(p.label, String(i))));
       device = document.createElement("div");
       device.className = "board-device";
       device.setAttribute("role", "group");
-      device.setAttribute("aria-label", "Top-liste for computer eller telefon");
-      [["false", "💻", "Computer"], ["true", "📱", "Telefon"]].forEach(([value, icon, label]) => {
+      device.setAttribute("aria-label", "Leaderboard For Desktop Or Mobile");
+      [["false", "💻", "Desktop"], ["true", "📱", "Mobile"]].forEach(([value, icon, label]) => {
         const btn = document.createElement("button");
         btn.dataset.mobile = value;
-        btn.title = `Top-listen for ${label.toLowerCase()}`;
+        btn.title = `${label} Leaderboard`;
         btn.textContent = `${icon} `;
         const text = document.createElement("span");
-        text.className = "device-label"; // skjules på smalle skærme, hvor kun ikonet står
+        text.className = "device-label"; // hidden on narrow screens, where only the icon is shown
         text.textContent = label;
         btn.appendChild(text);
         device.appendChild(btn);
@@ -232,7 +230,7 @@ class ScoreboardView {
     });
   }
 
-  // Bruger textContent, så navne ikke kan indsætte HTML
+  // Uses textContent, so names cannot inject HTML
   render(scoreboard) {
     const board = scoreboard.board;
     document.querySelectorAll(".scoreboard").forEach(root => {
@@ -241,7 +239,7 @@ class ScoreboardView {
       const filter = filterInput ? filterInput.value : "";
       const entries = scoreboard.topFor(board, limit, filter);
 
-      root.querySelector(".board-title").textContent = scoreboard.mode === "birdrush" ? `Birdrush: ${board.title.toLowerCase()}` : board.title;
+      root.querySelector(".board-title").textContent = scoreboard.mode === "birdrush" ? `Birdrush: ${board.title}` : board.title;
       this.renderDevice(root.querySelector(".board-nav"), scoreboard);
       this.renderTabs(root.querySelector(".board-tabs"), scoreboard);
       const list = root.querySelector(".board-list");
@@ -249,18 +247,18 @@ class ScoreboardView {
 
       if (entries.length === 0) {
         const li = document.createElement("li");
-        li.textContent = filter.trim() ? "Ingen spil matcher" : "Ingen endnu";
+        li.textContent = filter.trim() ? "No Matching Games" : "No Games Yet";
         list.appendChild(li);
         return;
       }
 
       entries.forEach(entry => {
         const li = document.createElement("li");
-        // det spil man lige har spillet, får en anden baggrund
+        // the game you just played gets a different background
         li.className = entry === scoreboard.lastEntry ? "lb-current lb-click" : "lb-click";
-        // klik (eller Enter) på et spil viser detaljerne om det
+        // clicking (or Enter on) a game shows its details
         li.tabIndex = 0;
-        li.title = "Se detaljer om spillet";
+        li.title = "Show Game Details";
         li.addEventListener("click", () => this.onSelect && this.onSelect(entry));
         li.addEventListener("keydown", e => {
           if (e.key === "Enter" && this.onSelect) {
@@ -268,14 +266,14 @@ class ScoreboardView {
             this.onSelect(entry);
           }
         });
-        // øverste linje: navn til venstre, og point, frugter og combo til højre
+        // top line: name on the left, and points, fruits and combo on the right
         const row = document.createElement("div");
         row.className = "lb-row";
         const name = document.createElement("span");
         name.className = "lb-name";
         name.textContent = ScoreboardView.capitalize(entry.name);
         row.appendChild(name);
-        // det tal listen er sorteret efter, bliver fremhævet
+        // the stat the leaderboard is sorted by is highlighted
         const { main: mainParts, sub: subParts } = ScoreboardView.parts(entry);
         const main = document.createElement("span");
         main.className = "lb-main";
@@ -292,8 +290,8 @@ class ScoreboardView {
     this.scrollToCurrent();
   }
 
-  // Ruller den fulde liste, så det spil man lige har spillet, står midt i billedet, hvis det er med på listen.
-  // Kaldes også, når vinduet åbnes, for der er listen skjult, mens den bygges
+  // Scrolls the full list so the game you just played is in the middle, if it is on the list.
+  // Also called when the window opens, because the list is hidden while it is built
   scrollToCurrent() {
     document.querySelectorAll(".scoreboard").forEach(root => {
       const list = root.querySelector(".board-list");
@@ -304,7 +302,7 @@ class ScoreboardView {
   }
 }
 
-// Lyd-ikonet i hjørnet, som altid er synligt
+// The sound icon in the corner, always visible
 class SoundButton {
   constructor(sound, button) {
     this.sound = sound;
@@ -323,7 +321,7 @@ class SoundButton {
   }
 }
 
-// Skærmene (menu, spil, game over), indstillingerne og pop-up'erne
+// The screens (menu, game, game over), the settings and the pop-ups
 class Menu {
   constructor() {
     this.screens = {
@@ -332,20 +330,21 @@ class Menu {
       gameover: document.getElementById("gameover-screen"),
     };
     this.nameInput = document.getElementById("player-name");
-    // den røde ring forsvinder, så snart man skriver noget
+    // the red ring disappears as soon as you type something
     this.nameInput.addEventListener("input", () => this.nameInput.classList.remove("name-missing"));
     this.wallsToggle = document.getElementById("walls-toggle");
     this.finalScoreEl = document.getElementById("final-score");
     this.finalFruitsEl = document.getElementById("final-fruits");
     this.finalStatsEl = document.getElementById("final-stats");
     this.finalDetailsEl = document.getElementById("final-details");
+    this.pauseMenuEl = document.getElementById("pause-menu");
 
     this.bindOptionRows();
     this.bindModals();
     this.renderRuleIcons();
   }
 
-  // Tegner billederne i regelbogen med de samme tegninger, som bruges i spillet
+  // Draws the pictures in the rules with the same sprites as the game
   renderRuleIcons() {
     document.querySelectorAll("canvas[data-sprite]").forEach(canvas => {
       const c = canvas.getContext("2d");
@@ -356,7 +355,7 @@ class Menu {
         Sprites.bird(c, "red", 15, 12);
       } else if (type === "combo") {
         c.scale(1.9, 1.9);
-        c.fillStyle = BONUS_FRUITS.combo ? BONUS_FRUITS.combo.color : "#4ecca3";
+        c.fillStyle = "#4ecca3";
         c.beginPath();
         c.arc(10.5, 10.5, 8, 0, Math.PI * 2);
         c.fill();
@@ -373,7 +372,7 @@ class Menu {
     });
   }
 
-  // ---- Skærme ----
+  // ---- Screens ----
   showScreen(name) {
     Object.values(this.screens).forEach(s => s.classList.add("hidden"));
     this.screens[name].classList.remove("hidden");
@@ -381,13 +380,20 @@ class Menu {
 
   showMenu() {
     document.body.classList.remove("in-game");
+    this.showPauseMenu(false);
     this.showScreen("menu");
   }
 
-  // Under spillet vises kun banen, ikke sidens overskrift
+  // During the game only the board is shown, not the page title
   showGame() {
     this.showScreen("game");
     document.body.classList.add("in-game");
+  }
+
+  // The pause menu on top of the board: Resume or go back to the main menu
+  showPauseMenu(show) {
+    this.pauseMenuEl.classList.toggle("hidden", !show);
+    if (show) document.getElementById("resume-btn").focus();
   }
 
   showGameOver(stats) {
@@ -400,38 +406,38 @@ class Menu {
     this.gameOverAt = performance.now();
   }
 
-  // Vinduet med alt om ét spil fra top-listen
+  // The window with everything about one game from the leaderboard
   showGameDetails(entry) {
     document.getElementById("detail-title").textContent = ScoreboardView.capitalize(entry.name);
-    const where = (entry.mobile ? "📱 Telefon" : "💻 Computer") + (entry.mode === "birdrush" ? " · Birdrush" : "");
+    const where = (entry.mobile ? "📱 Mobile" : "💻 Desktop") + (entry.mode === "birdrush" ? " · Birdrush" : "");
     document.getElementById("detail-when").textContent = entry.created > 0
-      ? `${where} · sluttede ${ScoreboardView.formatWhen(entry.created)}`
+      ? `${where} · Ended ${ScoreboardView.formatWhen(entry.created)}`
       : where;
     ScoreboardView.fillStats(document.getElementById("detail-numbers"), entry, true);
     ScoreboardView.fillDetails(document.getElementById("detail-body"), entry);
     this.setModal("game-modal", true);
   }
 
-  // Game over-skærmen er fremme, ingen pop-up er åben, og den har stået lidt,
-  // så et tastetryk fra lige før man døde, ikke starter et nyt spil med det samme
+  // The game over screen is showing, no pop-up is open, and it has been up for a moment,
+  // so a key press from right before you died does not start a new game right away
   get canRestartByKey() {
     const shown = !document.getElementById("gameover-screen").classList.contains("hidden");
     const modalOpen = document.querySelector(".modal:not(.hidden)");
     return shown && !modalOpen && performance.now() - this.gameOverAt > RESTART_KEY_DELAY_MS;
   }
 
-  // ---- Indstillinger ----
-  // Værdien for det flueben der er sat i en række
+  // ---- Settings ----
+  // The value of the checked box in a row
   groupValue(group) {
     return document.querySelector(`[data-group="${group}"] input:checked`).value;
   }
 
-  // Læser alle indstillinger. Uden navn får navnefeltet fokus og en rød ring, der ryster, og der returneres null
+  // Reads all settings. Without a name, the name field gets focus and a red ring that shakes, and null is returned
   readSettings() {
     const name = this.nameInput.value.trim();
     if (!name) {
       this.nameInput.classList.remove("name-missing");
-      void this.nameInput.offsetWidth; // så rystelsen starter forfra ved hvert klik
+      void this.nameInput.offsetWidth; // so the shake restarts on every click
       this.nameInput.classList.add("name-missing");
       this.nameInput.focus();
       return null;
@@ -448,8 +454,8 @@ class Menu {
     };
   }
 
-  // Én markering pr. række: klik på en flueben fjerner de andre i samme række.
-  // Man kan ikke fjerne den sidste, så der altid er én valgt
+  // One choice per row: checking a box unchecks the others in the same row.
+  // You cannot uncheck the last one, so one is always selected
   bindOptionRows() {
     document.querySelectorAll("[data-group]").forEach(row => {
       row.addEventListener("change", (e) => {
@@ -464,8 +470,8 @@ class Menu {
     });
   }
 
-  // ---- Pop-ups (regler, indstillinger og top 100) ----
-  // Åbnes med knapper, lukkes med Luk, klik udenfor eller Esc
+  // ---- Pop-ups (rules, settings, top 100 and more) ----
+  // Opened with buttons, closed with Close, a click outside or Esc
   setModal(id, show) {
     document.getElementById(id).classList.toggle("hidden", !show);
   }
@@ -487,8 +493,8 @@ class Menu {
     });
   }
 
-  // ---- Knapper ----
-  // Start spil, Spil igen og Enter i navnefeltet starter alle et spil
+  // ---- Buttons ----
+  // Start Game, Play Again and Enter in the name field all start a game
   onStart(handler) {
     document.getElementById("start-btn").addEventListener("click", handler);
     document.getElementById("restart-btn").addEventListener("click", handler);
@@ -497,7 +503,14 @@ class Menu {
     });
   }
 
+  // Main Menu on the game over screen and in the pause menu
   onBackToMenu(handler) {
     document.getElementById("menu-btn").addEventListener("click", handler);
+    document.getElementById("quit-btn").addEventListener("click", handler);
+  }
+
+  // Resume in the pause menu
+  onResume(handler) {
+    document.getElementById("resume-btn").addEventListener("click", handler);
   }
 }

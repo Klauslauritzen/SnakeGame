@@ -1,13 +1,13 @@
-// ---- Opstart: samler delene og binder knapper og taster ----
-// Selve spillet ligger i Game (game.js). Resten:
-//   config.js     konstanter            sound.js     lyd
-//   score.js      point og combo        scoreboard.js top-listerne
-//   snake.js      slangen               birds.js     fugle
-//   powerups.js   power-ups             effects.js   partikler og tekst
-//   sprites.js    frugter og fugle      renderer.js  tegning af banen
-//   hud.js        paneler over banen    menu.js      skærme, indstillinger og pop-ups
-//   achievements.js  mål over alle spil (gemmes kun i browseren)
-// Filerne loades i den rækkefølge, index.html angiver.
+// ---- Startup: puts the parts together and binds buttons and keys ----
+// The game itself lives in Game (game.js). The rest:
+//   config.js     constants              sound.js      sound
+//   score.js      points and combo       scoreboard.js the leaderboards
+//   snake.js      the snake              birds.js      birds
+//   powerups.js   power-ups              effects.js    particles and floating text
+//   sprites.js    fruits and birds       renderer.js   drawing the board
+//   hud.js        panels above the board menu.js       screens, settings and pop-ups
+//   fireworks.js  fireworks              achievements.js  goals per game (saved only in the browser)
+// The files are loaded in the order index.html lists them.
 
 const sound = new Sound();
 const scoreboard = new Scoreboard();
@@ -31,25 +31,27 @@ const game = new Game(
   scoreboard
 );
 
-// ---- Knapper ----
+// ---- Buttons ----
 function startGame() {
   const settings = menu.readSettings();
   if (settings) game.start(settings);
 }
 menu.onStart(startGame);
 
+// Main Menu: from the game over screen, or from the pause menu (the game ends without being saved)
 menu.onBackToMenu(() => {
-  game.stop();
+  game.quit();
   menu.showMenu();
   scoreboardView.render(scoreboard);
-  scoreboard.refresh(); // andres nye spil kommer med
+  scoreboard.refresh(); // other players' new games are included
 });
+menu.onResume(() => game.togglePause());
 
-// fanerne på top-listen skifter liste, og søgefeltet filtrerer den fulde liste
+// the leaderboard tabs switch leaderboard, and the search field filters the full list
 document.addEventListener("click", (e) => {
-  // når top 100 åbnes, ruller listen hen til det spil, man lige har spillet
+  // when the top 100 opens, the list scrolls to the game you just played
   if (e.target.closest(".board-more")) scoreboardView.scrollToCurrent();
-  // kontakten skifter mellem computerens og telefonens liste
+  // the switch toggles between the desktop and mobile leaderboard
   const deviceBtn = e.target.closest(".board-device button");
   if (deviceBtn) {
     scoreboard.setDevice(deviceBtn.dataset.mobile === "true");
@@ -64,34 +66,35 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.matches(".board-filter")) scoreboardView.render(scoreboard);
 });
-// periode-listen: i dag, denne uge, denne måned eller altid
+// the period dropdown: today, this week, this month or all time
 document.addEventListener("change", (e) => {
   if (!e.target.matches(".board-period")) return;
   scoreboard.setPeriod(Number(e.target.value));
   scoreboardView.render(scoreboard);
 });
 
-// Hemmelig knap: et klik på overskriften "Snake!" sender fyrværkeri op, som ved en 1. plads.
-// Holder man Shift nede, får man det korte, som ved en 2.-5. plads
+// Secret button: a click on the "Snake!" title launches fireworks, like for 1st place.
+// Hold Shift for the short show, like for 2nd-5th place
 const secretFireworks = (e) => game.ui.fireworks.start(e.shiftKey ? 2 : 1);
 document.getElementById("game-title").addEventListener("click", secretFireworks);
 
-// ---- Taster ----
+// ---- Keys ----
 document.addEventListener("keydown", (e) => {
-  // M slår lyden til eller fra (ikke når man skriver navn)
+  // M toggles the sound (not while typing a name)
   if (e.key.toLowerCase() === "m" && e.target.tagName !== "INPUT") {
     soundButton.toggle();
     return;
   }
 
-  // Mellemrum eller Enter på game over-skærmen starter et nyt spil med samme navn og indstillinger
+  // Space or Enter on the game over screen starts a new game with the same name and settings
   if ((e.code === "Space" || e.key === "Enter") && !e.repeat && menu.canRestartByKey) {
-    e.preventDefault(); // ellers trykker Enter også på den knap, der har fokus
+    e.preventDefault(); // otherwise Enter also presses the focused button
     startGame();
     return;
   }
 
-  if (e.code === "Space") {
+  // Space or Esc pauses the game and opens the pause menu (and closes it again)
+  if (e.code === "Space" || e.key === "Escape") {
     if (game.isRunning && !game.waitingForStart) {
       e.preventDefault();
       game.togglePause();
@@ -105,8 +108,8 @@ document.addEventListener("keydown", (e) => {
   game.steer(dir);
 });
 
-// ---- Telefon: pileknapper og swipe ----
-// Knapperne reagerer på pointerdown, så slangen drejer i samme øjeblik fingeren rammer
+// ---- Mobile: arrow buttons and swipe ----
+// The buttons react on pointerdown, so the snake turns the moment the finger lands
 document.querySelectorAll(".pad[data-dir]").forEach(btn => {
   btn.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -118,8 +121,8 @@ document.getElementById("pause-btn").addEventListener("pointerdown", (e) => {
   game.togglePause();
 });
 
-// Swipe på banen: når fingeren har flyttet sig SWIPE_MIN_PX, drejer slangen den vej.
-// Startpunktet flyttes med, så man kan swipe flere gange uden at løfte fingeren
+// Swipe on the board: once the finger has moved SWIPE_MIN_PX, the snake turns that way.
+// The starting point moves along, so you can swipe several times without lifting the finger
 const canvas = document.getElementById("game-canvas");
 let swipeStart = null;
 canvas.addEventListener("pointerdown", (e) => {
@@ -138,7 +141,7 @@ canvas.addEventListener("pointermove", (e) => {
   canvas.addEventListener(type, () => { swipeStart = null; })
 );
 
-// ---- Render-loop: tegner med skærmens hastighed, så partikler bevæger sig jævnt ----
+// ---- Render loop: draws at the screen's refresh rate, so particles move smoothly ----
 let lastFrameTime = 0;
 function frame(now) {
   const dt = Math.min(50, now - lastFrameTime);
@@ -150,15 +153,15 @@ requestAnimationFrame(frame);
 
 scoreboardView.render(scoreboard);
 
-// Den fælles top-liste hentes ved start, og listerne tegnes igen, hver gang den er hentet
+// The shared leaderboard is fetched at startup, and the leaderboards are redrawn every time it has loaded
 scoreboard.onChange = () => scoreboardView.render(scoreboard);
 
-// Achievements-vinduet tegnes, hver gang det åbnes, så tallene er nye
+// The achievements window is drawn every time it opens, so the numbers are fresh
 document.querySelectorAll('[data-open="achievements-modal"]').forEach(btn => {
   btn.addEventListener("click", () => game.ui.achievementsView.render());
 });
 
-// Når man vælger spiltype i menuen, viser top-listerne den spiltype
+// When you pick a game mode in the menu, the leaderboards show that mode
 document.querySelector('[data-group="game-mode"]').addEventListener("change", () => {
   scoreboard.setMode(menu.groupValue("game-mode"));
   scoreboardView.render(scoreboard);

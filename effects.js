@@ -1,4 +1,4 @@
-// ---- Effekter: partikler, flyvende point-tekst og skjoldets blink (logik her, tegning i renderer.js) ----
+// ---- Effects: particles, floating point text and the shield flash (logic here, drawing in renderer.js) ----
 class Effects {
   constructor() {
     this.reset();
@@ -7,13 +7,13 @@ class Effects {
   reset() {
     this.particles = [];
     this.floaters = [];
-    this.shieldFlash = 0; // ms tilbage af skjoldets blink
+    this.shieldFlash = 0; // ms left of the shield flash
   }
 
   burst(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 0.02 + Math.random() * 0.05; // px pr. ms
+      const speed = 0.02 + Math.random() * 0.05; // px per ms
       const life = 400 + Math.random() * 300;
       this.particles.push({
         x,
@@ -43,7 +43,7 @@ class Effects {
     this.shieldFlash = SHIELD_FLASH_MS;
   }
 
-  // dt er tiden siden sidste billede i ms
+  // dt is the time since the last frame in ms
   update(dt) {
     this.particles.forEach(p => {
       p.x += p.vx * dt;

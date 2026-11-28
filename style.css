@@ -23,15 +23,15 @@ h1 {
   letter-spacing: 2px;
 }
 
-/* !important så ID-regler som #menu-screen ikke overstyrer skjul-klassen */
+/* !important so ID rules like #menu-screen do not override the hidden class */
 .screen.hidden {
   display: none !important;
 }
 
-/* Panelet over banen: en lille boks pr. special frugt eller power-up på banen */
+/* The panel above the board: a small box per bonus fruit or power-up on the board */
 .bonus-panel {
   display: flex;
-  flex-wrap: nowrap; /* altid én linje med fast højde, så banen ikke hopper, når der kommer flere */
+  flex-wrap: nowrap; /* always one line with a fixed height, so the board does not jump when more appear */
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -88,12 +88,12 @@ h1 {
   background: #f4a261;
 }
 
-/* under spillet vises kun banen, ikke sidens overskrift */
+/* during the game only the board is shown, not the page title */
 body.in-game h1 {
   display: none;
 }
 
-/* Indstillinger står i faste kolonner, så rækkerne flugter med hinanden */
+/* Settings sit in fixed columns, so the rows line up */
 .option-row {
   display: grid;
   grid-template-columns: 110px 1fr 1fr 1fr;
@@ -170,7 +170,7 @@ button:hover {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  white-space: nowrap; /* tallene må ikke ombrydes, så alt over banen har fast højde */
+  white-space: nowrap; /* the numbers must not wrap, so everything above the board has a fixed height */
   width: 400px;
   margin: 0 auto 10px;
   font-size: 16px;
@@ -191,14 +191,14 @@ canvas {
   color: #aaa;
 }
 
-/* Banen bliver mindre på smalle skærme, men tegnes stadig i 400x400 */
+/* The board gets smaller on narrow screens, but is still drawn at 400x400 */
 #game-canvas {
   max-width: 100%;
   height: auto;
-  touch-action: none; /* swipe på banen må ikke rulle siden */
+  touch-action: none; /* swiping on the board must not scroll the page */
 }
 
-/* ---- Telefon: pileknapper under banen. Vises kun på touch-skærme ---- */
+/* ---- Mobile: arrow buttons below the board. Only shown on touch screens ---- */
 .touch-controls,
 .hint-touch,
 .rules-keys.rules-touch {
@@ -218,7 +218,7 @@ canvas {
   padding: 0;
   font-size: 22px;
   border-radius: 12px;
-  touch-action: manipulation; /* ingen zoom ved dobbelttryk */
+  touch-action: manipulation; /* no zoom on double tap */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -228,7 +228,7 @@ canvas {
 .pad-right { grid-area: 2 / 3; }
 .pad-down { grid-area: 3 / 2; }
 
-/* Pauseknappen står ved siden af lydknappen og vises kun under et spil på en touch-skærm */
+/* The pause button sits next to the sound button and is only shown during a game on a touch screen */
 .pause-btn {
   display: none;
   position: fixed;
@@ -255,7 +255,7 @@ canvas {
   .rules-keys.hint-keys { display: none; }
 }
 
-/* Regler-pop-up */
+/* Rules pop-up */
 .modal {
   position: fixed;
   inset: 0;
@@ -283,8 +283,8 @@ canvas {
   border-radius: 10px;
 }
 
-/* Top 100-vinduet er bredere, så navn, point og tal kan stå på færre linjer.
-   Selve vinduet ruller ikke: kun listen indeni gør, så der aldrig er to rullebjælker */
+/* The top 100 window is wider, so name, points and stats fit on fewer lines.
+   The window itself does not scroll: only the list inside does, so there are never two scrollbars */
 .modal-box.modal-wide {
   display: flex;
   flex-direction: column;
@@ -311,8 +311,8 @@ canvas {
   margin: 12px auto 0;
 }
 
-/* Øverste linje i en post: navn til venstre, og point, frugter og længste combo til højre.
-   Alt står på én linje med fast højde, så intet rykker sig, når man skifter side. Et langt navn forkortes med ... */
+/* Top line of an entry: name on the left, and points, fruits and longest combo on the right.
+   Everything is on one line with a fixed height, so nothing shifts when you switch tabs. A long name is cut with ... */
 .lb-row {
   display: flex;
   align-items: baseline;
@@ -337,8 +337,8 @@ canvas {
   color: #4ecca3;
 }
 
-/* Det tal, listen er sorteret efter, fremhæves lidt: lys skrift og en grøn baggrund bag.
-   Baggrunden ligger bag teksten (en skygge uden for den), så den ikke fylder og får noget til at rykke */
+/* The stat the leaderboard is sorted by is highlighted: light text with a green background.
+   The background sits behind the text (a shadow outside it), so it takes no space and nothing shifts */
 .lb-hot {
   color: #fff;
   background: rgba(78, 204, 163, 0.32);
@@ -346,7 +346,7 @@ canvas {
   border-radius: 3px;
 }
 
-/* Resten af tallene */
+/* The rest of the stats */
 .lb-sub {
   display: block;
   overflow: hidden;
@@ -356,7 +356,7 @@ canvas {
   color: #bbb;
 }
 
-/* Combo-tallet over banen: viser hvor høj ens combo er. Blinker de sidste 3 sekunder, før den løber ud */
+/* The combo counter above the board: shows how high your combo is. Blinks for the last 3 seconds before it runs out */
 .combo-meter {
   display: flex;
   align-items: center;
@@ -384,10 +384,10 @@ canvas {
   50% { opacity: 0.2; }
 }
 
-/* Rækken over banen med aktive power-ups */
+/* The row above the board with active power-ups */
 .status-row {
   display: flex;
-  flex-wrap: nowrap; /* altid én linje med fast højde, så banen ikke hopper */
+  flex-wrap: nowrap; /* always one line with a fixed height, so the board does not jump */
   justify-content: center;
   gap: 5px;
   width: 400px;
@@ -411,8 +411,8 @@ canvas {
   background: #22223b;
 }
 
-/* Knapperne nederst i menuen: Indstillinger og Regler står på linje ovenfor,
-   og Start spil er nederst og størst på hele bredden */
+/* The buttons at the bottom of the menu: Settings, How To Play and Achievements on the line above,
+   and Start Game at the bottom, biggest and full width */
 .menu-actions {
   width: 460px;
   max-width: 100%;
@@ -449,7 +449,7 @@ canvas {
   background: #4a4a70;
 }
 
-/* Fyrværkeri over hele siden, også hen over teksten og pop-ups. Det tager ikke imod klik og er skjult, når der ikke er noget */
+/* Fireworks over the whole page, also over the text and pop-ups. They ignore clicks and are hidden when there is nothing */
 canvas.fireworks {
   position: fixed;
   inset: 0;
@@ -469,7 +469,7 @@ canvas.fireworks.active {
   display: block;
 }
 
-/* Lyd-ikon i hjørnet, altid synligt */
+/* Sound icon in the corner, always visible */
 .sound-btn {
   position: fixed;
   top: 12px;
@@ -506,7 +506,7 @@ canvas.fireworks.active {
   color: #1a1a2e;
 }
 
-/* Regelbogen: taster øverst og så et kort for hver ting, med billedet fra spillet */
+/* The rules: keys at the top, then a card for each thing, with the sprite from the game */
 .modal-box.modal-rules {
   max-width: 900px;
   padding: 16px 22px;
@@ -564,7 +564,7 @@ canvas.fireworks.active {
   flex: none;
   width: 40px;
   height: 40px;
-  margin: 0; /* ellers centrerer den generelle canvas-regel billedet i det ledige rum */
+  margin: 0; /* otherwise the general canvas rule centers the picture in the free space */
   background: none;
   border: none;
   border-radius: 0;
@@ -612,7 +612,7 @@ canvas.fireworks.active {
   border: none;
 }
 
-/* Rød ring, når man trykker Start spil uden at have skrevet et navn */
+/* Red ring when you press Start Game without entering a name */
 #player-name.name-missing {
   outline: none;
   box-shadow: 0 0 0 3px #e63946;
@@ -629,7 +629,7 @@ canvas.fireworks.active {
   40%, 80% { transform: translateX(6px); }
 }
 
-/* Top-listen står i sin egen boks. Med pilene bladrer man mellem listerne */
+/* The leaderboard sits in its own box */
 .scoreboard {
   box-sizing: border-box;
   width: 460px;
@@ -654,8 +654,8 @@ canvas.fireworks.active {
   text-align: center;
 }
 
-/* Under overskriften: kontakten mellem computer og telefon og valget af periode.
-   De står altid på deres egen linje, så boksen ikke skifter højde, når overskriften skifter */
+/* Below the title: the switch between desktop and mobile and the period picker.
+   They always sit on their own line, so the box does not change height when the title changes */
 .board-nav {
   flex-direction: column;
   gap: 6px;
@@ -708,7 +708,7 @@ canvas.fireworks.active {
   background: #4ecca3;
 }
 
-/* Fanerne viser, hvilken side på top-listen man er på: den valgte har grøn baggrund og fed skrift */
+/* The tabs show which leaderboard you are on: the selected one has a green background and bold text */
 .board-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -745,8 +745,8 @@ canvas.fireworks.active {
   font-size: 15px;
 }
 
-/* Alle poster er lige høje, og listen har en fast højde til fem poster, så boksen ikke skifter størrelse,
-   uanset hvilken side man er på */
+/* All entries have the same height, and the list has a fixed height for five entries, so the box does not change size,
+   whichever tab you are on */
 .board-list {
   box-sizing: content-box;
   min-height: calc(5 * 52px);
@@ -765,7 +765,7 @@ canvas.fireworks.active {
   border-radius: 4px;
 }
 
-/* Det spil man lige har spillet, står med en anden baggrund på listen. Kun farverne ændres, ikke størrelsen */
+/* The game you just played has a different background on the list. Only the colors change, not the size */
 .lb-current {
   background: rgba(78, 204, 163, 0.2);
   border-left-color: #4ecca3;
@@ -784,7 +784,7 @@ canvas.fireworks.active {
   background: #4a4a70;
 }
 
-/* Den fulde liste kan scrolles */
+/* The full list can be scrolled */
 .scoreboard-full {
   display: flex;
   flex-direction: column;
@@ -793,14 +793,14 @@ canvas.fireworks.active {
   margin-bottom: 0;
 }
 
-/* Højst ca. 10 poster ses ad gangen, resten rulles op og ned. På lave skærme bliver listen kortere,
-   så der kun er den ene rullebjælke */
+/* At most about 10 entries are visible at once, the rest scroll. On short screens the list gets shorter,
+   so there is only the one scrollbar */
 .scoreboard-full .board-list {
-  position: relative; /* så posternes placering regnes fra listen, når den ruller hen til dit spil */
-  flex: 0 1 590px; /* fast højde på ca. 10 poster, uanset hvor mange der er, så vinduet ikke skifter størrelse */
+  position: relative; /* so the entries' positions are measured from the list when it scrolls to your game */
+  flex: 0 1 590px; /* fixed height of about 10 entries, however many there are, so the window does not change size */
   min-height: 0;
   overflow-y: auto;
-  padding-left: 62px; /* plads til tre cifre og punktum (100.), ellers skæres tallene over */
+  padding-left: 62px; /* room for three digits and a period (100.), otherwise the numbers get cut off */
   padding-right: 10px;
   font-size: 18px;
 }
@@ -810,7 +810,7 @@ canvas.fireworks.active {
   margin: 0 0 8px -8px;
 }
 
-/* Den fulde liste har større skrift end de korte lister */
+/* The full list has bigger text than the short lists */
 .scoreboard-full {
   padding: 18px 24px;
 }
@@ -819,7 +819,7 @@ canvas.fireworks.active {
   font-size: 26px;
 }
 
-/* I den fulde liste er skriften større */
+/* In the full list the text is bigger */
 .scoreboard-full .lb-name {
   font-size: 20px;
 }
@@ -851,7 +851,7 @@ canvas.fireworks.active {
 }
 
 .final-stats {
-  white-space: pre-line; /* de to linjer med tal står under hinanden */
+  white-space: pre-line; /* the two lines of stats sit below each other */
   margin-top: -6px;
   font-size: 14px;
   color: #bbb;
@@ -883,9 +883,9 @@ canvas.fireworks.active {
   color: #e94560;
 }
 
-/* Står sidst, så reglerne her vinder over de almindelige regler ovenfor */
-/* ---- Smal skærm: alt skaleres ned til telefonens bredde, og menuen kan ses på én skærm ---- */
-/* Spil i top-listen kan klikkes for at se detaljerne */
+/* Comes last, so the rules here win over the general rules above */
+/* ---- Narrow screen: everything scales down to the phone's width, and the menu fits on one screen ---- */
+/* Games on the leaderboard can be clicked to see the details */
 .lb-click {
   cursor: pointer;
 }
@@ -900,10 +900,10 @@ canvas.fireworks.active {
   background: rgba(78, 204, 163, 0.28);
 }
 
-/* Detaljer om et spil: længden og power-ups med tegning og antal */
+/* Details about a game: stats and power-ups with sprite and count */
 .game-details {
   box-sizing: border-box;
-  width: 460px; /* samme bredde som top-listen, så game over-skærmen ikke bliver bredere */
+  width: 460px; /* same width as the leaderboard, so the game over screen does not get wider */
   max-width: 100%;
   margin: 4px auto 8px;
   font-size: 13px;
@@ -914,9 +914,9 @@ canvas.fireworks.active {
   margin: 0 0 4px;
 }
 
-/* tre power-ups pr. linje i pæne kolonner */
-/* Tal og power-ups i tre lige brede kolonner. Hvert felt starter i venstre side af sin kolonne,
-   så ikonerne står præcis over hinanden, også mellem de to gitre */
+/* three power-ups per line in neat columns */
+/* Stats and power-ups in three equal columns. Each cell starts at the left side of its column,
+   so the icons line up exactly, also between the two grids */
 .details-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -949,14 +949,14 @@ canvas.fireworks.active {
   flex: none;
   width: 22px;
   height: 22px;
-  margin: 0; /* den generelle canvas-regel (til banen) giver ramme, baggrund og auto-margin */
+  margin: 0; /* the general canvas rule (for the board) adds a border, background and auto margin */
   border: none;
   border-radius: 0;
   background: none;
   box-shadow: none;
 }
 
-/* power-ups man ikke fik, står svagere */
+/* power-ups you did not get are faded */
 .details-none {
   opacity: 0.35;
 }
@@ -975,7 +975,7 @@ canvas.fireworks.active {
   margin-top: 0;
 }
 
-/* Achievements-knappen står ved siden af Indstillinger og Regler */
+/* The Achievements button sits next to Settings and How To Play */
 .menu-actions #achievements-btn {
   background: #3a3a5c;
   color: #ffd166;
@@ -985,7 +985,7 @@ canvas.fireworks.active {
   background: #4a4a70;
 }
 
-/* Beskeden på game over, når man har nået et nyt trin. Klik åbner vinduet */
+/* The message on game over when you reached a new tier. Clicking it opens the window */
 .new-achievements {
   margin: 0 0 8px;
   overflow: hidden;
@@ -1035,14 +1035,14 @@ canvas.fireworks.active {
   margin: 4px 0;
 }
 
-/* trin man ikke har nået, står svagt */
+/* tiers you have not reached are faded */
 .ach-badge {
   min-width: 22px;
   text-align: center;
   font-size: 16px;
   color: #777;
   opacity: 0.35;
-  cursor: help; /* hold musen over for at se, hvad der skal til */
+  cursor: help; /* hover to see what it takes */
 }
 
 .ach-badge.got {
@@ -1068,8 +1068,8 @@ canvas.fireworks.active {
   color: #bbb;
 }
 
-/* Game over på computer: tættere, så alt kan være på skærmen uden at rulle.
-   Kun over 560 px, for telefonen har sine egne regler længere nede */
+/* Game over on desktop: tighter, so everything fits on the screen without scrolling.
+   Only above 560 px, because mobile has its own rules further down */
 @media (min-width: 561px) {
   #gameover-screen {
     padding: 14px 30px 12px;
@@ -1106,6 +1106,59 @@ canvas.fireworks.active {
   }
 }
 
+/* The pause menu: a box in the middle of the screen on top of the dimmed board */
+.pause-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 15, 26, 0.35);
+}
+
+.pause-menu.hidden {
+  display: none;
+}
+
+.pause-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 220px;
+  padding: 20px 24px;
+  border: 1px solid #3a3a5c;
+  border-radius: 10px;
+  background: #16213e;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.pause-box h3 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  letter-spacing: 2px;
+}
+
+.pause-box button {
+  width: 100%;
+}
+
+.pause-box .pause-quit {
+  background: #3a3a5c;
+  color: #eee;
+}
+
+.pause-box .pause-quit:hover {
+  background: #4a4a70;
+}
+
+.pause-note {
+  margin: 0;
+  font-size: 12px;
+  color: #999;
+}
+
 @media (max-width: 560px) {
   body {
     align-items: flex-start;
@@ -1116,7 +1169,7 @@ canvas.fireworks.active {
     padding: 12px 10px 16px;
   }
 
-  /* Knapperne i hjørnerne bliver lidt mindre, så overskriften kan stå mellem dem */
+  /* The buttons in the corners get a bit smaller, so the title fits between them */
   .home-link {
     top: 10px;
     left: 10px;
@@ -1136,7 +1189,7 @@ canvas.fireworks.active {
   .sound-btn { right: 10px; }
   .pause-btn { right: 54px; }
 
-  /* skubbet lidt mod højre, så den går fri af "Alle spil" */
+  /* pushed a bit to the right, so it clears "All Games" */
   h1 {
     margin: 0 0 12px;
     padding-left: 44px;
@@ -1145,7 +1198,7 @@ canvas.fireworks.active {
     letter-spacing: 1px;
   }
 
-  /* Under spillet er der ingen overskrift, så HUD'en skal under knapperne */
+  /* During the game there is no title, so the HUD goes below the buttons */
   body.in-game .game-container {
     padding-top: 54px;
   }
@@ -1163,7 +1216,7 @@ canvas.fireworks.active {
     margin: 4px 0;
   }
 
-  /* tal og power-ups: lidt mindre, så tre kolonner kan være på en smal skærm */
+  /* stats and power-ups: a bit smaller, so three columns fit on a narrow screen */
   .details-grid {
     padding-left: 4px;
     gap: 3px 4px;
@@ -1179,7 +1232,7 @@ canvas.fireworks.active {
     height: 18px;
   }
 
-  /* Spil igen og Tilbage til menu ved siden af hinanden, i fuld bredde */
+  /* Play Again and Main Menu side by side, full width */
   .gameover-actions {
     display: flex;
     gap: 8px;
@@ -1192,10 +1245,10 @@ canvas.fireworks.active {
     padding: 12px 6px;
   }
 
-  /* Indstillinger: tættere rækker */
+  /* Settings: tighter rows */
   .option-row {
     grid-template-columns: 74px 1.3fr 1fr 1fr;
-    margin: 4px 0; /* tættere, så menuen med spiltype stadig kan være på skærmen */
+    margin: 4px 0; /* tighter, so the menu with the game mode still fits on the screen */
     font-size: 13px;
   }
 
@@ -1212,7 +1265,7 @@ canvas.fireworks.active {
     margin-top: 10px;
   }
 
-  /* tre knapper på én linje: lidt mindre skrift, så "Indstillinger" kan være der */
+  /* three buttons on one line: slightly smaller text, so they all fit */
   .menu-actions button {
     padding: 9px 4px;
     font-size: 12px;
@@ -1222,8 +1275,8 @@ canvas.fireworks.active {
     padding: 12px 20px;
   }
 
-  /* Top-listen i menuen og på game over: én linje pr. spil med navn og det tal, listen er sorteret efter.
-     Alle tallene står stadig i den fulde liste under "Se top 100" */
+  /* The leaderboard in the menu and on game over: one line per game with the name and the stat it is sorted by.
+     All stats are still in the full list under "View Top 100" */
   .scoreboard {
     padding: 10px 12px;
   }
@@ -1245,7 +1298,7 @@ canvas.fireworks.active {
     gap: 4px;
   }
 
-  /* Kun ikonerne på kontakten, så den og perioden kan stå på én linje */
+  /* Only the icons on the switch, so it and the period fit on one line */
   .board-device .device-label {
     display: none;
   }
@@ -1279,7 +1332,7 @@ canvas.fireworks.active {
     font-size: 14px;
   }
 
-  /* Den fulde liste: navnet står på sin egen linje over tallene */
+  /* The full list: the name sits on its own line above the stats */
   .scoreboard-full .board-list {
     padding-left: 20px;
   }
@@ -1322,7 +1375,7 @@ canvas.fireworks.active {
     padding: 14px 12px;
   }
 
-  /* Spilskærmen: banen bliver mindre på lave skærme, så pilene altid kan ses */
+  /* The game screen: the board gets smaller on short screens, so the arrows are always visible */
   .hud {
     width: 100%;
     margin-bottom: 6px;
@@ -1358,7 +1411,7 @@ canvas.fireworks.active {
     margin-top: 10px;
   }
 
-  /* pilene forklarer sig selv, og pladsen skal bruges til banen */
+  /* the arrows explain themselves, and the space is needed for the board */
   .hint-touch {
     display: none !important;
   }
