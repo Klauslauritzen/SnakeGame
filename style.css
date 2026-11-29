@@ -676,7 +676,8 @@ canvas.fireworks.active {
   gap: 8px;
 }
 
-.board-period {
+.board-period,
+.board-scope {
   height: 24px;
   padding: 0 6px;
   font-size: 12px;

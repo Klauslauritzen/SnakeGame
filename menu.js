@@ -201,11 +201,13 @@ class ScoreboardView {
   }
 
   // Below the title: the switch between the desktop and mobile leaderboard (the selected one is green)
-  // and a dropdown to pick the period: today, this week, this month or all time
+  // and a dropdown to pick the period: today, this week, this month or all time,
+  // and one to pick Public (everyone) or Personal (only your own games)
   renderDevice(navEl, scoreboard) {
     if (!navEl) return;
     let device = navEl.querySelector(".board-device");
     let period = navEl.querySelector(".board-period");
+    let scope = navEl.querySelector(".board-scope");
     if (!device) {
       const controls = document.createElement("div");
       controls.className = "board-controls";
@@ -213,6 +215,11 @@ class ScoreboardView {
       period.className = "board-period";
       period.setAttribute("aria-label", "Period");
       Scoreboard.PERIODS.forEach((p, i) => period.add(new Option(p.label, String(i))));
+      scope = document.createElement("select");
+      scope.className = "board-scope";
+      scope.setAttribute("aria-label", "Public Or Personal");
+      scope.add(new Option("Public", "public"));
+      scope.add(new Option("Personal", "personal"));
       device = document.createElement("div");
       device.className = "board-device";
       device.setAttribute("role", "group");
@@ -229,10 +236,12 @@ class ScoreboardView {
         device.appendChild(btn);
       });
       controls.appendChild(device);
+      controls.appendChild(scope);
       controls.appendChild(period);
       navEl.appendChild(controls);
     }
     period.value = String(scoreboard.periodIndex);
+    scope.value = scoreboard.personal ? "personal" : "public";
     device.querySelectorAll("button").forEach(btn => {
       const active = (btn.dataset.mobile === "true") === scoreboard.mobile;
       btn.classList.toggle("active", active);
@@ -247,10 +256,10 @@ class ScoreboardView {
       const limit = Number(root.dataset.limit) || SCOREBOARD_SIZE;
       const filterInput = root.querySelector(".board-filter");
       const filter = filterInput ? filterInput.value : "";
-      const entries = scoreboard.topFor(board, limit, filter);
+      const entries = scoreboard.shownTop(board, limit, filter);
 
       // "Personal" shows whose games they are, e.g. "Most Points · Klaus"
-      const who = scoreboard.period.personal && Scoreboard.playerName() ? ` · ${ScoreboardView.capitalize(Scoreboard.playerName())}` : "";
+      const who = scoreboard.personal && Scoreboard.playerName() ? ` · ${ScoreboardView.capitalize(Scoreboard.playerName())}` : "";
       root.querySelector(".board-title").textContent = (scoreboard.mode === "birdrush" ? `Birdrush: ${board.title}` : board.title) + who;
       this.renderDevice(root.querySelector(".board-nav"), scoreboard);
       this.renderTabs(root.querySelector(".board-tabs"), scoreboard);
@@ -260,7 +269,7 @@ class ScoreboardView {
       if (entries.length === 0) {
         const li = document.createElement("li");
         li.textContent = filter.trim() ? "No Matching Games"
-          : scoreboard.period.personal && !Scoreboard.playerName() ? "Type Your Name To See Your Own Games"
+          : scoreboard.personal && !Scoreboard.playerName() ? "Type Your Name To See Your Own Games"
           : "No Games Yet";
         list.appendChild(li);
         return;
@@ -268,7 +277,7 @@ class ScoreboardView {
 
       // The real place on the leaderboard. When you search by name, the list only shows the matches,
       // but each game keeps the place it has on the whole leaderboard
-      const ranks = filter.trim() ? new Map(scoreboard.topFor(board, Infinity).map((e, i) => [e, i + 1])) : null;
+      const ranks = filter.trim() ? new Map(scoreboard.shownTop(board, Infinity).map((e, i) => [e, i + 1])) : null;
 
       entries.forEach((entry, i) => {
         const li = document.createElement("li");

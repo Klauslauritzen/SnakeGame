@@ -72,13 +72,14 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.matches(".board-filter")) scoreboardView.render(scoreboard);
 });
-// the period dropdown: today, this week, this month or all time
+// the period dropdown (today, this week, this month or all time) and Public or Personal
 document.addEventListener("change", (e) => {
-  if (!e.target.matches(".board-period")) return;
-  scoreboard.setPeriod(Number(e.target.value));
+  if (e.target.matches(".board-period")) scoreboard.setPeriod(Number(e.target.value));
+  else if (e.target.matches(".board-scope")) scoreboard.setPersonal(e.target.value === "personal");
+  else return;
   scoreboardView.render(scoreboard);
-  // "Personal": fetch your own games again (the name may have changed)
-  if (scoreboard.period.personal) scoreboard.refreshPersonal();
+  // Personal: fetch your own games again (the name may have changed)
+  if (scoreboard.personal) scoreboard.refreshPersonal();
 });
 
 // Secret button: a click on the "Snake!" title launches fireworks, like for 1st place.
