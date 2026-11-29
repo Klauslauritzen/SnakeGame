@@ -2557,3 +2557,52 @@ body {
     font-size: 14px;
   }
 }
+
+/* The new pills: fruits eaten (red like an apple) and the length of the snake (green like the snake) */
+.hud-fruits .hud-value {
+  color: #ff7a7a;
+}
+
+.hud-length .hud-value {
+  color: #4ecca3;
+}
+
+/* On computers the pills and the Points/Combo row grow with the board size from Video Settings,
+   so the space above a big board does not look empty */
+@media (min-width: 561px) and (hover: hover) {
+  body.in-game .hud {
+    font-size: calc(7.5px + var(--board) * 0.0155);
+    gap: 4px;
+  }
+
+  /* the room inside the pills also follows the board: tight on a small board, roomy on a big one */
+  body.in-game .hud-pill {
+    gap: calc(var(--board) * 0.01);
+    padding: 3px calc(var(--board) * 0.016) 4px;
+  }
+
+  body.in-game .score-row .points-meter,
+  body.in-game .score-row .combo-meter {
+    font-size: calc(10px + var(--board) * 0.016);
+  }
+
+  body.in-game .score-row .points-meter {
+    min-width: calc(var(--board) * 0.3);
+  }
+
+  body.in-game .score-row .combo-meter {
+    min-width: calc(var(--board) * 0.3);
+  }
+}
+
+/* On phones four pills share the line, so they are a bit tighter */
+@media (max-width: 560px) {
+  .hud-pill {
+    gap: 4px;
+    padding: 2px 6px 3px;
+  }
+
+  .hud-label {
+    letter-spacing: 0.3px;
+  }
+}

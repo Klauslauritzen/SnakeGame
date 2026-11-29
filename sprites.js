@@ -202,17 +202,35 @@ class Sprites {
   }
 
   // Shrink: pink circle with a white minus
+  // Shrink: a pair of scissors on a pink coin, because it cuts a piece off the snake
   static shrink(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.shrink.color;
     c.beginPath();
     c.arc(cx, cy, 8, 0, Math.PI * 2);
     c.fill();
     c.strokeStyle = "#fff";
-    c.lineWidth = 2.5;
+    c.fillStyle = "#fff";
+    c.lineCap = "round";
+    // the two blades cross like an X and point to the right
+    c.lineWidth = 1.7;
     c.beginPath();
-    c.moveTo(cx - 4, cy);
-    c.lineTo(cx + 4, cy);
+    c.moveTo(cx - 1.8, cy - 1.8);
+    c.lineTo(cx + 5, cy + 2.6);
+    c.moveTo(cx - 1.8, cy + 1.8);
+    c.lineTo(cx + 5, cy - 2.6);
     c.stroke();
+    // the two finger rings on the left
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(cx - 3.6, cy - 2.6, 1.9, 0, Math.PI * 2);
+    c.moveTo(cx - 3.6 + 1.9, cy + 2.6);
+    c.arc(cx - 3.6, cy + 2.6, 1.9, 0, Math.PI * 2);
+    c.stroke();
+    // the screw in the middle
+    c.beginPath();
+    c.arc(cx + 0.9, cy, 0.9, 0, Math.PI * 2);
+    c.fill();
+    c.lineCap = "butt";
   }
 
   // Bird seen from the side, drawn around (0, 0) and scaled up so it is clear

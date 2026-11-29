@@ -7,6 +7,9 @@ class Hud {
     this.nextPointsEl = document.getElementById("next-points");
     this.nextLabelEl = document.getElementById("next-label");
     this.stageEl = document.getElementById("stage");
+    this.eatenEl = document.getElementById("eaten");
+    this.eatenLabelEl = document.getElementById("eaten-label");
+    this.lengthEl = document.getElementById("snake-length");
   }
 
   update(game) {
@@ -16,6 +19,10 @@ class Hud {
     this.stageEl.style.color = Hud.stageColor(stage);
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
     this.nextLabelEl.textContent = game.isRush ? "Next Bird" : "Next Fruit";
+    // how many you have eaten (birds in Birdrush, where there are no fruits) and how long the snake is
+    this.eatenLabelEl.textContent = game.isRush ? "Birds" : "Fruits";
+    this.eatenEl.textContent = game.isRush ? game.score.birds : game.score.fruits;
+    this.lengthEl.textContent = game.snake.length;
   }
 
   // The color of the stage number: purple when Slows have taken you below the start,

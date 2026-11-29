@@ -2565,6 +2565,55 @@ body {
   }
 }
 
+/* The new pills: fruits eaten (red like an apple) and the length of the snake (green like the snake) */
+.hud-fruits .hud-value {
+  color: #ff7a7a;
+}
+
+.hud-length .hud-value {
+  color: #4ecca3;
+}
+
+/* On computers the pills and the Points/Combo row grow with the board size from Video Settings,
+   so the space above a big board does not look empty */
+@media (min-width: 561px) and (hover: hover) {
+  body.in-game .hud {
+    font-size: calc(7.5px + var(--board) * 0.0155);
+    gap: 4px;
+  }
+
+  /* the room inside the pills also follows the board: tight on a small board, roomy on a big one */
+  body.in-game .hud-pill {
+    gap: calc(var(--board) * 0.01);
+    padding: 3px calc(var(--board) * 0.016) 4px;
+  }
+
+  body.in-game .score-row .points-meter,
+  body.in-game .score-row .combo-meter {
+    font-size: calc(10px + var(--board) * 0.016);
+  }
+
+  body.in-game .score-row .points-meter {
+    min-width: calc(var(--board) * 0.3);
+  }
+
+  body.in-game .score-row .combo-meter {
+    min-width: calc(var(--board) * 0.3);
+  }
+}
+
+/* On phones four pills share the line, so they are a bit tighter */
+@media (max-width: 560px) {
+  .hud-pill {
+    gap: 4px;
+    padding: 2px 6px 3px;
+  }
+
+  .hud-label {
+    letter-spacing: 0.3px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2719,6 +2768,8 @@ body {
     <div id="game-screen" class="screen hidden">
       <div class="hud">
         <span class="hud-pill hud-next"><span id="next-label" class="hud-label">Next Fruit</span><span class="hud-value">+<span id="next-points">10</span></span></span>
+        <span class="hud-pill hud-fruits"><span id="eaten-label" class="hud-label">Fruits</span><span id="eaten" class="hud-value">0</span></span>
+        <span class="hud-pill hud-length"><span class="hud-label">Length</span><span id="snake-length" class="hud-value">3</span></span>
         <span class="hud-pill hud-stage"><span class="hud-label">Stage</span><span id="stage" class="hud-value">0</span></span>
       </div>
       <!-- Points and the combo counter side by side, the two big numbers while you play -->
@@ -4048,17 +4099,35 @@ class Sprites {
   }
 
   // Shrink: pink circle with a white minus
+  // Shrink: a pair of scissors on a pink coin, because it cuts a piece off the snake
   static shrink(c, cx, cy) {
     c.fillStyle = BONUS_FRUITS.shrink.color;
     c.beginPath();
     c.arc(cx, cy, 8, 0, Math.PI * 2);
     c.fill();
     c.strokeStyle = "#fff";
-    c.lineWidth = 2.5;
+    c.fillStyle = "#fff";
+    c.lineCap = "round";
+    // the two blades cross like an X and point to the right
+    c.lineWidth = 1.7;
     c.beginPath();
-    c.moveTo(cx - 4, cy);
-    c.lineTo(cx + 4, cy);
+    c.moveTo(cx - 1.8, cy - 1.8);
+    c.lineTo(cx + 5, cy + 2.6);
+    c.moveTo(cx - 1.8, cy + 1.8);
+    c.lineTo(cx + 5, cy - 2.6);
     c.stroke();
+    // the two finger rings on the left
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(cx - 3.6, cy - 2.6, 1.9, 0, Math.PI * 2);
+    c.moveTo(cx - 3.6 + 1.9, cy + 2.6);
+    c.arc(cx - 3.6, cy + 2.6, 1.9, 0, Math.PI * 2);
+    c.stroke();
+    // the screw in the middle
+    c.beginPath();
+    c.arc(cx + 0.9, cy, 0.9, 0, Math.PI * 2);
+    c.fill();
+    c.lineCap = "butt";
   }
 
   // Bird seen from the side, drawn around (0, 0) and scaled up so it is clear
@@ -4540,6 +4609,9 @@ class Hud {
     this.nextPointsEl = document.getElementById("next-points");
     this.nextLabelEl = document.getElementById("next-label");
     this.stageEl = document.getElementById("stage");
+    this.eatenEl = document.getElementById("eaten");
+    this.eatenLabelEl = document.getElementById("eaten-label");
+    this.lengthEl = document.getElementById("snake-length");
   }
 
   update(game) {
@@ -4549,6 +4621,10 @@ class Hud {
     this.stageEl.style.color = Hud.stageColor(stage);
     this.nextPointsEl.textContent = game.applePoints() * game.score.nextMultiplier;
     this.nextLabelEl.textContent = game.isRush ? "Next Bird" : "Next Fruit";
+    // how many you have eaten (birds in Birdrush, where there are no fruits) and how long the snake is
+    this.eatenLabelEl.textContent = game.isRush ? "Birds" : "Fruits";
+    this.eatenEl.textContent = game.isRush ? game.score.birds : game.score.fruits;
+    this.lengthEl.textContent = game.snake.length;
   }
 
   // The color of the stage number: purple when Slows have taken you below the start,
