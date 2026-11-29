@@ -1416,7 +1416,7 @@ canvas.fireworks.active {
   }
 
   #game-canvas {
-    width: min(100%, calc(100dvh - 360px));
+    width: min(100%, calc(100dvh - 372px)); /* everything fits on the visible screen, so the page never scrolls */
     min-width: 240px;
   }
 
@@ -2407,6 +2407,22 @@ canvas.fireworks.active {
 /* room around the green pill, so its edge is not cut off in the short lists */
 .scoreboard:not(.scoreboard-full) .lb-main {
   padding: 2px 2px;
+}
+
+/* While you play on a phone the page is locked to the visible screen (dvh = without the address bar),
+   so it cannot scroll a little. Otherwise the numbers at the top slide up behind the buttons in the corners.
+   Only on screens tall enough for the whole game screen */
+@media (max-width: 560px) and (min-height: 560px) {
+  html:has(body.in-game) {
+    overflow: hidden;
+  }
+
+  body.in-game {
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
 }
 
 </style>
