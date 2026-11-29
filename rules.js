@@ -17,32 +17,76 @@ class RulesView {
     };
   }
 
+  // The longer text is shown in a box under the cards, not inside the card, so nothing moves.
+  // The box holds all the texts on top of each other and only shows the chosen one,
+  // so it is always as tall as the longest text and never changes size
   constructor() {
     const details = RulesView.details();
-    document.querySelectorAll("#rules-modal .rule-card").forEach(card => {
+    const grid = document.querySelector("#rules-modal .rules-grid");
+    if (!grid) return;
+    this.info = document.createElement("div");
+    this.info.className = "rule-info";
+    this.info.setAttribute("aria-live", "polite");
+    this.placeholder = this.addInfo("Click a card above to read more about it.", null, null);
+    this.placeholder.classList.add("shown", "rule-info-hint");
+    grid.after(this.info);
+
+    this.cards = [];
+    grid.querySelectorAll(".rule-card").forEach(card => {
       const icon = card.querySelector("[data-sprite]");
       const text = icon && details[icon.dataset.sprite];
       if (!text) return;
-      const more = document.createElement("span");
-      more.className = "rule-more";
-      more.textContent = text;
-      card.querySelector(".rule-text").appendChild(more);
+      const title = card.querySelector(".rule-text b").textContent;
+      const accent = card.style.getPropertyValue("--accent");
+      const entry = this.addInfo(text, title, accent);
       card.classList.add("rule-clickable");
       card.tabIndex = 0;
       card.setAttribute("role", "button");
-      card.setAttribute("aria-expanded", "false");
-      const toggle = () => {
-        const open = card.classList.toggle("open");
-        card.setAttribute("aria-expanded", String(open));
-      };
-      card.addEventListener("click", toggle);
+      card.setAttribute("aria-pressed", "false");
+      const pick = () => this.select(card, entry);
+      card.addEventListener("click", pick);
       card.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           e.stopPropagation(); // Space must not also do something else
-          toggle();
+          pick();
         }
       });
+      this.cards.push(card);
     });
+  }
+
+  // One text in the box: the name in its color and the explanation
+  addInfo(text, title, accent) {
+    const entry = document.createElement("p");
+    entry.className = "rule-info-text";
+    if (title) {
+      const name = document.createElement("b");
+      name.textContent = title + ": ";
+      name.style.color = accent;
+      entry.appendChild(name);
+    }
+    entry.appendChild(document.createTextNode(text));
+    this.info.appendChild(entry);
+    return entry;
+  }
+
+  // Shows the card's text. Clicking the same card again goes back to the hint
+  select(card, entry) {
+    const again = card.classList.contains("open");
+    this.cards.forEach(c => {
+      c.classList.remove("open");
+      c.setAttribute("aria-pressed", "false");
+    });
+    this.info.querySelectorAll(".rule-info-text").forEach(p => p.classList.remove("shown"));
+    if (again) {
+      this.placeholder.classList.add("shown");
+      return;
+    }
+    card.classList.add("open");
+    card.setAttribute("aria-pressed", "true");
+    entry.classList.add("shown");
+    // on a phone the box can be below the screen: then it slides into view (nothing happens if it is visible)
+    this.info.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 }
