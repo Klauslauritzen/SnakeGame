@@ -1868,6 +1868,522 @@ canvas.fireworks.active {
   }
 }
 
+/* ==== A fresher look for the menu and the windows ==== */
+
+/* Dark, thin scrollbars everywhere, instead of the white ones */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3f4a6b transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #3f4a6b;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* The menu box: a soft gradient, a thinner green edge and a glow */
+#menu-screen {
+  background: linear-gradient(180deg, #27274a 0%, #1f1f3a 100%);
+  border: 2px solid rgba(78, 204, 163, 0.75);
+  box-shadow: 0 0 40px rgba(78, 204, 163, 0.12), 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* The windows get the same look */
+.modal-box {
+  background: linear-gradient(180deg, #27274a 0%, #1d1d36 100%);
+  border-color: rgba(78, 204, 163, 0.75);
+  box-shadow: 0 0 40px rgba(78, 204, 163, 0.12), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* The titles in front of the choices: small, quiet capitals */
+.option-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #9aa0b8;
+}
+
+/* The choices are buttons that light up green, instead of checkboxes.
+   The rows are a bit tighter, so the menu does not get bigger */
+.option-row {
+  margin: 6px 0;
+}
+
+.option-row label {
+  position: relative;
+  justify-content: center;
+  gap: 0;
+  margin: 0 3px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c9cde0;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  user-select: none;
+}
+
+.option-row label:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.option-row label:has(input:checked) {
+  background: rgba(78, 204, 163, 0.2);
+  border-color: #4ecca3;
+  color: #fff;
+}
+
+/* the checkbox itself is hidden, but can still be reached with Tab */
+.option-row input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.option-row label:has(input:focus-visible) {
+  outline: 2px solid #4ecca3;
+  outline-offset: 2px;
+}
+
+/* The name field: dark, with a green edge when you type in it */
+#player-name {
+  background: #16162b;
+  color: #eee;
+  border: 1px solid #3a3a5c;
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+#player-name::placeholder {
+  color: #6f7591;
+}
+
+#player-name:focus {
+  outline: none;
+  border-color: #4ecca3;
+  box-shadow: 0 0 0 3px rgba(78, 204, 163, 0.18);
+}
+
+/* The buttons under the menu: rounder */
+.menu-actions button {
+  border-radius: 8px;
+}
+
+/* ---- The short leaderboards (top 5 in the menu and on game over) ----
+   The same height as before, but the numbers no longer run into each other, and the top 3 are gold, silver and bronze */
+.scoreboard:not(.scoreboard-full) {
+  background: rgba(10, 10, 25, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li {
+  background: rgba(255, 255, 255, 0.03);
+  border-left-color: transparent;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li::marker {
+  font-weight: bold;
+  color: #9aa0b8;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li:nth-child(1)::marker {
+  color: #ffd166;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li:nth-child(2)::marker {
+  color: #d6dbe6;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li:nth-child(3)::marker {
+  color: #e09a5f;
+}
+
+.scoreboard:not(.scoreboard-full) .lb-main {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c9cde0;
+}
+
+.scoreboard:not(.scoreboard-full) .lb-sep {
+  color: #5c6380;
+}
+
+/* the stat the list is sorted by: a small green pill that takes its own space */
+.scoreboard:not(.scoreboard-full) .lb-main .lb-hot {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(78, 204, 163, 0.18);
+  border: 1px solid rgba(78, 204, 163, 0.55);
+  box-shadow: none;
+  color: #7ff0c8;
+  font-weight: bold;
+}
+
+.scoreboard:not(.scoreboard-full) .lb-sub {
+  color: #8a90a8;
+}
+
+.scoreboard:not(.scoreboard-full) .lb-sub .lb-hot {
+  box-shadow: none;
+  padding: 0 4px;
+  color: #7ff0c8;
+  background: rgba(78, 204, 163, 0.15);
+}
+
+.scoreboard:not(.scoreboard-full) .lb-current {
+  background: rgba(78, 204, 163, 0.14);
+  border-left-color: #4ecca3;
+}
+
+/* ---- The window with everything about one game ---- */
+#game-modal .game-box {
+  width: min(480px, 92vw);
+  padding: 22px 22px 18px;
+}
+
+#game-modal h3 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+}
+
+#game-modal .game-when {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #c9cde0;
+  font-size: 12.5px;
+}
+
+#game-modal .game-details {
+  width: 100%;
+  margin: 0 0 12px;
+}
+
+#game-modal .details-grid {
+  width: 100%;
+  padding: 0;
+  gap: 8px;
+}
+
+/* each stat is a tile: icon, the number on top and what it is below */
+#game-modal .details-pu {
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+#game-modal .stat-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+#game-modal .stat-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-modal .stat-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #9aa0b8;
+}
+
+/* Points and the longest combo stand out, like on the game over screen */
+#game-modal .details-pu[data-kind="score"] {
+  border-color: rgba(255, 183, 3, 0.6);
+  background: rgba(255, 183, 3, 0.08);
+}
+
+#game-modal .details-pu[data-kind="score"] .stat-value {
+  color: #ffd166;
+}
+
+#game-modal .details-pu[data-kind="combo"] {
+  border-color: rgba(78, 204, 163, 0.6);
+  background: rgba(78, 204, 163, 0.08);
+}
+
+#game-modal .details-pu[data-kind="combo"] .stat-value {
+  color: #7ff0c8;
+}
+
+/* the power-ups get their own heading */
+#game-modal #detail-body:has(.details-powerups)::before {
+  content: "Power-ups picked up";
+  display: block;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #9aa0b8;
+}
+
+#game-modal .details-powerups {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+#game-modal .details-lengths {
+  font-style: italic;
+  color: #8a90a8;
+}
+
+/* ---- How To Play: click a card for more ---- */
+.rule-clickable {
+  position: relative;
+  align-items: flex-start;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.rule-clickable:hover {
+  background: #22223f;
+}
+
+.rule-clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* a small + in the corner shows that the card can be opened. It turns into a - when open */
+.rule-clickable::after {
+  content: "+";
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.rule-clickable.open::after {
+  content: "\2212";
+}
+
+.rule-clickable.open {
+  background: #22223f;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.rule-more {
+  display: none;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d7dbea;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.rule-clickable.open .rule-more {
+  display: block;
+}
+
+/* the text must not run under the + in the corner */
+.rule-clickable .rule-text {
+  padding-right: 12px;
+}
+
+@media (max-width: 560px) {
+  .option-row label {
+    margin: 0 2px;
+    padding: 4px 4px;
+  }
+
+  #game-modal .game-box {
+    padding: 18px 12px 14px;
+  }
+
+  #game-modal .details-grid {
+    gap: 6px;
+  }
+
+  #game-modal .details-pu {
+    gap: 6px;
+    padding: 6px 7px;
+  }
+
+  #game-modal .stat-value {
+    font-size: 14px;
+  }
+
+  #game-modal .stat-label {
+    font-size: 9.5px;
+  }
+}
+
+/* ---- Achievements: one box per goal ----
+   A trophy that lights up in the color of your best medal (gray until you have one), the title,
+   a dot per medal (filled when you have it), a bar towards the next medal, your best game and the next medal */
+.modal-box.modal-ach {
+  width: min(780px, 94vw);
+  max-width: none;
+}
+
+.ach-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.ach-box {
+  --tier: #4a4f6a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  text-align: center;
+}
+
+.ach-box.reached {
+  border-color: color-mix(in srgb, var(--tier) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 13%, transparent), rgba(255, 255, 255, 0.02));
+}
+
+.ach-trophy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.ach-box.reached .ach-trophy {
+  filter: none;
+  opacity: 1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tier) 45%, transparent) 0%, transparent 72%);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tier) 35%, transparent);
+}
+
+.ach-title {
+  font-size: 14px;
+  color: #fff;
+}
+
+/* the medals as dots: an empty ring until you have it, then filled in the medal's color */
+.ach-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  min-height: 12px;
+}
+
+.ach-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--dot) 50%, transparent);
+  cursor: help;
+}
+
+.ach-dot.got {
+  background: var(--dot);
+  border-color: var(--dot);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--dot) 70%, transparent);
+}
+
+.ach-box .ach-progress {
+  width: 100%;
+  height: 5px;
+  margin-top: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ach-box.reached .ach-fill {
+  background: var(--tier);
+}
+
+.ach-best {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d7dbea;
+}
+
+.ach-next {
+  min-height: 1.2em;
+  font-size: 11px;
+  color: #9aa0b8;
+}
+
+@media (max-width: 760px) {
+  .ach-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .ach-list {
+    gap: 8px;
+  }
+
+  .ach-box {
+    padding: 10px 6px 9px;
+  }
+
+  .ach-trophy {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+  }
+
+  .ach-title {
+    font-size: 13px;
+  }
+}
+
+/* an open card in How To Play does not stretch the other cards in its row */
+.rules-grid {
+  align-items: start;
+}
+
+/* room around the green pill, so its edge is not cut off in the short lists */
+.scoreboard:not(.scoreboard-full) .lb-main {
+  padding: 2px 2px;
+}
+
 </style>
 </head>
 <body>
@@ -2004,7 +2520,7 @@ canvas.fireworks.active {
             </div>
           </div>
 
-          <p class="rules-note">Power-ups stack and give no points.</p>
+          <p class="rules-note">Click a card to read more. Power-ups stack and give no points.</p>
           <p class="rules-note"><b>Birdrush:</b> Only birds and stars. Grab a Star to eat birds. Without one, birds kill you.</p>
           <button id="rules-close" data-close="rules-modal">Close</button>
         </div>
@@ -2116,9 +2632,9 @@ canvas.fireworks.active {
 
 <!-- Achievements: goals per game, saved in this browser -->
 <div id="achievements-modal" class="modal hidden">
-  <div class="modal-box">
+  <div class="modal-box modal-ach">
     <h3>🏆 Achievements</h3>
-    <p class="rules-note">Each goal must be reached in a single game. Hover over a medal (or tap it) to see what it takes. Saved in this browser.</p>
+    <p class="rules-note">Each goal must be reached in a single game. Hover over a dot (or tap it) to see what that medal takes. Saved in this browser.</p>
     <div id="achievements-list" class="ach-list"></div>
     <button data-close="achievements-modal">Close</button>
   </div>
@@ -4418,52 +4934,64 @@ class AchievementsView {
     this.newEl = document.getElementById("new-achievements");
   }
 
-  // All goals with tiers, your best game and a bar towards the next tier
+  // All goals as boxes: a trophy in the color of your best medal, the title, a dot per medal
+  // (Bronze, Silver and Gold, and Platinum and Diamond once you reach them), a bar towards the next medal,
+  // your best game and what the next medal takes
   render() {
     const a = this.achievements;
     this.listEl.replaceChildren();
     Achievements.DEFS.forEach(def => {
       const level = a.levelOf(def);
       const value = a.bestOf(def.key);
-      const card = document.createElement("div");
-      card.className = "ach-card";
-      if (level >= 0) card.style.setProperty("--tier", Achievements.TIERS[level].color);
+      const box = document.createElement("div");
+      box.className = level >= 0 ? "ach-box reached" : "ach-box";
+      if (level >= 0) box.style.setProperty("--tier", Achievements.TIERS[level].color);
 
-      const head = document.createElement("div");
-      head.className = "ach-head";
+      const trophy = document.createElement("span");
+      trophy.className = "ach-trophy";
+      trophy.textContent = "🏆";
+      trophy.title = level >= 0 ? Achievements.TIERS[level].name : "Not Reached Yet";
+
       const title = document.createElement("b");
+      title.className = "ach-title";
       title.textContent = def.title;
-      const tierText = document.createElement("span");
-      tierText.className = "ach-tier";
-      tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Not Reached Yet";
-      head.append(title, tierText);
 
-      const text = document.createElement("span");
-      text.className = "ach-text";
+      // the text below the bar: your best game and the next medal. Clicking a dot shows what that medal takes
+      const have = def.key === "games"
+        ? `${value} Games Played`
+        : `Best: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
+      const nextTier = Achievements.TIERS[level + 1];
+      const next = nextTier && !nextTier.hidden ? def.tiers[level + 1] : null;
+      const nextText = next == null
+        ? (level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name} reached` : "")
+        : `${nextTier.name} at ${Achievements.format(def, next)}${def.key === "games" ? " Games" : ""}`;
+      const best = document.createElement("span");
+      best.className = "ach-best";
+      best.textContent = have;
+      const goal = document.createElement("span");
+      goal.className = "ach-next";
+      goal.textContent = nextText;
 
-      // the tiers as small medals. Hidden tiers are not shown at all until you reach them.
-      // Hover over (or tap) a medal to see what it takes
-      const badges = document.createElement("div");
-      badges.className = "ach-badges";
+      // one dot per medal. Hidden medals (Platinum and Diamond) only get a dot once you have them
+      const dots = document.createElement("div");
+      dots.className = "ach-dots";
       Achievements.TIERS.forEach((tier, i) => {
         const got = i <= level;
         if (tier.hidden && !got) return;
-        const badge = document.createElement("span");
-        badge.className = got ? "ach-badge got" : "ach-badge";
-        badge.textContent = tier.icon;
-        const goal = `${tier.name}: ${Achievements.goalText(def, i)}`;
-        badge.title = goal;
-        badge.addEventListener("click", () => {
-          text.textContent = goal;
-          clearTimeout(badge.resetTimer);
-          badge.resetTimer = setTimeout(() => { text.textContent = status; }, 2500);
+        const dot = document.createElement("span");
+        dot.className = got ? "ach-dot got" : "ach-dot";
+        dot.style.setProperty("--dot", tier.color);
+        const what = `${tier.icon} ${tier.name}: ${Achievements.goalText(def, i)}`;
+        dot.title = what;
+        dot.addEventListener("click", () => {
+          goal.textContent = what;
+          clearTimeout(dot.resetTimer);
+          dot.resetTimer = setTimeout(() => { goal.textContent = nextText; }, 2500);
         });
-        badges.appendChild(badge);
+        dots.appendChild(dot);
       });
 
-      // the bar: your best game towards the next visible tier
-      const nextTier = Achievements.TIERS[level + 1];
-      const next = nextTier && !nextTier.hidden ? def.tiers[level + 1] : null;
+      // the bar: your best game towards the next medal
       const progress = document.createElement("div");
       progress.className = "ach-progress";
       const fill = document.createElement("div");
@@ -4471,14 +4999,8 @@ class AchievementsView {
       fill.style.width = next == null ? "100%" : `${Math.min(100, (value / next) * 100)}%`;
       progress.appendChild(fill);
 
-      const have = def.key === "games"
-        ? `${value} Games Played`
-        : `Best Game: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
-      const status = next == null ? have : `${have} · ${nextTier.name} at ${Achievements.format(def, next)}${def.key === "games" ? " Games" : " in One Game"}`;
-      text.textContent = status;
-
-      card.append(head, badges, progress, text);
-      this.listEl.appendChild(card);
+      box.append(trophy, title, dots, progress, best, goal);
+      this.listEl.appendChild(box);
     });
   }
 
@@ -4572,13 +5094,23 @@ class ScoreboardView {
     return canvas;
   }
 
-  // One cell in a grid: icon and text. dim makes it faded (e.g. a power-up you did not get)
-  static statItem(kind, text, dim = false) {
+  // One cell in a grid: icon, the number and what it is (e.g. "103" and "Fruits").
+  // On one line it reads "103 Fruits". In the details window they are tiles with the number on top (style.css).
+  // dim makes it faded (e.g. a power-up you did not get)
+  static statItem(kind, value, label, dim = false) {
     const item = document.createElement("span");
     item.className = dim ? "details-pu details-none" : "details-pu";
-    const label = document.createElement("span");
-    label.textContent = text;
-    item.append(ScoreboardView.statIcon(kind), label);
+    item.dataset.kind = kind;
+    const text = document.createElement("span");
+    text.className = "stat-text";
+    const valueEl = document.createElement("span");
+    valueEl.className = "stat-value";
+    valueEl.textContent = value;
+    const labelEl = document.createElement("span");
+    labelEl.className = "stat-label";
+    labelEl.textContent = label;
+    text.append(valueEl, " ", labelEl);
+    item.append(ScoreboardView.statIcon(kind), text);
     return item;
   }
 
@@ -4587,17 +5119,17 @@ class ScoreboardView {
     el.replaceChildren();
     const rush = entry.mode === "birdrush";
     const items = [];
-    if (withMain) items.push(["score", `${entry.score} Points`]);
-    if (withMain && !rush) items.push(["fruits", `${entry.fruits} Fruits`]);
-    items.push(["combo", `Combo ${entry.combo}`]);
-    items.push(["time", ScoreboardView.formatTime(entry.time)]);
-    items.push(["birds", `${entry.birds} Birds`]);
-    if (!rush) items.push(["powerups", `${entry.powerups} Power-ups`]);
-    if (!rush) items.push(["specials", `${entry.specials} Bonus`]);
-    if (entry.max_length != null) items.push(["length", `Length ${entry.max_length}`]);
+    if (withMain) items.push(["score", entry.score, "Points"]);
+    if (withMain && !rush) items.push(["fruits", entry.fruits, "Fruits"]);
+    items.push(["combo", entry.combo, "Combo"]);
+    items.push(["time", ScoreboardView.formatTime(entry.time), "Time"]);
+    items.push(["birds", entry.birds, "Birds"]);
+    if (!rush) items.push(["powerups", entry.powerups, "Power-ups"]);
+    if (!rush) items.push(["specials", entry.specials, "Bonus"]);
+    if (entry.max_length != null) items.push(["length", entry.max_length, "Length"]);
     const grid = document.createElement("div");
     grid.className = "details-grid";
-    items.forEach(([kind, text]) => grid.appendChild(ScoreboardView.statItem(kind, text)));
+    items.forEach(([kind, value, label]) => grid.appendChild(ScoreboardView.statItem(kind, value, label)));
     el.appendChild(grid);
   }
 
@@ -4617,7 +5149,7 @@ class ScoreboardView {
     list.className = "details-grid details-powerups";
     POWERUP_TYPES.forEach(type => {
       const n = entry.powerup_counts[type] || 0;
-      const item = ScoreboardView.statItem(type, `${POWERUP_LABELS[type]} ${n}`, n === 0);
+      const item = ScoreboardView.statItem(type, n, POWERUP_LABELS[type], n === 0);
       item.title = POWERUP_LABELS[type];
       list.appendChild(item);
     });
@@ -5108,6 +5640,57 @@ class VideoSettings {
 
 </script>
 <script>
+// ---- How To Play: click a card to read more about it ----
+// The short text is always shown. Clicking a card opens the longer explanation below it.
+// The numbers come from config.js, so the text is always right, also if the game is changed
+class RulesView {
+  static details() {
+    const s = ms => `${ms / 1000} seconds`;
+    return {
+      star: `For ${s(STAR_DURATION)} you can eat birds, and each one gives ${BIRD_FACTOR} times the apple's points. In Birdrush a Star lasts ${s(RUSH_STAR_DURATION)}.`,
+      shield: `Saves you once when you hit a wall or a bird. You can also pass through your own body: it costs 1 shield per cell. You can hold up to ${MAX_SHIELDS}.`,
+      slow: `Takes your speed ${SLOW_STEPS} stages down from where you are (one stage is ${SPEED_STEP_EVERY} fruits), down to stage ${MIN_SPEED_STAGE}. You speed up again as you eat. Apples give a bit fewer points for the rest of the game.`,
+      buff: `Lasts the rest of the game. Each Buff makes bonus fruits, the Star and Double last longer, and gives ${s(COMBO_BUFF_BONUS).replace("1 seconds", "1 second")} more to keep a combo. You can have ${BUFF_MAX_LEVEL}, then they stop showing up.`,
+      shrink: `Cuts ${Math.round(SHRINK_SHARE * 100)} % off the snake, at least ${SHRINK_MIN} segments, but it never gets shorter than 2.`,
+      double: `All points count double for ${s(DOUBLE_DURATION)}.`,
+      pear: `Gives ${BONUS_MIN_FACTOR} to ${BONUS_MAX_FACTOR} times the apple's points: the faster you eat it, the more you get. It disappears after ${s(BONUS_LIFETIME)}.`,
+      bird: `Hitting a bird ends the game, unless you have a Star (then you eat it) or a Shield. With a Star a bird gives ${BIRD_FACTOR} times the apple's points.`,
+      combo: `Eat the next fruit within ${s(COMBO_WINDOW)} to keep your combo going. Every 3 fruits in a row raise the multiplier, up to x${MAX_MULTIPLIER}. The counter blinks when time is almost up.`,
+    };
+  }
+
+  constructor() {
+    const details = RulesView.details();
+    document.querySelectorAll("#rules-modal .rule-card").forEach(card => {
+      const icon = card.querySelector("[data-sprite]");
+      const text = icon && details[icon.dataset.sprite];
+      if (!text) return;
+      const more = document.createElement("span");
+      more.className = "rule-more";
+      more.textContent = text;
+      card.querySelector(".rule-text").appendChild(more);
+      card.classList.add("rule-clickable");
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-expanded", "false");
+      const toggle = () => {
+        const open = card.classList.toggle("open");
+        card.setAttribute("aria-expanded", String(open));
+      };
+      card.addEventListener("click", toggle);
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation(); // Space must not also do something else
+          toggle();
+        }
+      });
+    });
+  }
+}
+
+</script>
+<script>
 // ---- Game: the game rules and the game loop. Ties together the snake, score, power-ups, birds and effects ----
 // ui holds everything that is displayed: { menu, hud, statusRow, bonusPanel, scoreboardView, renderer, ... }
 class Game {
@@ -5575,12 +6158,14 @@ class Game {
 //   hud.js        panels above the board menu.js       screens, settings and pop-ups
 //   fireworks.js  fireworks              achievements.js  goals per game (saved only in the browser)
 //   video.js      board size (Video Settings in the pause menu)
+//   rules.js      How To Play: more info when you click a card
 // The files are loaded in the order index.html lists them.
 
 const sound = new Sound();
 const scoreboard = new Scoreboard();
 const menu = new Menu();
 const videoSettings = new VideoSettings(); // board size, chosen under Video Settings in the pause menu
+const rulesView = new RulesView(); // How To Play: click a card to read more
 const scoreboardView = new ScoreboardView();
 const soundButton = new SoundButton(sound, document.getElementById("sound-btn"));
 

@@ -128,52 +128,64 @@ class AchievementsView {
     this.newEl = document.getElementById("new-achievements");
   }
 
-  // All goals with tiers, your best game and a bar towards the next tier
+  // All goals as boxes: a trophy in the color of your best medal, the title, a dot per medal
+  // (Bronze, Silver and Gold, and Platinum and Diamond once you reach them), a bar towards the next medal,
+  // your best game and what the next medal takes
   render() {
     const a = this.achievements;
     this.listEl.replaceChildren();
     Achievements.DEFS.forEach(def => {
       const level = a.levelOf(def);
       const value = a.bestOf(def.key);
-      const card = document.createElement("div");
-      card.className = "ach-card";
-      if (level >= 0) card.style.setProperty("--tier", Achievements.TIERS[level].color);
+      const box = document.createElement("div");
+      box.className = level >= 0 ? "ach-box reached" : "ach-box";
+      if (level >= 0) box.style.setProperty("--tier", Achievements.TIERS[level].color);
 
-      const head = document.createElement("div");
-      head.className = "ach-head";
+      const trophy = document.createElement("span");
+      trophy.className = "ach-trophy";
+      trophy.textContent = "🏆";
+      trophy.title = level >= 0 ? Achievements.TIERS[level].name : "Not Reached Yet";
+
       const title = document.createElement("b");
+      title.className = "ach-title";
       title.textContent = def.title;
-      const tierText = document.createElement("span");
-      tierText.className = "ach-tier";
-      tierText.textContent = level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name}` : "Not Reached Yet";
-      head.append(title, tierText);
 
-      const text = document.createElement("span");
-      text.className = "ach-text";
+      // the text below the bar: your best game and the next medal. Clicking a dot shows what that medal takes
+      const have = def.key === "games"
+        ? `${value} Games Played`
+        : `Best: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
+      const nextTier = Achievements.TIERS[level + 1];
+      const next = nextTier && !nextTier.hidden ? def.tiers[level + 1] : null;
+      const nextText = next == null
+        ? (level >= 0 ? `${Achievements.TIERS[level].icon} ${Achievements.TIERS[level].name} reached` : "")
+        : `${nextTier.name} at ${Achievements.format(def, next)}${def.key === "games" ? " Games" : ""}`;
+      const best = document.createElement("span");
+      best.className = "ach-best";
+      best.textContent = have;
+      const goal = document.createElement("span");
+      goal.className = "ach-next";
+      goal.textContent = nextText;
 
-      // the tiers as small medals. Hidden tiers are not shown at all until you reach them.
-      // Hover over (or tap) a medal to see what it takes
-      const badges = document.createElement("div");
-      badges.className = "ach-badges";
+      // one dot per medal. Hidden medals (Platinum and Diamond) only get a dot once you have them
+      const dots = document.createElement("div");
+      dots.className = "ach-dots";
       Achievements.TIERS.forEach((tier, i) => {
         const got = i <= level;
         if (tier.hidden && !got) return;
-        const badge = document.createElement("span");
-        badge.className = got ? "ach-badge got" : "ach-badge";
-        badge.textContent = tier.icon;
-        const goal = `${tier.name}: ${Achievements.goalText(def, i)}`;
-        badge.title = goal;
-        badge.addEventListener("click", () => {
-          text.textContent = goal;
-          clearTimeout(badge.resetTimer);
-          badge.resetTimer = setTimeout(() => { text.textContent = status; }, 2500);
+        const dot = document.createElement("span");
+        dot.className = got ? "ach-dot got" : "ach-dot";
+        dot.style.setProperty("--dot", tier.color);
+        const what = `${tier.icon} ${tier.name}: ${Achievements.goalText(def, i)}`;
+        dot.title = what;
+        dot.addEventListener("click", () => {
+          goal.textContent = what;
+          clearTimeout(dot.resetTimer);
+          dot.resetTimer = setTimeout(() => { goal.textContent = nextText; }, 2500);
         });
-        badges.appendChild(badge);
+        dots.appendChild(dot);
       });
 
-      // the bar: your best game towards the next visible tier
-      const nextTier = Achievements.TIERS[level + 1];
-      const next = nextTier && !nextTier.hidden ? def.tiers[level + 1] : null;
+      // the bar: your best game towards the next medal
       const progress = document.createElement("div");
       progress.className = "ach-progress";
       const fill = document.createElement("div");
@@ -181,14 +193,8 @@ class AchievementsView {
       fill.style.width = next == null ? "100%" : `${Math.min(100, (value / next) * 100)}%`;
       progress.appendChild(fill);
 
-      const have = def.key === "games"
-        ? `${value} Games Played`
-        : `Best Game: ${Achievements.format(def, value)} ${def.key === "time" ? "" : def.what}`.trim();
-      const status = next == null ? have : `${have} · ${nextTier.name} at ${Achievements.format(def, next)}${def.key === "games" ? " Games" : " in One Game"}`;
-      text.textContent = status;
-
-      card.append(head, badges, progress, text);
-      this.listEl.appendChild(card);
+      box.append(trophy, title, dots, progress, best, goal);
+      this.listEl.appendChild(box);
     });
   }
 

@@ -70,13 +70,23 @@ class ScoreboardView {
     return canvas;
   }
 
-  // One cell in a grid: icon and text. dim makes it faded (e.g. a power-up you did not get)
-  static statItem(kind, text, dim = false) {
+  // One cell in a grid: icon, the number and what it is (e.g. "103" and "Fruits").
+  // On one line it reads "103 Fruits". In the details window they are tiles with the number on top (style.css).
+  // dim makes it faded (e.g. a power-up you did not get)
+  static statItem(kind, value, label, dim = false) {
     const item = document.createElement("span");
     item.className = dim ? "details-pu details-none" : "details-pu";
-    const label = document.createElement("span");
-    label.textContent = text;
-    item.append(ScoreboardView.statIcon(kind), label);
+    item.dataset.kind = kind;
+    const text = document.createElement("span");
+    text.className = "stat-text";
+    const valueEl = document.createElement("span");
+    valueEl.className = "stat-value";
+    valueEl.textContent = value;
+    const labelEl = document.createElement("span");
+    labelEl.className = "stat-label";
+    labelEl.textContent = label;
+    text.append(valueEl, " ", labelEl);
+    item.append(ScoreboardView.statIcon(kind), text);
     return item;
   }
 
@@ -85,17 +95,17 @@ class ScoreboardView {
     el.replaceChildren();
     const rush = entry.mode === "birdrush";
     const items = [];
-    if (withMain) items.push(["score", `${entry.score} Points`]);
-    if (withMain && !rush) items.push(["fruits", `${entry.fruits} Fruits`]);
-    items.push(["combo", `Combo ${entry.combo}`]);
-    items.push(["time", ScoreboardView.formatTime(entry.time)]);
-    items.push(["birds", `${entry.birds} Birds`]);
-    if (!rush) items.push(["powerups", `${entry.powerups} Power-ups`]);
-    if (!rush) items.push(["specials", `${entry.specials} Bonus`]);
-    if (entry.max_length != null) items.push(["length", `Length ${entry.max_length}`]);
+    if (withMain) items.push(["score", entry.score, "Points"]);
+    if (withMain && !rush) items.push(["fruits", entry.fruits, "Fruits"]);
+    items.push(["combo", entry.combo, "Combo"]);
+    items.push(["time", ScoreboardView.formatTime(entry.time), "Time"]);
+    items.push(["birds", entry.birds, "Birds"]);
+    if (!rush) items.push(["powerups", entry.powerups, "Power-ups"]);
+    if (!rush) items.push(["specials", entry.specials, "Bonus"]);
+    if (entry.max_length != null) items.push(["length", entry.max_length, "Length"]);
     const grid = document.createElement("div");
     grid.className = "details-grid";
-    items.forEach(([kind, text]) => grid.appendChild(ScoreboardView.statItem(kind, text)));
+    items.forEach(([kind, value, label]) => grid.appendChild(ScoreboardView.statItem(kind, value, label)));
     el.appendChild(grid);
   }
 
@@ -115,7 +125,7 @@ class ScoreboardView {
     list.className = "details-grid details-powerups";
     POWERUP_TYPES.forEach(type => {
       const n = entry.powerup_counts[type] || 0;
-      const item = ScoreboardView.statItem(type, `${POWERUP_LABELS[type]} ${n}`, n === 0);
+      const item = ScoreboardView.statItem(type, n, POWERUP_LABELS[type], n === 0);
       item.title = POWERUP_LABELS[type];
       list.appendChild(item);
     });
