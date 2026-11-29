@@ -156,7 +156,7 @@ class BonusPanel {
       item.label.textContent = POWERUP_TYPES.includes(bonus.type)
         ? POWERUP_LABELS[bonus.type]
         : `+${game.bonusPoints(bonus) * game.score.nextMultiplier}`;
-      item.fill.style.width = `${Math.min(100, (bonus.timeLeft / BONUS_LIFETIME) * 100)}%`;
+      item.fill.style.width = `${Math.min(100, (bonus.timeLeft / bonus.lifetime) * 100)}%`;
     });
   }
 }

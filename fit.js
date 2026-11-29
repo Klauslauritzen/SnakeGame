@@ -1,9 +1,13 @@
-// ---- The menu and the game over screen always fit in the window ----
+// ---- The menu and the game over screen always fit in the window, and grow on big screens ----
 // Phones have very different heights (and the browser's address bar takes up some of it),
 // and a computer window can be low. If the menu (or the game over screen) is taller than the free space,
 // it is scaled down a little, so it always fits without scrolling. When there is room, nothing changes
 const FIT_SCREENS = ["menu-screen", "gameover-screen"];
 const FIT_MIN_SCALE = 0.7;  // never smaller than this, so the text can still be read
+// On big screens (at least this tall) the menu grows to fill more of the screen, up to FIT_MAX_SCALE
+const FIT_BIG_SCREEN = 1100;
+const FIT_MAX_SCALE = 1.6;
+const FIT_TITLE_ROOM = 170;  // px for the title, the corner buttons and the space around the box when it grows
 const FIT_MARGIN = 8;       // px of free space kept under the box
 
 class FitToScreen {
@@ -30,8 +34,16 @@ class FitToScreen {
       // and too tall, the box starts near the top, so this is the room it really has
       const top = el.getBoundingClientRect().top + window.scrollY;
       const free = window.innerHeight - top - FIT_MARGIN;
-      const height = el.getBoundingClientRect().height;
-      if (height > free) el.style.zoom = String(Math.max(FIT_MIN_SCALE, free / height));
+      const box = el.getBoundingClientRect();
+      if (box.height > free) {
+        el.style.zoom = String(Math.max(FIT_MIN_SCALE, free / box.height));
+      } else if (window.innerHeight >= FIT_BIG_SCREEN) {
+        // a big screen: grow, but leave room for the title above and never get wider than the window.
+        // (The box is centered, so its own top says little about the room it would have)
+        const room = window.innerHeight - FIT_TITLE_ROOM;
+        const grow = Math.min(FIT_MAX_SCALE, room / box.height, (window.innerWidth - 40) / box.width);
+        if (grow > 1.05) el.style.zoom = String(grow);
+      }
     });
   }
 }

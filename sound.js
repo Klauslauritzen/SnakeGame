@@ -3,6 +3,23 @@ class Sound {
   constructor() {
     this.ctx = null; // created at the first game, because browsers require a click first
     this.enabled = true;
+    // the volume from 0 to 1, chosen on the slider by the sound button and saved in the browser
+    this.volume = 1;
+    try {
+      const saved = parseFloat(localStorage.getItem(VOLUME_KEY));
+      if (saved >= 0 && saved <= 1) this.volume = saved;
+    } catch (e) {
+      // localStorage unavailable: full volume
+    }
+  }
+
+  setVolume(volume) {
+    this.volume = Math.min(1, Math.max(0, volume));
+    try {
+      localStorage.setItem(VOLUME_KEY, String(this.volume));
+    } catch (e) {
+      // not saved, but it still works until the page is closed
+    }
   }
 
   init() {
@@ -19,7 +36,7 @@ class Sound {
 
   // Short tone that slides from one frequency to another. delay is the wait in seconds before it starts
   sweep(fromHz, toHz, duration, rampTime, delay = 0, type = "square") {
-    if (!this.ctx || !this.enabled) return;
+    if (!this.ctx || !this.enabled || this.volume <= 0) return;
     const start = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -28,7 +45,7 @@ class Sound {
     osc.frequency.setValueAtTime(fromHz, start);
     osc.frequency.exponentialRampToValueAtTime(toHz, start + rampTime);
 
-    gain.gain.setValueAtTime(0.15, start);
+    gain.gain.setValueAtTime(0.15 * this.volume, start);
     gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
     osc.connect(gain);

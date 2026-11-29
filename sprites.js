@@ -91,8 +91,10 @@ class Sprites {
   }
 
   // Slice with the flat side up: green rind, red flesh and black seeds
+  // A slice of watermelon (a half circle). It is moved up, so the slice sits in the middle of its own cell
+  // (the round side used to reach almost into the cell below)
   static watermelon(c, cx, cy) {
-    const cy2 = cy + 1;
+    const cy2 = cy - 4;
     c.fillStyle = "#2a9d8f";
     c.beginPath();
     c.arc(cx, cy2, 9, 0, Math.PI);

@@ -329,21 +329,58 @@ class ScoreboardView {
 }
 
 // The sound icon in the corner, always visible
+// Click it to turn the sound on and off. Hover over it (or Tab to it) and a slider appears for the volume
 class SoundButton {
   constructor(sound, button) {
     this.sound = sound;
     this.button = button;
     button.addEventListener("click", () => this.toggle());
+
+    // the button and the slider sit together in a small box in the corner
+    const box = document.createElement("div");
+    box.className = "sound-control";
+    button.replaceWith(box);
+    const panel = document.createElement("div");
+    panel.className = "volume-panel";
+    this.slider = document.createElement("input");
+    this.slider.type = "range";
+    this.slider.min = "0";
+    this.slider.max = "100";
+    this.slider.step = "5";
+    this.slider.setAttribute("aria-label", "Volume");
+    this.slider.value = String(Math.round(sound.volume * 100));
+    this.percent = document.createElement("span");
+    this.percent.className = "volume-percent";
+    panel.append(this.slider, this.percent);
+    box.append(button, panel);
+
+    this.slider.addEventListener("input", () => {
+      this.sound.setVolume(Number(this.slider.value) / 100);
+      if (this.sound.volume > 0 && !this.sound.enabled) this.sound.toggle(); // dragging up turns the sound on
+      this.render();
+    });
+    // the arrow keys on the slider must not steer the snake
+    this.slider.addEventListener("keydown", e => e.stopPropagation());
     this.render();
   }
 
   toggle() {
-    this.sound.toggle();
+    if (this.sound.volume <= 0) {
+      // the volume was dragged down to 0: a click turns the sound on again at half volume
+      this.sound.setVolume(0.5);
+      this.slider.value = "50";
+      if (!this.sound.enabled) this.sound.toggle();
+    } else {
+      this.sound.toggle();
+    }
     this.render();
   }
 
   render() {
-    this.button.textContent = this.sound.enabled ? "🔊" : "🔇";
+    const on = this.sound.enabled && this.sound.volume > 0;
+    this.button.textContent = on ? (this.sound.volume < 0.5 ? "🔉" : "🔊") : "🔇";
+    this.percent.textContent = this.sound.enabled ? `${Math.round(this.sound.volume * 100)}%` : "Off";
+    this.slider.style.setProperty("--fill", `${this.sound.enabled ? this.sound.volume * 100 : 0}%`);
   }
 }
 

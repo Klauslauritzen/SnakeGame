@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Snake</title>
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
   <!-- Sound on/off: always visible in the corner -->
@@ -156,6 +156,9 @@
 
     <!-- Game -->
     <div id="game-screen" class="screen hidden">
+      <!-- The score panel and the board. Under Video Settings the panel can sit above, left or right of the board -->
+      <div class="play-area">
+      <div class="score-panel">
       <div class="hud">
         <span class="hud-pill hud-next"><span id="next-label" class="hud-label">Next Fruit</span><span class="hud-value">+<span id="next-points">10</span></span></span>
         <span class="hud-pill hud-fruits"><span id="eaten-label" class="hud-label">Fruits</span><span id="eaten" class="hud-value">0</span></span>
@@ -171,7 +174,9 @@
       </div>
       <div id="status-row" class="status-row"></div>
       <div id="bonus-panel" class="bonus-panel"></div>
+      </div>
       <canvas id="game-canvas" width="400" height="400"></canvas>
+      </div>
       <p class="hint hint-keys">Use the arrow keys to move. Press <kbd>Space</kbd> or <kbd>Esc</kbd> to pause.</p>
 
       <!-- Mobile controls: only shown on touch screens. You can also swipe on the board -->
@@ -234,6 +239,8 @@
       <h3>Video Settings</h3>
       <p class="pause-label">Board Size</p>
       <div id="board-sizes" class="board-sizes"></div>
+      <p class="pause-label">Scoreboard</p>
+      <div id="score-places" class="board-sizes score-places"></div>
       <button id="video-back-btn" class="pause-quit">Back</button>
     </div>
   </div>
@@ -279,24 +286,24 @@
 <canvas id="fireworks" class="fireworks"></canvas>
 
 <!-- ?v=24 forces the browser to fetch the files again. Bump the number (everywhere, also in the style.css link) on every update -->
-<script src="config.js?v=41"></script>
-<script src="sound.js?v=41"></script>
-<script src="effects.js?v=41"></script>
-<script src="score.js?v=41"></script>
-<script src="scoreboard.js?v=41"></script>
-<script src="snake.js?v=41"></script>
-<script src="birds.js?v=41"></script>
-<script src="powerups.js?v=41"></script>
-<script src="sprites.js?v=41"></script>
-<script src="renderer.js?v=41"></script>
-<script src="hud.js?v=41"></script>
-<script src="fireworks.js?v=41"></script>
-<script src="achievements.js?v=41"></script>
-<script src="menu.js?v=41"></script>
-<script src="video.js?v=41"></script>
-<script src="rules.js?v=41"></script>
-<script src="fit.js?v=41"></script>
-<script src="game.js?v=41"></script>
-<script src="script.js?v=41"></script>
+<script src="config.js?v=42"></script>
+<script src="sound.js?v=42"></script>
+<script src="effects.js?v=42"></script>
+<script src="score.js?v=42"></script>
+<script src="scoreboard.js?v=42"></script>
+<script src="snake.js?v=42"></script>
+<script src="birds.js?v=42"></script>
+<script src="powerups.js?v=42"></script>
+<script src="sprites.js?v=42"></script>
+<script src="renderer.js?v=42"></script>
+<script src="hud.js?v=42"></script>
+<script src="fireworks.js?v=42"></script>
+<script src="achievements.js?v=42"></script>
+<script src="menu.js?v=42"></script>
+<script src="video.js?v=42"></script>
+<script src="rules.js?v=42"></script>
+<script src="fit.js?v=42"></script>
+<script src="game.js?v=42"></script>
+<script src="script.js?v=42"></script>
 </body>
 </html>

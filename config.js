@@ -16,6 +16,7 @@ const COMBO_BUFF_BONUS = 1000; // extra combo time in ms per buff you have
 const COMBO_BLINK_MS = 3000;   // the combo meter blinks when this little time is left
 const MAX_MULTIPLIER = 4;      // highest combo multiplier
 const SCOREBOARD_KEY = "snake-scoreboard";
+const VOLUME_KEY = "snake-volume";  // the volume (0 to 1) from the slider by the sound button
 const NAME_KEY = "snake-player-name"; // the last name typed, so the name field is filled in next time
 
 // Video settings: how big the board is on a computer. "share" goes from the old size (400 px, 0)
@@ -27,6 +28,13 @@ const BOARD_SIZES = [
   { name: "Max", share: 1 },
 ];
 const BOARD_SIZE_KEY = "snake-board-size";
+// Where the score panel sits during the game on a computer: above the board, or to its left or right
+const SCORE_PLACES = [
+  { name: "Top", value: "top" },
+  { name: "Left", value: "left" },
+  { name: "Right", value: "right" },
+];
+const SCORE_PLACE_KEY = "snake-score-place";
 const DEFAULT_BOARD_SIZE = 2; // Large, until the player picks something else (the choice is then remembered)
 const SCOREBOARD_SIZE = 5;     // entries on the short leaderboard
 // Rockets when you make the top 5 for a period. "All time" gets the big fireworks show

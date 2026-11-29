@@ -1416,7 +1416,7 @@ canvas.fireworks.active {
   }
 
   #game-canvas {
-    width: min(100%, calc(100dvh - 372px)); /* everything fits on the visible screen, so the page never scrolls */
+    width: min(100%, calc(100dvh - 384px)); /* everything fits on the visible screen, so the page never scrolls */
     min-width: 240px;
   }
 
@@ -2678,6 +2678,251 @@ body {
   display: none;
 }
 
+/* ---- Volume: a slider that slides out to the left of the sound button when you hover over it ---- */
+.sound-control {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the button sits in the box now, instead of in the corner by itself */
+.sound-control .sound-btn {
+  position: static;
+}
+
+.volume-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(22, 22, 43, 0.95);
+  border: 1px solid rgba(78, 204, 163, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.sound-control:hover .volume-panel,
+.sound-control:focus-within .volume-panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* the slider: a green bar up to the volume, gray after it, and a round knob */
+.volume-panel input[type="range"] {
+  --fill: 100%;
+  width: 120px;
+  height: 6px;
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #4ecca3 var(--fill), #3a3a5c var(--fill));
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.volume-panel input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #4ecca3;
+}
+
+.volume-panel input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #4ecca3;
+}
+
+.volume-percent {
+  min-width: 34px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #c9cde0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .sound-control {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* ==== The score panel during the game ====
+   Everything above the board sits together in one box, so it belongs to the board instead of floating.
+   On computers it can sit above the board (Top) or as a column to its left or right (Video Settings) */
+.score-panel {
+  box-sizing: border-box;
+  width: 400px;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  padding: 8px 10px 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(78, 204, 163, 0.3);
+  background: linear-gradient(180deg, rgba(39, 39, 74, 0.75), rgba(26, 26, 46, 0.75));
+  box-shadow: 0 0 24px rgba(78, 204, 163, 0.08);
+}
+
+/* inside the panel the rows fill its width */
+body .score-panel .hud,
+body .score-panel .score-row,
+body .score-panel .status-row,
+body .score-panel .bonus-panel {
+  width: 100%;
+}
+
+.score-panel .bonus-panel {
+  margin-bottom: 4px;
+}
+
+.score-places {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* On computers the board can be bigger (big screens), and the panel follows its width */
+@media (min-width: 561px) and (hover: hover) {
+  body.in-game {
+    --board-max: clamp(400px, min(calc(100vh - 290px), calc(100vw - 80px)), 1400px);
+  }
+
+  body.in-game .score-panel {
+    width: var(--board);
+  }
+
+  /* ---- The panel as a column to the left or right of the board ---- */
+  body.in-game.panel-left,
+  body.in-game.panel-right {
+    /* the board can use almost the whole height, and the column takes about a third of its width */
+    --board-max: clamp(400px, min(calc(100vh - 110px), calc((100vw - 110px) / 1.38)), 1400px);
+  }
+
+  body.panel-left .play-area,
+  body.panel-right .play-area {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  body.panel-right .play-area {
+    flex-direction: row-reverse;
+  }
+
+  body.in-game.panel-left .score-panel,
+  body.in-game.panel-right .score-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: calc(var(--board) * 0.36);
+    min-width: 230px;
+    margin: 0;
+    padding: 16px 14px;
+    text-align: left;
+  }
+
+  /* the numbers stand under each other: the name on the left, the number on the right */
+  body.in-game.panel-left .hud,
+  body.in-game.panel-right .hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0;
+    font-size: calc(8px + var(--board) * 0.017);
+  }
+
+  body.in-game.panel-left .hud-pill,
+  body.in-game.panel-right .hud-pill {
+    justify-content: space-between;
+    padding: 6px 14px 7px;
+  }
+
+  /* Points and the combo get the most room, at the top */
+  body.in-game.panel-left .score-row,
+  body.in-game.panel-right .score-row {
+    order: -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  body.in-game.panel-left .score-row .points-meter,
+  body.in-game.panel-right .score-row .points-meter,
+  body.in-game.panel-left .score-row .combo-meter,
+  body.in-game.panel-right .score-row .combo-meter {
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: calc(10px + var(--board) * 0.022);
+  }
+
+  body.in-game.panel-left .status-row,
+  body.in-game.panel-right .status-row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 26px;
+    margin: 0;
+  }
+
+  body.in-game.panel-left .bonus-panel,
+  body.in-game.panel-right .bonus-panel {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+  }
+}
+
+/* ---- Big screens: the menu, the windows and the pause menu also get bigger ---- */
+@media (min-height: 1100px) and (hover: hover) {
+  .modal-box,
+  .pause-box {
+    zoom: 1.3;
+  }
+
+  .modal-box.modal-wide {
+    max-height: calc(92vh / 1.3);
+  }
+}
+
+/* big screens: the title and the buttons in the corners grow too */
+@media (min-height: 1100px) and (hover: hover) {
+  h1,
+  .home-link,
+  .sound-control,
+  .pause-btn {
+    zoom: 1.4;
+  }
+}
+
+/* on phones the score box is tighter, so the board and the arrows still fit on the screen */
+@media (max-width: 560px) {
+  .score-panel {
+    margin-bottom: 6px;
+    padding: 5px 6px 1px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2830,6 +3075,9 @@ body {
 
     <!-- Game -->
     <div id="game-screen" class="screen hidden">
+      <!-- The score panel and the board. Under Video Settings the panel can sit above, left or right of the board -->
+      <div class="play-area">
+      <div class="score-panel">
       <div class="hud">
         <span class="hud-pill hud-next"><span id="next-label" class="hud-label">Next Fruit</span><span class="hud-value">+<span id="next-points">10</span></span></span>
         <span class="hud-pill hud-fruits"><span id="eaten-label" class="hud-label">Fruits</span><span id="eaten" class="hud-value">0</span></span>
@@ -2845,7 +3093,9 @@ body {
       </div>
       <div id="status-row" class="status-row"></div>
       <div id="bonus-panel" class="bonus-panel"></div>
+      </div>
       <canvas id="game-canvas" width="400" height="400"></canvas>
+      </div>
       <p class="hint hint-keys">Use the arrow keys to move. Press <kbd>Space</kbd> or <kbd>Esc</kbd> to pause.</p>
 
       <!-- Mobile controls: only shown on touch screens. You can also swipe on the board -->
@@ -2908,6 +3158,8 @@ body {
       <h3>Video Settings</h3>
       <p class="pause-label">Board Size</p>
       <div id="board-sizes" class="board-sizes"></div>
+      <p class="pause-label">Scoreboard</p>
+      <div id="score-places" class="board-sizes score-places"></div>
       <button id="video-back-btn" class="pause-quit">Back</button>
     </div>
   </div>
@@ -2972,6 +3224,7 @@ const COMBO_BUFF_BONUS = 1000; // extra combo time in ms per buff you have
 const COMBO_BLINK_MS = 3000;   // the combo meter blinks when this little time is left
 const MAX_MULTIPLIER = 4;      // highest combo multiplier
 const SCOREBOARD_KEY = "snake-scoreboard";
+const VOLUME_KEY = "snake-volume";  // the volume (0 to 1) from the slider by the sound button
 const NAME_KEY = "snake-player-name"; // the last name typed, so the name field is filled in next time
 
 // Video settings: how big the board is on a computer. "share" goes from the old size (400 px, 0)
@@ -2983,6 +3236,13 @@ const BOARD_SIZES = [
   { name: "Max", share: 1 },
 ];
 const BOARD_SIZE_KEY = "snake-board-size";
+// Where the score panel sits during the game on a computer: above the board, or to its left or right
+const SCORE_PLACES = [
+  { name: "Top", value: "top" },
+  { name: "Left", value: "left" },
+  { name: "Right", value: "right" },
+];
+const SCORE_PLACE_KEY = "snake-score-place";
 const DEFAULT_BOARD_SIZE = 2; // Large, until the player picks something else (the choice is then remembered)
 const SCOREBOARD_SIZE = 5;     // entries on the short leaderboard
 // Rockets when you make the top 5 for a period. "All time" gets the big fireworks show
@@ -3121,6 +3381,23 @@ class Sound {
   constructor() {
     this.ctx = null; // created at the first game, because browsers require a click first
     this.enabled = true;
+    // the volume from 0 to 1, chosen on the slider by the sound button and saved in the browser
+    this.volume = 1;
+    try {
+      const saved = parseFloat(localStorage.getItem(VOLUME_KEY));
+      if (saved >= 0 && saved <= 1) this.volume = saved;
+    } catch (e) {
+      // localStorage unavailable: full volume
+    }
+  }
+
+  setVolume(volume) {
+    this.volume = Math.min(1, Math.max(0, volume));
+    try {
+      localStorage.setItem(VOLUME_KEY, String(this.volume));
+    } catch (e) {
+      // not saved, but it still works until the page is closed
+    }
   }
 
   init() {
@@ -3137,7 +3414,7 @@ class Sound {
 
   // Short tone that slides from one frequency to another. delay is the wait in seconds before it starts
   sweep(fromHz, toHz, duration, rampTime, delay = 0, type = "square") {
-    if (!this.ctx || !this.enabled) return;
+    if (!this.ctx || !this.enabled || this.volume <= 0) return;
     const start = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -3146,7 +3423,7 @@ class Sound {
     osc.frequency.setValueAtTime(fromHz, start);
     osc.frequency.exponentialRampToValueAtTime(toHz, start + rampTime);
 
-    gain.gain.setValueAtTime(0.15, start);
+    gain.gain.setValueAtTime(0.15 * this.volume, start);
     gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
     osc.connect(gain);
@@ -3888,7 +4165,9 @@ class PowerUps {
     }
     // a Buff you can no longer use becomes a normal bonus fruit instead
     if (!this.canSpawn(type)) type = PowerUps.randomFruitType();
-    const bonus = { x: cell.x, y: cell.y, type, timeLeft: BONUS_LIFETIME };
+    // lifetime is how long it stays in total. Buffs make it longer, and the clock counts real time
+    const lifetime = BONUS_LIFETIME * this.buffFactor;
+    const bonus = { x: cell.x, y: cell.y, type, timeLeft: lifetime, lifetime };
     this.bonuses.push(bonus);
     return bonus;
   }
@@ -3903,7 +4182,12 @@ class PowerUps {
 
   // A bonus fruit gives 1.1 to 2 times the apple's points, the faster you eat it the more
   pointFactor(bonus) {
-    return BONUS_MIN_FACTOR + (BONUS_MAX_FACTOR - BONUS_MIN_FACTOR) * (bonus.timeLeft / BONUS_LIFETIME);
+    return BONUS_MIN_FACTOR + (BONUS_MAX_FACTOR - BONUS_MIN_FACTOR) * (bonus.timeLeft / bonus.lifetime);
+  }
+
+  // How many times longer bonuses, the Star and Double last: 1 without Buffs, 2 with one, and so on
+  get buffFactor() {
+    return 1 + this.buffLevel;
   }
 
   // ---- Effects ----
@@ -3918,25 +4202,33 @@ class PowerUps {
 
   // Activates a power-up. Shrink is handled by the snake itself, so it is not here
   activate(type) {
-    if (type === "star") this.starTimeLeft += STAR_DURATION;
+    if (type === "star") this.starTimeLeft += STAR_DURATION * this.buffFactor;
     if (type === "shield") this.shieldCount = Math.min(MAX_SHIELDS, this.shieldCount + 1);
     if (type === "slow") this.slowLevel += 1;
-    if (type === "double") this.doubleTimeLeft += DOUBLE_DURATION;
+    if (type === "double") this.doubleTimeLeft += DOUBLE_DURATION * this.buffFactor;
     if (type === "buff") {
+      // what is already running gets the extra time too (e.g. from 2 to 3 times as long)
+      const before = this.buffFactor;
       this.buffLevel = Math.min(BUFF_MAX_LEVEL, this.buffLevel + 1);
+      const grow = this.buffFactor / before;
+      this.starTimeLeft *= grow;
+      this.doubleTimeLeft *= grow;
+      this.bonuses.forEach(b => {
+        b.timeLeft *= grow;
+        b.lifetime *= grow;
+      });
       // Buffs still on the board are useless now, so they disappear
       if (this.buffMaxed) this.bonuses = this.bonuses.filter(b => b.type !== "buff");
     }
   }
 
-  // Called once per tick. step is the real time per tick in ms
+  // Called once per tick. step is the real time per tick in ms, so every timer counts real seconds.
+  // (Buffs give the bonuses, the Star and Double more time when they start, see buffFactor)
   tick(step) {
-    // Buffs make bonuses, the Star and Double points run out slower, so they last longer
-    const powerStep = step / (1 + this.buffLevel);
-    this.bonuses.forEach(b => { b.timeLeft -= powerStep; });
+    this.bonuses.forEach(b => { b.timeLeft -= step; });
     this.bonuses = this.bonuses.filter(b => b.timeLeft > 0);
-    this.starTimeLeft = Math.max(0, this.starTimeLeft - powerStep);
-    this.doubleTimeLeft = Math.max(0, this.doubleTimeLeft - powerStep);
+    this.starTimeLeft = Math.max(0, this.starTimeLeft - step);
+    this.doubleTimeLeft = Math.max(0, this.doubleTimeLeft - step);
   }
 
   // ---- Shield ----
@@ -4059,8 +4351,10 @@ class Sprites {
   }
 
   // Slice with the flat side up: green rind, red flesh and black seeds
+  // A slice of watermelon (a half circle). It is moved up, so the slice sits in the middle of its own cell
+  // (the round side used to reach almost into the cell below)
   static watermelon(c, cx, cy) {
-    const cy2 = cy + 1;
+    const cy2 = cy - 4;
     c.fillStyle = "#2a9d8f";
     c.beginPath();
     c.arc(cx, cy2, 9, 0, Math.PI);
@@ -4829,7 +5123,7 @@ class BonusPanel {
       item.label.textContent = POWERUP_TYPES.includes(bonus.type)
         ? POWERUP_LABELS[bonus.type]
         : `+${game.bonusPoints(bonus) * game.score.nextMultiplier}`;
-      item.fill.style.width = `${Math.min(100, (bonus.timeLeft / BONUS_LIFETIME) * 100)}%`;
+      item.fill.style.width = `${Math.min(100, (bonus.timeLeft / bonus.lifetime) * 100)}%`;
     });
   }
 }
@@ -5694,21 +5988,58 @@ class ScoreboardView {
 }
 
 // The sound icon in the corner, always visible
+// Click it to turn the sound on and off. Hover over it (or Tab to it) and a slider appears for the volume
 class SoundButton {
   constructor(sound, button) {
     this.sound = sound;
     this.button = button;
     button.addEventListener("click", () => this.toggle());
+
+    // the button and the slider sit together in a small box in the corner
+    const box = document.createElement("div");
+    box.className = "sound-control";
+    button.replaceWith(box);
+    const panel = document.createElement("div");
+    panel.className = "volume-panel";
+    this.slider = document.createElement("input");
+    this.slider.type = "range";
+    this.slider.min = "0";
+    this.slider.max = "100";
+    this.slider.step = "5";
+    this.slider.setAttribute("aria-label", "Volume");
+    this.slider.value = String(Math.round(sound.volume * 100));
+    this.percent = document.createElement("span");
+    this.percent.className = "volume-percent";
+    panel.append(this.slider, this.percent);
+    box.append(button, panel);
+
+    this.slider.addEventListener("input", () => {
+      this.sound.setVolume(Number(this.slider.value) / 100);
+      if (this.sound.volume > 0 && !this.sound.enabled) this.sound.toggle(); // dragging up turns the sound on
+      this.render();
+    });
+    // the arrow keys on the slider must not steer the snake
+    this.slider.addEventListener("keydown", e => e.stopPropagation());
     this.render();
   }
 
   toggle() {
-    this.sound.toggle();
+    if (this.sound.volume <= 0) {
+      // the volume was dragged down to 0: a click turns the sound on again at half volume
+      this.sound.setVolume(0.5);
+      this.slider.value = "50";
+      if (!this.sound.enabled) this.sound.toggle();
+    } else {
+      this.sound.toggle();
+    }
     this.render();
   }
 
   render() {
-    this.button.textContent = this.sound.enabled ? "🔊" : "🔇";
+    const on = this.sound.enabled && this.sound.volume > 0;
+    this.button.textContent = on ? (this.sound.volume < 0.5 ? "🔉" : "🔊") : "🔇";
+    this.percent.textContent = this.sound.enabled ? `${Math.round(this.sound.volume * 100)}%` : "Off";
+    this.slider.style.setProperty("--fill", `${this.sound.enabled ? this.sound.volume * 100 : 0}%`);
   }
 }
 
@@ -5944,54 +6275,78 @@ class Menu {
 
 </script>
 <script>
-// ---- Video settings: the board size on a computer, chosen in the pause menu ----
-// The size is a share between the old board (400 px) and the biggest that fits the screen.
-// It is set as the CSS variable --board-share, which style.css uses to work out the board size
+// ---- Video settings on a computer, chosen in the pause menu ----
+// Board size: a share between the old board (400 px) and the biggest that fits the screen.
+// It is set as the CSS variable --board-share, which style.css uses to work out the board size.
+// Scoreboard: where the score panel sits, above the board or to its left or right (a class on <body>)
 class VideoSettings {
   constructor() {
-    this.sizeIndex = DEFAULT_BOARD_SIZE; // unless the player has picked a size before
-    try {
-      const saved = Number(localStorage.getItem(BOARD_SIZE_KEY));
-      if (localStorage.getItem(BOARD_SIZE_KEY) !== null && BOARD_SIZES[saved]) this.sizeIndex = saved;
-    } catch (e) {
-      // localStorage unavailable: the choice only lasts until the page is closed
-    }
+    this.sizeIndex = VideoSettings.load(BOARD_SIZE_KEY, BOARD_SIZES.length, DEFAULT_BOARD_SIZE);
+    this.placeIndex = VideoSettings.load(SCORE_PLACE_KEY, SCORE_PLACES.length, 0);
 
     this.mainEl = document.getElementById("pause-main");
     this.videoEl = document.getElementById("pause-video");
-    this.sizesEl = document.getElementById("board-sizes");
-    this.buttons = BOARD_SIZES.map((size, i) => {
-      const button = document.createElement("button");
-      button.textContent = size.name;
-      button.addEventListener("click", () => this.setSize(i));
-      this.sizesEl.appendChild(button);
-      return button;
-    });
+    this.sizeButtons = VideoSettings.makeButtons(document.getElementById("board-sizes"), BOARD_SIZES, i => this.setSize(i));
+    this.placeButtons = VideoSettings.makeButtons(document.getElementById("score-places"), SCORE_PLACES, i => this.setPlace(i));
     document.getElementById("video-btn").addEventListener("click", () => this.show(true));
     document.getElementById("video-back-btn").addEventListener("click", () => this.show(false));
     this.apply();
   }
 
-  setSize(i) {
-    this.sizeIndex = i;
+  // A saved choice (a number), or the default if nothing valid is saved
+  static load(key, count, fallback) {
     try {
-      localStorage.setItem(BOARD_SIZE_KEY, String(i));
+      const raw = localStorage.getItem(key);
+      const saved = Number(raw);
+      if (raw !== null && Number.isInteger(saved) && saved >= 0 && saved < count) return saved;
+    } catch (e) {
+      // localStorage unavailable: the choice only lasts until the page is closed
+    }
+    return fallback;
+  }
+
+  static save(key, value) {
+    try {
+      localStorage.setItem(key, String(value));
     } catch (e) {
       // not saved, but it still works until the page is closed
     }
+  }
+
+  static makeButtons(parent, options, onPick) {
+    return options.map((option, i) => {
+      const button = document.createElement("button");
+      button.textContent = option.name;
+      button.addEventListener("click", () => onPick(i));
+      parent.appendChild(button);
+      return button;
+    });
+  }
+
+  setSize(i) {
+    this.sizeIndex = i;
+    VideoSettings.save(BOARD_SIZE_KEY, i);
+    this.apply();
+  }
+
+  setPlace(i) {
+    this.placeIndex = i;
+    VideoSettings.save(SCORE_PLACE_KEY, i);
     this.apply();
   }
 
   apply() {
     document.documentElement.style.setProperty("--board-share", BOARD_SIZES[this.sizeIndex].share);
-    this.buttons.forEach((button, i) => button.classList.toggle("active", i === this.sizeIndex));
+    this.sizeButtons.forEach((button, i) => button.classList.toggle("active", i === this.sizeIndex));
+    SCORE_PLACES.forEach((place, i) => document.body.classList.toggle(`panel-${place.value}`, i === this.placeIndex));
+    this.placeButtons.forEach((button, i) => button.classList.toggle("active", i === this.placeIndex));
   }
 
   // Switches the pause menu between its main buttons and the video settings
   show(video) {
     this.mainEl.classList.toggle("hidden", video);
     this.videoEl.classList.toggle("hidden", !video);
-    if (video) this.buttons[this.sizeIndex].focus();
+    if (video) this.sizeButtons[this.sizeIndex].focus();
   }
 }
 
@@ -6092,12 +6447,16 @@ class RulesView {
 
 </script>
 <script>
-// ---- The menu and the game over screen always fit in the window ----
+// ---- The menu and the game over screen always fit in the window, and grow on big screens ----
 // Phones have very different heights (and the browser's address bar takes up some of it),
 // and a computer window can be low. If the menu (or the game over screen) is taller than the free space,
 // it is scaled down a little, so it always fits without scrolling. When there is room, nothing changes
 const FIT_SCREENS = ["menu-screen", "gameover-screen"];
 const FIT_MIN_SCALE = 0.7;  // never smaller than this, so the text can still be read
+// On big screens (at least this tall) the menu grows to fill more of the screen, up to FIT_MAX_SCALE
+const FIT_BIG_SCREEN = 1100;
+const FIT_MAX_SCALE = 1.6;
+const FIT_TITLE_ROOM = 170;  // px for the title, the corner buttons and the space around the box when it grows
 const FIT_MARGIN = 8;       // px of free space kept under the box
 
 class FitToScreen {
@@ -6124,8 +6483,16 @@ class FitToScreen {
       // and too tall, the box starts near the top, so this is the room it really has
       const top = el.getBoundingClientRect().top + window.scrollY;
       const free = window.innerHeight - top - FIT_MARGIN;
-      const height = el.getBoundingClientRect().height;
-      if (height > free) el.style.zoom = String(Math.max(FIT_MIN_SCALE, free / height));
+      const box = el.getBoundingClientRect();
+      if (box.height > free) {
+        el.style.zoom = String(Math.max(FIT_MIN_SCALE, free / box.height));
+      } else if (window.innerHeight >= FIT_BIG_SCREEN) {
+        // a big screen: grow, but leave room for the title above and never get wider than the window.
+        // (The box is centered, so its own top says little about the room it would have)
+        const room = window.innerHeight - FIT_TITLE_ROOM;
+        const grow = Math.min(FIT_MAX_SCALE, room / box.height, (window.innerWidth - 40) / box.width);
+        if (grow > 1.05) el.style.zoom = String(grow);
+      }
     });
   }
 }

@@ -68,7 +68,9 @@ class PowerUps {
     }
     // a Buff you can no longer use becomes a normal bonus fruit instead
     if (!this.canSpawn(type)) type = PowerUps.randomFruitType();
-    const bonus = { x: cell.x, y: cell.y, type, timeLeft: BONUS_LIFETIME };
+    // lifetime is how long it stays in total. Buffs make it longer, and the clock counts real time
+    const lifetime = BONUS_LIFETIME * this.buffFactor;
+    const bonus = { x: cell.x, y: cell.y, type, timeLeft: lifetime, lifetime };
     this.bonuses.push(bonus);
     return bonus;
   }
@@ -83,7 +85,12 @@ class PowerUps {
 
   // A bonus fruit gives 1.1 to 2 times the apple's points, the faster you eat it the more
   pointFactor(bonus) {
-    return BONUS_MIN_FACTOR + (BONUS_MAX_FACTOR - BONUS_MIN_FACTOR) * (bonus.timeLeft / BONUS_LIFETIME);
+    return BONUS_MIN_FACTOR + (BONUS_MAX_FACTOR - BONUS_MIN_FACTOR) * (bonus.timeLeft / bonus.lifetime);
+  }
+
+  // How many times longer bonuses, the Star and Double last: 1 without Buffs, 2 with one, and so on
+  get buffFactor() {
+    return 1 + this.buffLevel;
   }
 
   // ---- Effects ----
@@ -98,25 +105,33 @@ class PowerUps {
 
   // Activates a power-up. Shrink is handled by the snake itself, so it is not here
   activate(type) {
-    if (type === "star") this.starTimeLeft += STAR_DURATION;
+    if (type === "star") this.starTimeLeft += STAR_DURATION * this.buffFactor;
     if (type === "shield") this.shieldCount = Math.min(MAX_SHIELDS, this.shieldCount + 1);
     if (type === "slow") this.slowLevel += 1;
-    if (type === "double") this.doubleTimeLeft += DOUBLE_DURATION;
+    if (type === "double") this.doubleTimeLeft += DOUBLE_DURATION * this.buffFactor;
     if (type === "buff") {
+      // what is already running gets the extra time too (e.g. from 2 to 3 times as long)
+      const before = this.buffFactor;
       this.buffLevel = Math.min(BUFF_MAX_LEVEL, this.buffLevel + 1);
+      const grow = this.buffFactor / before;
+      this.starTimeLeft *= grow;
+      this.doubleTimeLeft *= grow;
+      this.bonuses.forEach(b => {
+        b.timeLeft *= grow;
+        b.lifetime *= grow;
+      });
       // Buffs still on the board are useless now, so they disappear
       if (this.buffMaxed) this.bonuses = this.bonuses.filter(b => b.type !== "buff");
     }
   }
 
-  // Called once per tick. step is the real time per tick in ms
+  // Called once per tick. step is the real time per tick in ms, so every timer counts real seconds.
+  // (Buffs give the bonuses, the Star and Double more time when they start, see buffFactor)
   tick(step) {
-    // Buffs make bonuses, the Star and Double points run out slower, so they last longer
-    const powerStep = step / (1 + this.buffLevel);
-    this.bonuses.forEach(b => { b.timeLeft -= powerStep; });
+    this.bonuses.forEach(b => { b.timeLeft -= step; });
     this.bonuses = this.bonuses.filter(b => b.timeLeft > 0);
-    this.starTimeLeft = Math.max(0, this.starTimeLeft - powerStep);
-    this.doubleTimeLeft = Math.max(0, this.doubleTimeLeft - powerStep);
+    this.starTimeLeft = Math.max(0, this.starTimeLeft - step);
+    this.doubleTimeLeft = Math.max(0, this.doubleTimeLeft - step);
   }
 
   // ---- Shield ----
