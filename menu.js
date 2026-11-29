@@ -503,7 +503,11 @@ class Menu {
   }
 
   // Your place on the game over screen, e.g. "#37 on Most Points · Today", or nothing if the game is not on a list
-  showPlacement(placement) {
+  // personal is where it placed among your own games ({ periodIndex, rank }): a top 5 there gives a silver badge
+  showPlacement(placement, personal = null) {
+    const badge = document.getElementById("final-pb");
+    badge.classList.toggle("hidden", !personal);
+    if (personal) badge.textContent = `★ ${Scoreboard.recordText(personal.periodIndex, personal.rank, true)} ★`;
     const el = document.getElementById("final-place");
     el.replaceChildren();
     el.classList.toggle("hidden", !placement);

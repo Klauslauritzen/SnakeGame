@@ -2924,6 +2924,23 @@ body .score-panel .bonus-panel {
   }
 }
 
+/* Personal Best: a silver badge on the Game Over screen when you beat your own best score */
+.final-pb {
+  margin: 6px auto 0;
+  padding: 4px 14px;
+  width: fit-content;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #1d2330;
+  background: linear-gradient(135deg, #f4f6fa 0%, #b9c0cc 45%, #e8ebf1 60%, #9aa3b2 100%);
+  border: 1px solid #d8dde6;
+  box-shadow: 0 0 10px rgba(200, 210, 225, 0.45);
+}
+.final-pb.hidden { display: none; }
+
 </style>
 </head>
 <body>
@@ -3124,6 +3141,7 @@ body .score-panel .bonus-panel {
       </div>
       <p class="final-fruits"><span id="final-fruits">0</span> Fruits</p>
       <!-- Your place on the leaderboard where the game did best. Clicking it opens the top 100 at your game -->
+      <p id="final-pb" class="final-pb hidden">★ Personal Best ★</p>
       <button id="final-place" class="final-place hidden" data-open="scoreboard-modal"></button>
       <div id="final-stats" class="game-details"></div>
       <div id="final-details" class="game-details"></div>
@@ -3667,6 +3685,7 @@ class Scoreboard {
     this.mode = "classic"; // classic or birdrush: each game mode has its own leaderboards
     this.lastEntry = null; // the game you just played, so it can be highlighted on the leaderboards
     this.lastPlacement = null; // its best placement: { boardIndex, rank }, or null if it did not make it
+    this.lastPersonal = null; // where the game you just played placed among your own games: { periodIndex, rank }, or null
     this.onChange = null;  // called when the online leaderboard has loaded, so it can be redrawn
   }
 
@@ -3703,8 +3722,8 @@ class Scoreboard {
   }
 
   // Your own games: the ones from the online leaderboard and the ones saved here, without doubles
-  personalPool() {
-    const name = Scoreboard.playerName().toLowerCase();
+  personalPool(playerName = Scoreboard.playerName()) {
+    const name = playerName.trim().toLowerCase();
     if (!name) return [];
     const games = new Map();
     this.personalEntries.forEach(e => games.set(e.id, e));
@@ -3817,6 +3836,7 @@ class Scoreboard {
   // Saves a game. The entry is kept if it is in the top 100 on one of the leaderboards.
   // Afterwards the leaderboard where the game placed best is shown (see placementOf)
   submit(name, stats) {
+    this.lastPersonal = null;
     if (stats.score <= 0 && stats.fruits <= 0 && stats.time <= 0) {
       this.lastEntry = null;
       this.lastPlacement = null;
@@ -3826,6 +3846,7 @@ class Scoreboard {
     }
     // missing stats become 0, so sorting always works
     const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, mode: "classic", ...stats, mobile: IS_TOUCH, created: Date.now() };
+    this.lastPersonal = this.personalPlacementOf(entry);
     this.entries.push(entry);
     this.lastEntry = entry;
     this.mobile = IS_TOUCH; // after the game the leaderboard for the device and mode you played is shown
@@ -3952,15 +3973,41 @@ class Scoreboard {
     if (Scoreboard.boardsFor(this.mode).includes(Scoreboard.BOARDS[index])) this.boardIndex = index;
   }
 
+  // Where a new game placed among your own earlier games (same name, mode and kind of device, by points), in the
+  // largest period where it made your top 5: all time, then month, week and day. { periodIndex, rank }, or null.
+  // It must be called before the game is added. #1 needs at least one earlier game in the period (something to beat),
+  // and #2 to #5 need at least 5 earlier games, otherwise "top 5" would just mean one of your first few games
+  personalPlacementOf(entry) {
+    const mine = this.personalPool(entry.name).filter(e => e.mode === entry.mode && e.mobile === entry.mobile);
+    const starts = Scoreboard.periodStarts();
+    const order = [...Scoreboard.PERIODS.keys()].reverse();
+    for (const periodIndex of order) {
+      const earlier = mine.filter(e => e.created >= starts[Scoreboard.PERIODS[periodIndex].key]);
+      const rank = 1 + earlier.filter(e => e.score >= entry.score).length; // a tie does not beat your old game
+      const enough = rank === 1 ? earlier.length >= 1 : earlier.length >= SCOREBOARD_SIZE;
+      if (rank <= SCOREBOARD_SIZE && enough) return { periodIndex, rank };
+    }
+    return null;
+  }
+
+  // The text a rocket writes for a top 5: "DAILY BEST", "WEEKLY TOP 3", "ALL TIME TOP 2" ... and for your own
+  // games "PERSONAL BEST" or "PERSONAL TOP 4" when it is all time
+  static recordText(periodIndex, rank, personal = false) {
+    const key = Scoreboard.PERIODS[periodIndex].key;
+    const prefix = key === "all" ? (personal ? "PERSONAL" : "ALL TIME") : { day: "DAILY", week: "WEEKLY", month: "MONTHLY" }[key];
+    return rank === 1 ? `${prefix} BEST` : `${prefix} TOP ${rank}`;
+  }
+
   // New game: nothing is "the latest game" yet
   clearLast() {
     this.lastEntry = null;
     this.lastPlacement = null;
+    this.lastPersonal = null;
   }
 }
 
 // title is the heading of the leaderboard, tab is the text on the tab, and stat is what the leaderboard is sorted by
-// (it is highlighted in every entry). record means a top 5 here gives the "TOP 1" to "TOP 5" rocket
+// (it is highlighted in every entry). record means a top 5 here gives a "DAILY BEST" / "WEEKLY TOP 3" rocket
 Scoreboard.BOARDS = [
   { title: "Most Points", tab: "Points", stat: "score", record: true, sort: (a, b) => b.score - a.score || b.fruits - a.fruits },
   { title: "Most Fruits", tab: "Fruits", stat: "fruits", modes: ["classic"], sort: (a, b) => b.fruits - a.fruits || b.score - a.score },
@@ -5198,7 +5245,8 @@ class Fireworks {
     this.launchIn = 0;  // ms until the next rocket
     this.interval = 500;
     this.rocketsLeft = null; // with a fixed number of rockets: how many are left. null = as long as timeLeft lasts
-    this.labels = [];        // texts to write in the sky, e.g. { text: "TOP 3" } or { text: "Score Hunter", medal: "🥇" }
+    this.labels = [];        // texts to write in the sky, e.g. { text: "WEEKLY TOP 3" }, { text: "Score Hunter", medal: "🥇" }
+                             // or { text: "PERSONAL BEST", silver: true }
     this.labelIn = 0;        // ms until the next text rocket (they come with a gap, so they do not overlap)
     this.medals = [];        // medals shown above a text
   }
@@ -5268,7 +5316,7 @@ class Fireworks {
   }
 
   // The text rocket: goes straight up in the middle of the screen and bursts into the text
-  launchLabel({ text, medal = null }) {
+  launchLabel({ text, medal = null, silver = false }) {
     const w = this.canvas.width;
     const h = this.canvas.height;
     // with a medal it bursts a bit lower, so the medal above the text fits on the screen
@@ -5281,6 +5329,7 @@ class Fireworks {
       hue: 48, // gold
       label: text,
       medal,
+      silver, // a silver text instead of gold (Personal Best)
     });
   }
 
@@ -5325,6 +5374,8 @@ class Fireworks {
     }
     this.labelPoints(rocket.label, rocket.x, rocket.y).forEach(p => {
       const hue = 40 + Math.random() * 20;
+      // silver: light gray with a hint of blue, a little lighter or darker per spark, so it glitters
+      const color = rocket.silver ? this.hslToRgb(215, 0.18, 0.72 + Math.random() * 0.18) : this.hslToRgb(hue, 1, 0.6);
       this.sparks.push({
         x: rocket.x,
         y: rocket.y,
@@ -5338,7 +5389,7 @@ class Fireworks {
         vy: 0,
         life: 2600 + Math.random() * 400,
         maxLife: 3000,
-        color: Math.random() < 0.2 ? "255, 255, 255" : this.hslToRgb(hue, 1, 0.6),
+        color: Math.random() < 0.2 ? "255, 255, 255" : color,
       });
     });
     this.sound.pop();
@@ -5451,7 +5502,7 @@ class Fireworks {
     ctx.globalCompositeOperation = "source-over";
 
     this.rockets.forEach(r => {
-      ctx.fillStyle = `hsl(${r.hue}, 100%, 75%)`;
+      ctx.fillStyle = r.silver ? "hsl(215, 20%, 85%)" : `hsl(${r.hue}, 100%, 75%)`;
       ctx.beginPath();
       ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
       ctx.fill();
@@ -6216,7 +6267,11 @@ class Menu {
   }
 
   // Your place on the game over screen, e.g. "#37 on Most Points · Today", or nothing if the game is not on a list
-  showPlacement(placement) {
+  // personal is where it placed among your own games ({ periodIndex, rank }): a top 5 there gives a silver badge
+  showPlacement(placement, personal = null) {
+    const badge = document.getElementById("final-pb");
+    badge.classList.toggle("hidden", !personal);
+    if (personal) badge.textContent = `★ ${Scoreboard.recordText(personal.periodIndex, personal.rank, true)} ★`;
     const el = document.getElementById("final-place");
     el.replaceChildren();
     el.classList.toggle("hidden", !placement);
@@ -6679,7 +6734,7 @@ class Game {
     const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
-    this.ui.menu.showPlacement(this.scoreboard.lastPlacement);
+    this.ui.menu.showPlacement(this.scoreboard.lastPlacement, this.scoreboard.lastPersonal);
     // achievements count every real game (not one where you never got going)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
     const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];
@@ -6690,15 +6745,21 @@ class Game {
   }
 
   // Fireworks when you make the top 5. "All time" gives the big show (longer and wilder for 1st place),
-  // the month 10 rockets, the week 2 and the day 1. In the top 5 for Points or Combo, a rocket writes "TOP 1" to "TOP 5".
-  // New achievements from Gold and up (labels) get a rocket with name and medal, after the "TOP" rocket
+  // the month 10 rockets, the week 2 and the day 1. In the top 5 for Points or Combo, a rocket writes e.g. "DAILY BEST" or "WEEKLY TOP 3".
+  // New achievements from Gold and up (labels) get a rocket with name and medal, after the top 5 rockets
+  // The top 5 rocket names the period: "DAILY BEST", "WEEKLY TOP 3" ... in gold for the public lists.
+  // A top 5 among your own games gets the same kind of rocket in silver ("PERSONAL BEST" all time), after the gold one
   celebrate(placement, labels = []) {
+    const gold = placement && placement.topRank ? Scoreboard.recordText(placement.periodIndex, placement.topRank) : null;
+    const own = this.scoreboard.lastPersonal;
+    const silver = own ? Scoreboard.recordText(own.periodIndex, own.rank, true) : null;
+    if (silver && silver !== gold) labels = [{ text: silver, silver: true }, ...labels];
     if (!placement || placement.rank > SCOREBOARD_SIZE) {
       this.ui.fireworks.celebrate(labels);
       return;
     }
     const key = Scoreboard.PERIODS[placement.periodIndex].key;
-    const label = placement.topRank ? `TOP ${placement.topRank}` : null;
+    const label = gold;
     const count = key === "all" ? null : FIREWORK_ROCKETS[key];
     this.ui.fireworks.start(placement.rank, { count, label, labels });
   }

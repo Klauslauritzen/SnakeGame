@@ -111,7 +111,7 @@ class Game {
     const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
-    this.ui.menu.showPlacement(this.scoreboard.lastPlacement);
+    this.ui.menu.showPlacement(this.scoreboard.lastPlacement, this.scoreboard.lastPersonal);
     // achievements count every real game (not one where you never got going)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
     const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];
@@ -122,15 +122,21 @@ class Game {
   }
 
   // Fireworks when you make the top 5. "All time" gives the big show (longer and wilder for 1st place),
-  // the month 10 rockets, the week 2 and the day 1. In the top 5 for Points or Combo, a rocket writes "TOP 1" to "TOP 5".
-  // New achievements from Gold and up (labels) get a rocket with name and medal, after the "TOP" rocket
+  // the month 10 rockets, the week 2 and the day 1. In the top 5 for Points or Combo, a rocket writes e.g. "DAILY BEST" or "WEEKLY TOP 3".
+  // New achievements from Gold and up (labels) get a rocket with name and medal, after the top 5 rockets
+  // The top 5 rocket names the period: "DAILY BEST", "WEEKLY TOP 3" ... in gold for the public lists.
+  // A top 5 among your own games gets the same kind of rocket in silver ("PERSONAL BEST" all time), after the gold one
   celebrate(placement, labels = []) {
+    const gold = placement && placement.topRank ? Scoreboard.recordText(placement.periodIndex, placement.topRank) : null;
+    const own = this.scoreboard.lastPersonal;
+    const silver = own ? Scoreboard.recordText(own.periodIndex, own.rank, true) : null;
+    if (silver && silver !== gold) labels = [{ text: silver, silver: true }, ...labels];
     if (!placement || placement.rank > SCOREBOARD_SIZE) {
       this.ui.fireworks.celebrate(labels);
       return;
     }
     const key = Scoreboard.PERIODS[placement.periodIndex].key;
-    const label = placement.topRank ? `TOP ${placement.topRank}` : null;
+    const label = gold;
     const count = key === "all" ? null : FIREWORK_ROCKETS[key];
     this.ui.fireworks.start(placement.rank, { count, label, labels });
   }

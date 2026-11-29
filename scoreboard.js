@@ -20,6 +20,7 @@ class Scoreboard {
     this.mode = "classic"; // classic or birdrush: each game mode has its own leaderboards
     this.lastEntry = null; // the game you just played, so it can be highlighted on the leaderboards
     this.lastPlacement = null; // its best placement: { boardIndex, rank }, or null if it did not make it
+    this.lastPersonal = null; // where the game you just played placed among your own games: { periodIndex, rank }, or null
     this.onChange = null;  // called when the online leaderboard has loaded, so it can be redrawn
   }
 
@@ -56,8 +57,8 @@ class Scoreboard {
   }
 
   // Your own games: the ones from the online leaderboard and the ones saved here, without doubles
-  personalPool() {
-    const name = Scoreboard.playerName().toLowerCase();
+  personalPool(playerName = Scoreboard.playerName()) {
+    const name = playerName.trim().toLowerCase();
     if (!name) return [];
     const games = new Map();
     this.personalEntries.forEach(e => games.set(e.id, e));
@@ -170,6 +171,7 @@ class Scoreboard {
   // Saves a game. The entry is kept if it is in the top 100 on one of the leaderboards.
   // Afterwards the leaderboard where the game placed best is shown (see placementOf)
   submit(name, stats) {
+    this.lastPersonal = null;
     if (stats.score <= 0 && stats.fruits <= 0 && stats.time <= 0) {
       this.lastEntry = null;
       this.lastPlacement = null;
@@ -179,6 +181,7 @@ class Scoreboard {
     }
     // missing stats become 0, so sorting always works
     const entry = { name, score: 0, fruits: 0, birds: 0, powerups: 0, specials: 0, combo: 0, time: 0, mode: "classic", ...stats, mobile: IS_TOUCH, created: Date.now() };
+    this.lastPersonal = this.personalPlacementOf(entry);
     this.entries.push(entry);
     this.lastEntry = entry;
     this.mobile = IS_TOUCH; // after the game the leaderboard for the device and mode you played is shown
@@ -305,15 +308,41 @@ class Scoreboard {
     if (Scoreboard.boardsFor(this.mode).includes(Scoreboard.BOARDS[index])) this.boardIndex = index;
   }
 
+  // Where a new game placed among your own earlier games (same name, mode and kind of device, by points), in the
+  // largest period where it made your top 5: all time, then month, week and day. { periodIndex, rank }, or null.
+  // It must be called before the game is added. #1 needs at least one earlier game in the period (something to beat),
+  // and #2 to #5 need at least 5 earlier games, otherwise "top 5" would just mean one of your first few games
+  personalPlacementOf(entry) {
+    const mine = this.personalPool(entry.name).filter(e => e.mode === entry.mode && e.mobile === entry.mobile);
+    const starts = Scoreboard.periodStarts();
+    const order = [...Scoreboard.PERIODS.keys()].reverse();
+    for (const periodIndex of order) {
+      const earlier = mine.filter(e => e.created >= starts[Scoreboard.PERIODS[periodIndex].key]);
+      const rank = 1 + earlier.filter(e => e.score >= entry.score).length; // a tie does not beat your old game
+      const enough = rank === 1 ? earlier.length >= 1 : earlier.length >= SCOREBOARD_SIZE;
+      if (rank <= SCOREBOARD_SIZE && enough) return { periodIndex, rank };
+    }
+    return null;
+  }
+
+  // The text a rocket writes for a top 5: "DAILY BEST", "WEEKLY TOP 3", "ALL TIME TOP 2" ... and for your own
+  // games "PERSONAL BEST" or "PERSONAL TOP 4" when it is all time
+  static recordText(periodIndex, rank, personal = false) {
+    const key = Scoreboard.PERIODS[periodIndex].key;
+    const prefix = key === "all" ? (personal ? "PERSONAL" : "ALL TIME") : { day: "DAILY", week: "WEEKLY", month: "MONTHLY" }[key];
+    return rank === 1 ? `${prefix} BEST` : `${prefix} TOP ${rank}`;
+  }
+
   // New game: nothing is "the latest game" yet
   clearLast() {
     this.lastEntry = null;
     this.lastPlacement = null;
+    this.lastPersonal = null;
   }
 }
 
 // title is the heading of the leaderboard, tab is the text on the tab, and stat is what the leaderboard is sorted by
-// (it is highlighted in every entry). record means a top 5 here gives the "TOP 1" to "TOP 5" rocket
+// (it is highlighted in every entry). record means a top 5 here gives a "DAILY BEST" / "WEEKLY TOP 3" rocket
 Scoreboard.BOARDS = [
   { title: "Most Points", tab: "Points", stat: "score", record: true, sort: (a, b) => b.score - a.score || b.fruits - a.fruits },
   { title: "Most Fruits", tab: "Fruits", stat: "fruits", modes: ["classic"], sort: (a, b) => b.fruits - a.fruits || b.score - a.score },

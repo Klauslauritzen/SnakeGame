@@ -2916,3 +2916,20 @@ body .score-panel .bonus-panel {
     padding: 5px 6px 1px;
   }
 }
+
+/* Personal Best: a silver badge on the Game Over screen when you beat your own best score */
+.final-pb {
+  margin: 6px auto 0;
+  padding: 4px 14px;
+  width: fit-content;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #1d2330;
+  background: linear-gradient(135deg, #f4f6fa 0%, #b9c0cc 45%, #e8ebf1 60%, #9aa3b2 100%);
+  border: 1px solid #d8dde6;
+  box-shadow: 0 0 10px rgba(200, 210, 225, 0.45);
+}
+.final-pb.hidden { display: none; }

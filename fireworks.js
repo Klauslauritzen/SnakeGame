@@ -12,7 +12,8 @@ class Fireworks {
     this.launchIn = 0;  // ms until the next rocket
     this.interval = 500;
     this.rocketsLeft = null; // with a fixed number of rockets: how many are left. null = as long as timeLeft lasts
-    this.labels = [];        // texts to write in the sky, e.g. { text: "TOP 3" } or { text: "Score Hunter", medal: "🥇" }
+    this.labels = [];        // texts to write in the sky, e.g. { text: "WEEKLY TOP 3" }, { text: "Score Hunter", medal: "🥇" }
+                             // or { text: "PERSONAL BEST", silver: true }
     this.labelIn = 0;        // ms until the next text rocket (they come with a gap, so they do not overlap)
     this.medals = [];        // medals shown above a text
   }
@@ -82,7 +83,7 @@ class Fireworks {
   }
 
   // The text rocket: goes straight up in the middle of the screen and bursts into the text
-  launchLabel({ text, medal = null }) {
+  launchLabel({ text, medal = null, silver = false }) {
     const w = this.canvas.width;
     const h = this.canvas.height;
     // with a medal it bursts a bit lower, so the medal above the text fits on the screen
@@ -95,6 +96,7 @@ class Fireworks {
       hue: 48, // gold
       label: text,
       medal,
+      silver, // a silver text instead of gold (Personal Best)
     });
   }
 
@@ -139,6 +141,8 @@ class Fireworks {
     }
     this.labelPoints(rocket.label, rocket.x, rocket.y).forEach(p => {
       const hue = 40 + Math.random() * 20;
+      // silver: light gray with a hint of blue, a little lighter or darker per spark, so it glitters
+      const color = rocket.silver ? this.hslToRgb(215, 0.18, 0.72 + Math.random() * 0.18) : this.hslToRgb(hue, 1, 0.6);
       this.sparks.push({
         x: rocket.x,
         y: rocket.y,
@@ -152,7 +156,7 @@ class Fireworks {
         vy: 0,
         life: 2600 + Math.random() * 400,
         maxLife: 3000,
-        color: Math.random() < 0.2 ? "255, 255, 255" : this.hslToRgb(hue, 1, 0.6),
+        color: Math.random() < 0.2 ? "255, 255, 255" : color,
       });
     });
     this.sound.pop();
@@ -265,7 +269,7 @@ class Fireworks {
     ctx.globalCompositeOperation = "source-over";
 
     this.rockets.forEach(r => {
-      ctx.fillStyle = `hsl(${r.hue}, 100%, 75%)`;
+      ctx.fillStyle = r.silver ? "hsl(215, 20%, 85%)" : `hsl(${r.hue}, 100%, 75%)`;
       ctx.beginPath();
       ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
       ctx.fill();
