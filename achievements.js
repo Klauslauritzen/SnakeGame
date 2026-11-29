@@ -113,7 +113,7 @@ Achievements.DEFS = [
   { key: "fruits", title: "Fruit Collector", what: "Fruits", tiers: [25, 50, 100, 500, 1000] },
   { key: "combo", title: "Combo Master", what: "Combo", tiers: [20, 50, 100, 200, 500] },
   { key: "birds", title: "Bird Hunter", what: "Birds (Classic Only)", tiers: [5, 10, 20, 50, 100] },
-  { key: "length", title: "Giant Snake", what: "Length", tiers: [35, 75, 100, 750, 1875] },
+  { key: "length", title: "Giant Snake", what: "Length", tiers: [35, 75, 100, 200, 300] }, // the board has 400 cells, so the snake can never be longer
   { key: "time", title: "Endurance", what: "Play Time", tiers: [90, 180, 300, 900, 1800] }, // seconds: 1:30, 3, 5, 15 and 30 min
   { key: "powerups", title: "Power Collector", what: "Power-ups", tiers: [5, 10, 20, 40, 100] },
   // the only one that counts across games: how many games you have played
