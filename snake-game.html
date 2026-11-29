@@ -2436,6 +2436,34 @@ body {
   margin-bottom: auto;
 }
 
+/* The short leaderboards: points, fruits and combo stand in fixed columns, so they line up from row to row
+   like a table (the green pill marks the column the list is sorted by) */
+.scoreboard:not(.scoreboard-full) .lb-main {
+  display: grid;
+  grid-template-columns: 104px 86px 92px; /* room for the green pill in any of the three columns */
+  justify-items: end;
+  align-items: center;
+  column-gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard:not(.scoreboard-full) .lb-main .lb-sep {
+  display: none;
+}
+
+/* the details under the name use the whole width of the row */
+.scoreboard:not(.scoreboard-full) .lb-sub {
+  margin-top: 1px;
+}
+
+/* on phones only the sorted stat is shown, so it simply sits at the right */
+@media (max-width: 560px) {
+  .scoreboard:not(.scoreboard-full) .lb-main {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
 </style>
 </head>
 <body>
