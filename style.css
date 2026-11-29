@@ -2417,3 +2417,14 @@ canvas.fireworks.active {
     overscroll-behavior: none;
   }
 }
+
+/* The page is centered from top to bottom when there is room. When it is taller than the window
+   it starts at the top instead, so nothing is cut off above (the auto margins become 0) */
+body {
+  align-items: flex-start;
+}
+
+.game-container {
+  margin-top: auto;
+  margin-bottom: auto;
+}
