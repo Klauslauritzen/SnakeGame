@@ -77,6 +77,8 @@ document.addEventListener("change", (e) => {
   if (!e.target.matches(".board-period")) return;
   scoreboard.setPeriod(Number(e.target.value));
   scoreboardView.render(scoreboard);
+  // "Personal": fetch your own games again (the name may have changed)
+  if (scoreboard.period.personal) scoreboard.refreshPersonal();
 });
 
 // Secret button: a click on the "Snake!" title launches fireworks, like for 1st place.

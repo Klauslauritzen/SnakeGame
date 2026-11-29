@@ -249,7 +249,9 @@ class ScoreboardView {
       const filter = filterInput ? filterInput.value : "";
       const entries = scoreboard.topFor(board, limit, filter);
 
-      root.querySelector(".board-title").textContent = scoreboard.mode === "birdrush" ? `Birdrush: ${board.title}` : board.title;
+      // "Personal" shows whose games they are, e.g. "Most Points · Klaus"
+      const who = scoreboard.period.personal && Scoreboard.playerName() ? ` · ${ScoreboardView.capitalize(Scoreboard.playerName())}` : "";
+      root.querySelector(".board-title").textContent = (scoreboard.mode === "birdrush" ? `Birdrush: ${board.title}` : board.title) + who;
       this.renderDevice(root.querySelector(".board-nav"), scoreboard);
       this.renderTabs(root.querySelector(".board-tabs"), scoreboard);
       const list = root.querySelector(".board-list");
@@ -257,7 +259,9 @@ class ScoreboardView {
 
       if (entries.length === 0) {
         const li = document.createElement("li");
-        li.textContent = filter.trim() ? "No Matching Games" : "No Games Yet";
+        li.textContent = filter.trim() ? "No Matching Games"
+          : scoreboard.period.personal && !Scoreboard.playerName() ? "Type Your Name To See Your Own Games"
+          : "No Games Yet";
         list.appendChild(li);
         return;
       }

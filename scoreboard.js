@@ -2,6 +2,7 @@
 // Each entry has a name, points, fruits, birds, power-ups, bonus fruits, longest combo and time.
 // There are five leaderboards (points, fruits, time, combo and birds), and you switch between them with the tabs.
 // Each one exists for today, this week, this month and all time, and for mobile and desktop separately.
+// "Personal" shows only your own games: the ones played under the name you play as (no profiles, just the name).
 // We keep the entries that are in the top 100 on at least one of the leaderboards.
 // Online the leaderboard is shared by all players. The local copy is shown right away, and the online one
 // replaces it once it has loaded. If the network is down, the local leaderboard is used
@@ -12,7 +13,8 @@ class Scoreboard {
     // Mobile and desktop each have their own leaderboard, because playing on a phone is harder.
     // You see your own device's leaderboard first, but you can switch to the other one
     this.mobile = IS_TOUCH;
-    this.periodIndex = Scoreboard.PERIODS.length - 1; // "All Time" is shown first
+    this.periodIndex = Scoreboard.ALL_TIME; // "All Time" is shown first
+    this.personalEntries = []; // your own games from the online leaderboard, for "Personal"
     this.mode = "classic"; // classic or birdrush: each game mode has its own leaderboards
     this.lastEntry = null; // the game you just played, so it can be highlighted on the leaderboards
     this.lastPlacement = null; // its best placement: { boardIndex, rank }, or null if it did not make it
@@ -40,6 +42,26 @@ class Scoreboard {
 
   get period() {
     return Scoreboard.PERIODS[this.periodIndex];
+  }
+
+  // The name you play as (the one in the name field), used for "Personal"
+  static playerName() {
+    try {
+      return (localStorage.getItem(NAME_KEY) || "").trim();
+    } catch (e) {
+      return "";
+    }
+  }
+
+  // Your own games: the ones from the online leaderboard and the ones saved here, without doubles
+  personalPool() {
+    const name = Scoreboard.playerName().toLowerCase();
+    if (!name) return [];
+    const games = new Map();
+    this.personalEntries.forEach(e => games.set(e.id, e));
+    // the games saved here win, so the game you just played can still be highlighted
+    this.entries.filter(e => e.name.toLowerCase() === name).forEach(e => games.set(e.id != null ? e.id : e, e));
+    return [...games.values()];
   }
 
   // When each period started, in the browser's own time: today at 0:00, Monday at 0:00 and the 1st of the month at 0:00
@@ -110,8 +132,9 @@ class Scoreboard {
   // With nameFilter only players whose name contains the text are shown (case-insensitive)
   topFor(board, limit = SCOREBOARD_SIZE, nameFilter = "", mobile = this.mobile, period = this.period, mode = this.mode) {
     const needle = nameFilter.trim().toLowerCase();
-    const since = Scoreboard.periodStarts()[period.key];
-    const pool = this.entries.filter(e =>
+    const since = period.personal ? -Infinity : Scoreboard.periodStarts()[period.key];
+    const source = period.personal ? this.personalPool() : this.entries;
+    const pool = source.filter(e =>
       e.mobile === mobile && e.mode === mode && e.created >= since && (!needle || e.name.toLowerCase().includes(needle))
     );
     return pool.sort(board.sort).slice(0, limit);
@@ -120,7 +143,7 @@ class Scoreboard {
   // All leaderboards for both devices, all periods and all modes: the entries to keep
   allTops() {
     return Scoreboard.MODES.flatMap(mode => Scoreboard.boardsFor(mode).flatMap(board => [false, true].flatMap(mobile =>
-      Scoreboard.PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period, mode))
+      Scoreboard.SHARED_PERIODS.flatMap(period => this.topFor(board, SCOREBOARD_MAX, "", mobile, period, mode))
     )));
   }
 
@@ -140,7 +163,7 @@ class Scoreboard {
       this.lastEntry = null;
       this.lastPlacement = null;
       this.boardIndex = 0;
-      this.periodIndex = Scoreboard.PERIODS.length - 1;
+      this.periodIndex = Scoreboard.ALL_TIME;
       return;
     }
     // missing stats become 0, so sorting always works
@@ -153,7 +176,7 @@ class Scoreboard {
     this.entries = this.entries.filter(e => keep.has(e));
     this.lastPlacement = this.placementOf(entry);
     this.boardIndex = this.lastPlacement ? this.lastPlacement.boardIndex : 0;
-    this.periodIndex = this.lastPlacement ? this.lastPlacement.periodIndex : Scoreboard.PERIODS.length - 1;
+    this.periodIndex = this.lastPlacement ? this.lastPlacement.periodIndex : Scoreboard.ALL_TIME;
     this.save();
     this.upload(entry);
   }
@@ -192,8 +215,26 @@ class Scoreboard {
         if (last && last.id == null) this.entries.push(last); // not sent yet
         this.save();
         if (this.onChange) this.onChange();
+        return this.refreshPersonal();
       })
       .catch(err => console.warn("Could not load the shared leaderboard:", err));
+  }
+
+  // Fetches your own games (by the name you play as) for "Personal": your best 300 games
+  refreshPersonal() {
+    const name = Scoreboard.playerName();
+    if (!this.isOnline || !name) {
+      this.personalEntries = [];
+      return Promise.resolve();
+    }
+    // the name must match exactly, apart from upper and lower case (* would be a wildcard, so it is removed)
+    const pattern = encodeURIComponent(name.replace(/[*]/g, ""));
+    return this.request(`${ONLINE_TABLE}?name=ilike.${pattern}&order=score.desc&limit=300`)
+      .then(rows => {
+        this.personalEntries = rows.map(Scoreboard.clean);
+        if (this.onChange) this.onChange();
+      })
+      .catch(err => console.warn("Could not load your own games:", err));
   }
 
   // Sends a game to the shared leaderboard and fetches the leaderboard again afterwards
@@ -228,7 +269,8 @@ class Scoreboard {
   // The result is { periodIndex, boardIndex, rank, topRank }, or null if it is not on any leaderboard.
   // topRank is the placement on the Points or Combo leaderboard in the same period, if it is top 5 (otherwise null)
   placementOf(entry) {
-    const order = [...Scoreboard.PERIODS.keys()].reverse(); // all time, month, week, day
+    // only the shared leaderboards count here, not "Personal"
+    const order = [...Scoreboard.PERIODS.keys()].filter(i => !Scoreboard.PERIODS[i].personal).reverse(); // all time, month, week, day
     for (const periodIndex of order) {
       const period = Scoreboard.PERIODS[periodIndex];
       const best = this.bestIn(entry, period);
@@ -279,4 +321,7 @@ Scoreboard.PERIODS = [
   { key: "week", label: "This Week" },
   { key: "month", label: "This Month" },
   { key: "all", label: "All Time" },
+  { key: "personal", label: "Personal", personal: true }, // only your own games
 ];
+Scoreboard.ALL_TIME = Scoreboard.PERIODS.findIndex(p => p.key === "all");
+Scoreboard.SHARED_PERIODS = Scoreboard.PERIODS.filter(p => !p.personal);
