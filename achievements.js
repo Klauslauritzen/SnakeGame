@@ -122,6 +122,19 @@ Achievements.DEFS = [
 
 // The window with all goals and the message on the game over screen
 class AchievementsView {
+  // The trophy, drawn so it can have any color: it is painted in the box's medal color (style.css),
+  // with a light shine on the cup and a darker base
+  static TROPHY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 4H4.5a2.5 2.5 0 0 0 0 5H7" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M17 4h2.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M6.5 2.5h11V8a5.5 5.5 0 0 1-11 0z" fill="currentColor"/>
+    <path d="M8.5 4v3.6a3.5 3.5 0 0 0 1.4 2.8" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="10.8" y="13" width="2.4" height="3.5" fill="currentColor"/>
+    <rect x="8" y="16.3" width="8" height="2.2" rx="0.8" fill="currentColor"/>
+    <rect x="6.5" y="18.3" width="11" height="3.2" rx="1" fill="currentColor"/>
+    <rect x="6.5" y="18.3" width="11" height="3.2" rx="1" fill="#000" fill-opacity="0.25"/>
+  </svg>`;
+
   constructor(achievements) {
     this.achievements = achievements;
     this.listEl = document.getElementById("achievements-list");
@@ -143,7 +156,7 @@ class AchievementsView {
 
       const trophy = document.createElement("span");
       trophy.className = "ach-trophy";
-      trophy.textContent = "🏆";
+      trophy.innerHTML = AchievementsView.TROPHY_SVG; // a fixed drawing from this file, never text from a player
       trophy.title = level >= 0 ? Achievements.TIERS[level].name : "Not Reached Yet";
 
       const title = document.createElement("b");

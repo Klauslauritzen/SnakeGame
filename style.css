@@ -2271,6 +2271,7 @@ canvas.fireworks.active {
   background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 13%, transparent), rgba(255, 255, 255, 0.02));
 }
 
+/* the trophy is painted in the medal color (gray until you have a medal) */
 .ach-trophy {
   display: flex;
   align-items: center;
@@ -2278,17 +2279,23 @@ canvas.fireworks.active {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  font-size: 28px;
   background: rgba(255, 255, 255, 0.06);
-  filter: grayscale(1);
-  opacity: 0.45;
+  color: #5a5f78;
+}
+
+.ach-trophy svg {
+  width: 32px;
+  height: 32px;
 }
 
 .ach-box.reached .ach-trophy {
-  filter: none;
-  opacity: 1;
-  background: radial-gradient(circle, color-mix(in srgb, var(--tier) 45%, transparent) 0%, transparent 72%);
+  color: var(--tier);
+  background: radial-gradient(circle, color-mix(in srgb, var(--tier) 30%, transparent) 0%, transparent 72%);
   box-shadow: 0 0 18px color-mix(in srgb, var(--tier) 35%, transparent);
+}
+
+.ach-box.reached .ach-trophy svg {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tier) 60%, transparent));
 }
 
 .ach-title {
@@ -2359,7 +2366,11 @@ canvas.fireworks.active {
   .ach-trophy {
     width: 42px;
     height: 42px;
-    font-size: 22px;
+  }
+
+  .ach-trophy svg {
+    width: 26px;
+    height: 26px;
   }
 
   .ach-title {
