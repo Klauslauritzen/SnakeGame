@@ -1668,12 +1668,11 @@ canvas.fireworks.active {
 }
 
 /* ---- The full leaderboard (Top 100) as cards ----
-   Each game is a card: a rank badge on the left (gold, silver and bronze for the top 3),
+   Each game is a card: a badge with its place on the left (gold, silver and bronze for the top 3),
    the name with the details below it in the middle, and the stats on the right.
    The stat the list is sorted by is a green pill. Only the full list: the short lists keep their look */
 .scoreboard-full .board-list {
   list-style: none;
-  counter-reset: rank;
   padding: 2px 8px 2px 4px;
   scrollbar-width: thin;
   scrollbar-color: #3f4a6b transparent;
@@ -1708,8 +1707,7 @@ canvas.fireworks.active {
 }
 
 .scoreboard-full .board-list li::before {
-  counter-increment: rank;
-  content: counter(rank);
+  content: attr(data-rank); /* the real place, also when searching (set in menu.js) */
   grid-area: rank;
   display: flex;
   align-items: center;
@@ -1724,17 +1722,17 @@ canvas.fireworks.active {
   font-variant-numeric: tabular-nums;
 }
 
-.scoreboard-full .board-list li:nth-child(1)::before {
+.scoreboard-full .board-list li.lb-rank-1::before {
   background: linear-gradient(160deg, #ffe066, #f4a100);
   color: #3a2600;
 }
 
-.scoreboard-full .board-list li:nth-child(2)::before {
+.scoreboard-full .board-list li.lb-rank-2::before {
   background: linear-gradient(160deg, #f1f3f8, #a9b1c4);
   color: #2a2f3d;
 }
 
-.scoreboard-full .board-list li:nth-child(3)::before {
+.scoreboard-full .board-list li.lb-rank-3::before {
   background: linear-gradient(160deg, #f0b27a, #b8682e);
   color: #3a1d06;
 }

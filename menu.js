@@ -252,10 +252,17 @@ class ScoreboardView {
         return;
       }
 
-      entries.forEach(entry => {
+      // The real place on the leaderboard. When you search by name, the list only shows the matches,
+      // but each game keeps the place it has on the whole leaderboard
+      const ranks = filter.trim() ? new Map(scoreboard.topFor(board, Infinity).map((e, i) => [e, i + 1])) : null;
+
+      entries.forEach((entry, i) => {
         const li = document.createElement("li");
         // the game you just played gets a different background
         li.className = entry === scoreboard.lastEntry ? "lb-current lb-click" : "lb-click";
+        const rank = ranks ? ranks.get(entry) : i + 1;
+        li.dataset.rank = rank; // shown in the badge in the full list (style.css)
+        if (rank <= 3) li.classList.add(`lb-rank-${rank}`); // gold, silver and bronze
         // clicking (or Enter on) a game shows its details
         li.tabIndex = 0;
         li.title = "Show Game Details";
