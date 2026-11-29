@@ -2606,3 +2606,67 @@ body {
     letter-spacing: 0.3px;
   }
 }
+
+/* ---- The game you just played stands out on the leaderboards ----
+   A green, glowing frame that pulses a few times, and a green place badge in the top 100.
+   The selectors are as specific as the card styles above, so this always wins */
+.scoreboard:not(.scoreboard-full) .board-list li.lb-current,
+.scoreboard-full .board-list li.lb-current {
+  background: rgba(78, 204, 163, 0.18);
+  border-color: #4ecca3;
+  box-shadow: 0 0 0 1px #4ecca3, 0 0 16px rgba(78, 204, 163, 0.45);
+  animation: my-game-pulse 1.4s ease-in-out 3;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li.lb-current {
+  border-left-color: #4ecca3;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li.lb-current::marker {
+  color: #4ecca3;
+}
+
+.scoreboard-full .board-list li.lb-current::before {
+  background: #4ecca3;
+  color: #12302a;
+  box-shadow: 0 0 10px rgba(78, 204, 163, 0.7);
+}
+
+@keyframes my-game-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px #4ecca3, 0 0 16px rgba(78, 204, 163, 0.45); }
+  50% { box-shadow: 0 0 0 2px #7ff0c8, 0 0 28px rgba(78, 204, 163, 0.8); }
+}
+
+/* Your place on the game over screen: a green pill you can click to see the game on the top 100 */
+.final-place {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 auto 10px;
+  padding: 6px 14px;
+  border: 1px solid rgba(78, 204, 163, 0.6);
+  border-radius: 999px;
+  background: rgba(78, 204, 163, 0.12);
+  color: #d7f7ec;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.final-place:hover {
+  background: rgba(78, 204, 163, 0.22);
+}
+
+.final-place b {
+  font-size: 17px;
+  color: #7ff0c8;
+}
+
+.final-place-view {
+  margin-left: 8px;
+  color: #4ecca3;
+  font-weight: bold;
+}
+
+.final-place.hidden {
+  display: none;
+}

@@ -111,6 +111,7 @@ class Game {
     const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
+    this.ui.menu.showPlacement(this.scoreboard.lastPlacement);
     // achievements count every real game (not one where you never got going)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
     const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];

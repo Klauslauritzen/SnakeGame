@@ -2614,6 +2614,70 @@ body {
   }
 }
 
+/* ---- The game you just played stands out on the leaderboards ----
+   A green, glowing frame that pulses a few times, and a green place badge in the top 100.
+   The selectors are as specific as the card styles above, so this always wins */
+.scoreboard:not(.scoreboard-full) .board-list li.lb-current,
+.scoreboard-full .board-list li.lb-current {
+  background: rgba(78, 204, 163, 0.18);
+  border-color: #4ecca3;
+  box-shadow: 0 0 0 1px #4ecca3, 0 0 16px rgba(78, 204, 163, 0.45);
+  animation: my-game-pulse 1.4s ease-in-out 3;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li.lb-current {
+  border-left-color: #4ecca3;
+}
+
+.scoreboard:not(.scoreboard-full) .board-list li.lb-current::marker {
+  color: #4ecca3;
+}
+
+.scoreboard-full .board-list li.lb-current::before {
+  background: #4ecca3;
+  color: #12302a;
+  box-shadow: 0 0 10px rgba(78, 204, 163, 0.7);
+}
+
+@keyframes my-game-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px #4ecca3, 0 0 16px rgba(78, 204, 163, 0.45); }
+  50% { box-shadow: 0 0 0 2px #7ff0c8, 0 0 28px rgba(78, 204, 163, 0.8); }
+}
+
+/* Your place on the game over screen: a green pill you can click to see the game on the top 100 */
+.final-place {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 auto 10px;
+  padding: 6px 14px;
+  border: 1px solid rgba(78, 204, 163, 0.6);
+  border-radius: 999px;
+  background: rgba(78, 204, 163, 0.12);
+  color: #d7f7ec;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.final-place:hover {
+  background: rgba(78, 204, 163, 0.22);
+}
+
+.final-place b {
+  font-size: 17px;
+  color: #7ff0c8;
+}
+
+.final-place-view {
+  margin-left: 8px;
+  color: #4ecca3;
+  font-weight: bold;
+}
+
+.final-place.hidden {
+  display: none;
+}
+
 </style>
 </head>
 <body>
@@ -2808,6 +2872,8 @@ body {
         </div>
       </div>
       <p class="final-fruits"><span id="final-fruits">0</span> Fruits</p>
+      <!-- Your place on the leaderboard where the game did best. Clicking it opens the top 100 at your game -->
+      <button id="final-place" class="final-place hidden" data-open="scoreboard-modal"></button>
       <div id="final-stats" class="game-details"></div>
       <div id="final-details" class="game-details"></div>
       <p id="new-achievements" class="new-achievements hidden" data-open="achievements-modal"></p>
@@ -3527,7 +3593,7 @@ class Scoreboard {
   }
 
   // Where the game placed best. The largest period where it made the top 5 wins: all time, then month, week and day.
-  // If it did not make the top 5 anywhere, the best placement under "All Time" (top 100) is used.
+  // If it did not make the top 5 anywhere, the period with its best place in the top 100 is used.
   // The result is { periodIndex, boardIndex, rank, topRank }, or null if it is not on any leaderboard.
   // topRank is the placement on the Points or Combo leaderboard in the same period, if it is top 5 (otherwise null)
   placementOf(entry) {
@@ -3541,9 +3607,14 @@ class Scoreboard {
         return { periodIndex, ...best, topRank };
       }
     }
-    const allIndex = Scoreboard.PERIODS.length - 1;
-    const allTime = this.bestIn(entry, Scoreboard.PERIODS[allIndex]);
-    return allTime ? { periodIndex: allIndex, ...allTime, topRank: null } : null;
+    // Not in the top 5 anywhere: the period where the game has its best place in the top 100 is shown,
+    // e.g. #37 today rather than #80 all time. On a tie the larger period wins
+    let fallback = null;
+    for (const periodIndex of order) {
+      const best = this.bestIn(entry, Scoreboard.PERIODS[periodIndex]);
+      if (best && (fallback === null || best.rank < fallback.rank)) fallback = { periodIndex, ...best, topRank: null };
+    }
+    return fallback;
   }
 
   // Goes to a specific leaderboard when you click its tab
@@ -5746,6 +5817,22 @@ class Menu {
     this.gameOverAt = performance.now();
   }
 
+  // Your place on the game over screen, e.g. "#37 on Most Points · Today", or nothing if the game is not on a list
+  showPlacement(placement) {
+    const el = document.getElementById("final-place");
+    el.replaceChildren();
+    el.classList.toggle("hidden", !placement);
+    if (!placement) return;
+    const rank = document.createElement("b");
+    rank.textContent = `#${placement.rank}`;
+    const where = document.createElement("span");
+    where.textContent = ` on ${Scoreboard.BOARDS[placement.boardIndex].title} · ${Scoreboard.PERIODS[placement.periodIndex].label}`;
+    const view = document.createElement("span");
+    view.className = "final-place-view";
+    view.textContent = "View ›";
+    el.append(rank, where, view);
+  }
+
   // The window with everything about one game from the leaderboard
   showGameDetails(entry) {
     document.getElementById("detail-title").textContent = ScoreboardView.capitalize(entry.name);
@@ -6158,6 +6245,7 @@ class Game {
     const stats = { ...this.score.stats(), mode: this.settings.mode };
     this.scoreboard.submit(this.settings.name, stats);
     this.ui.menu.showGameOver(stats);
+    this.ui.menu.showPlacement(this.scoreboard.lastPlacement);
     // achievements count every real game (not one where you never got going)
     const played = stats.score > 0 || stats.fruits > 0 || stats.time > 0;
     const unlocked = played ? this.ui.achievementsView.achievements.record(stats) : [];
@@ -6560,7 +6648,7 @@ menu.onResume(() => game.togglePause());
 // the leaderboard tabs switch leaderboard, and the search field filters the full list
 document.addEventListener("click", (e) => {
   // when the top 100 opens, the list scrolls to the game you just played
-  if (e.target.closest(".board-more")) scoreboardView.scrollToCurrent();
+  if (e.target.closest(".board-more, #final-place")) scoreboardView.scrollToCurrent();
   // the switch toggles between the desktop and mobile leaderboard
   const deviceBtn = e.target.closest(".board-device button");
   if (deviceBtn) {

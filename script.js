@@ -56,7 +56,7 @@ menu.onResume(() => game.togglePause());
 // the leaderboard tabs switch leaderboard, and the search field filters the full list
 document.addEventListener("click", (e) => {
   // when the top 100 opens, the list scrolls to the game you just played
-  if (e.target.closest(".board-more")) scoreboardView.scrollToCurrent();
+  if (e.target.closest(".board-more, #final-place")) scoreboardView.scrollToCurrent();
   // the switch toggles between the desktop and mobile leaderboard
   const deviceBtn = e.target.closest(".board-device button");
   if (deviceBtn) {

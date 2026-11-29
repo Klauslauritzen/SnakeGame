@@ -224,7 +224,7 @@ class Scoreboard {
   }
 
   // Where the game placed best. The largest period where it made the top 5 wins: all time, then month, week and day.
-  // If it did not make the top 5 anywhere, the best placement under "All Time" (top 100) is used.
+  // If it did not make the top 5 anywhere, the period with its best place in the top 100 is used.
   // The result is { periodIndex, boardIndex, rank, topRank }, or null if it is not on any leaderboard.
   // topRank is the placement on the Points or Combo leaderboard in the same period, if it is top 5 (otherwise null)
   placementOf(entry) {
@@ -238,9 +238,14 @@ class Scoreboard {
         return { periodIndex, ...best, topRank };
       }
     }
-    const allIndex = Scoreboard.PERIODS.length - 1;
-    const allTime = this.bestIn(entry, Scoreboard.PERIODS[allIndex]);
-    return allTime ? { periodIndex: allIndex, ...allTime, topRank: null } : null;
+    // Not in the top 5 anywhere: the period where the game has its best place in the top 100 is shown,
+    // e.g. #37 today rather than #80 all time. On a tie the larger period wins
+    let fallback = null;
+    for (const periodIndex of order) {
+      const best = this.bestIn(entry, Scoreboard.PERIODS[periodIndex]);
+      if (best && (fallback === null || best.rank < fallback.rank)) fallback = { periodIndex, ...best, topRank: null };
+    }
+    return fallback;
   }
 
   // Goes to a specific leaderboard when you click its tab

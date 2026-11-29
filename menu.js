@@ -452,6 +452,22 @@ class Menu {
     this.gameOverAt = performance.now();
   }
 
+  // Your place on the game over screen, e.g. "#37 on Most Points · Today", or nothing if the game is not on a list
+  showPlacement(placement) {
+    const el = document.getElementById("final-place");
+    el.replaceChildren();
+    el.classList.toggle("hidden", !placement);
+    if (!placement) return;
+    const rank = document.createElement("b");
+    rank.textContent = `#${placement.rank}`;
+    const where = document.createElement("span");
+    where.textContent = ` on ${Scoreboard.BOARDS[placement.boardIndex].title} · ${Scoreboard.PERIODS[placement.periodIndex].label}`;
+    const view = document.createElement("span");
+    view.className = "final-place-view";
+    view.textContent = "View ›";
+    el.append(rank, where, view);
+  }
+
   // The window with everything about one game from the leaderboard
   showGameDetails(entry) {
     document.getElementById("detail-title").textContent = ScoreboardView.capitalize(entry.name);
