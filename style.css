@@ -2456,3 +2456,23 @@ body {
     justify-content: flex-end;
   }
 }
+
+/* The Top 100 list on computers: points, fruits and combo in fixed columns, so they line up from card to card.
+   Each column has room for the green pill (on phones the stats stay on their own line under the name) */
+@media (min-width: 561px) {
+  .scoreboard-full .lb-main {
+    display: grid;
+    grid-template-columns: 126px 103px 115px; /* just wide enough for the widest number with the pill */
+    justify-items: end;
+    column-gap: 2px;
+  }
+
+  /* a little tighter, so the details under the name fit next to the columns */
+  .scoreboard-full .board-list li {
+    column-gap: 10px;
+  }
+
+  .scoreboard-full .lb-sub {
+    font-size: 12px;
+  }
+}
