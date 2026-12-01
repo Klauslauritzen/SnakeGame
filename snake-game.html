@@ -3111,70 +3111,100 @@ body .bonus-icon {
   margin: 2px auto 8px;
 }
 
-/* ==== The score panel is attached to the board ====
-   The panel gets the same green frame as the board and sits right against it, with no gap.
-   The edge they share has no frame of its own (the board's edge is the line between them), and the
-   corners there are square, so the two look like one piece. Top: the panel sits on the board.
-   Left / Right: the panel is a wing on that side of the board */
+/* ==== The score panel and the board in one frame ====
+   While you play, the score panel and the board sit together in one frame, like a game console:
+   one green border with a glow around both, a dark background, and the two parts inside it with a small
+   gap between them. The panel is a soft inner card and the board a "screen" with a thin edge.
+   The frame is as wide as the board (Top) or as the board plus the panel column (Left / Right) */
 @media (min-width: 561px) and (hover: hover), (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game .play-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 10px;
+    border: 2px solid #4ecca3;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #2a2a4e, #1b1b33);
+    box-shadow: 0 0 28px rgba(78, 204, 163, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* the panel follows the board's width instead of setting the width of the frame */
   body.in-game .score-panel {
-    border: 3px solid #4ecca3;
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
-    margin-bottom: 0;
-    background: linear-gradient(180deg, #27274a, #1d1d36);
-    box-shadow: 0 0 24px rgba(78, 204, 163, 0.25);
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    border: 1px solid rgba(78, 204, 163, 0.16);
+    border-radius: 10px;
+    background: rgba(10, 10, 24, 0.35);
+    box-shadow: none;
   }
 
   body.in-game #game-canvas {
-    border-radius: 0 0 6px 6px;
+    margin: 0;
+    border: 1px solid rgba(78, 204, 163, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Computers: Left / Right puts the panel as a column beside the board, inside the same frame */
+@media (min-width: 561px) and (hover: hover) {
+  body.in-game {
+    --board-max: clamp(400px, min(calc(100vh - 320px), calc(100vw - 100px)), 1400px);
   }
 
-  body.in-game.panel-left .play-area,
+  body.in-game.panel-left,
+  body.in-game.panel-right {
+    --board-max: clamp(400px, min(calc(100vh - 140px), calc((100vw - 140px) / 1.38)), 1400px);
+  }
+
+  body.in-game.panel-left .play-area {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
   body.in-game.panel-right .play-area {
-    gap: 0;
+    flex-direction: row-reverse;
+    align-items: stretch;
   }
 
-  body.in-game.panel-left .score-panel {
-    border: 3px solid #4ecca3;
-    border-right: none;
-    border-radius: 6px 0 0 6px;
-  }
-
-  body.in-game.panel-left #game-canvas {
-    border-radius: 0 6px 6px 0;
-  }
-
-  body.in-game.panel-right .score-panel {
-    border: 3px solid #4ecca3;
-    border-left: none;
-    border-radius: 0 6px 6px 0;
-  }
-
-  body.in-game.panel-right #game-canvas {
-    border-radius: 6px 0 0 6px;
-  }
-}
-
-/* on phones the panel is exactly as wide as the board under it (the board can be narrower than the screen) */
-@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
-  body.in-game .score-panel {
-    width: min(100%, calc(100dvh - 282px));
-  }
-}
-
-/* phones always have the panel on top, also if Left or Right was chosen on a computer */
-@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
   body.in-game.panel-left .score-panel,
   body.in-game.panel-right .score-panel {
-    border: 3px solid #4ecca3;
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
+    width: calc(var(--board) * 0.36);
+    min-width: 230px;
+  }
+}
+
+/* Phones: a slimmer frame close to the screen edges, so the board stays as big as possible.
+   The panel is always on top on a phone, also if Left or Right was chosen on a computer */
+@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game .game-container {
+    padding-left: 4px;
+    padding-right: 4px;
   }
 
-  body.in-game.panel-left #game-canvas,
-  body.in-game.panel-right #game-canvas {
-    border-radius: 0 0 6px 6px;
+  body.in-game .play-area,
+  body.in-game.panel-left .play-area,
+  body.in-game.panel-right .play-area {
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 12px;
+  }
+
+  body.in-game .score-panel {
+    border-radius: 8px;
+  }
+
+  body.in-game #game-canvas {
+    border-radius: 8px;
+    /* the screen width minus the frame, or less on short screens so the arrows still fit */
+    width: min(calc(100vw - 22px), calc(100dvh - 300px));
+    min-width: 200px;
   }
 }
 
