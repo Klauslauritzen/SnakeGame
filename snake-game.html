@@ -3030,6 +3030,81 @@ body .bonus-icon {
   height: 18px;
 }
 
+/* ==== Phones during the game: small corner buttons, Points at the top, and the board as wide as the screen ====
+   The back and pause buttons are about 22% smaller. The sound button is hidden while you play (it sat right
+   next to pause, so it was easy to hit by mistake); it is in the pause menu instead.
+   Points and Combo sit in the free space between the corner buttons, so the score box is one row lower */
+@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game .sound-control {
+    display: none;
+  }
+
+  body.in-game .home-link {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    font-size: 0; /* only the arrow is shown */
+    justify-content: center;
+  }
+
+  body.in-game .home-link::before {
+    content: "←";
+    font-size: 15px;
+    line-height: 28px;
+  }
+
+  .pause-btn {
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  body.in-game .game-container {
+    padding-top: 44px;
+  }
+
+  body.in-game .score-panel .score-row {
+    position: fixed;
+    top: 10px;
+    left: 46px;
+    right: 46px;
+    z-index: 4;
+    flex: none;
+    width: auto;
+    height: 28px;
+    margin: 0;
+    justify-content: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+
+  #game-canvas {
+    width: min(100%, calc(100dvh - 282px)); /* the score box, the small corner buttons and the arrows */
+  }
+}
+
+/* Points and Combo between the corner buttons: a bit smaller, so both fit on narrow phones */
+@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game .score-panel .score-row {
+    gap: 10px;
+  }
+
+  body.in-game .score-row .points-meter,
+  body.in-game .score-row .combo-meter {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 28px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3257,6 +3332,7 @@ body .bonus-icon {
     <div id="pause-main" class="pause-section">
       <h3>Paused</h3>
       <button id="resume-btn">Resume</button>
+      <button id="pause-sound-btn" class="pause-quit">Sound: On</button>
       <button id="video-btn" class="pause-quit">Video Settings</button>
       <button id="quit-btn" class="pause-quit">Main Menu</button>
       <p class="pause-note">Leaving ends the game without saving it</p>
@@ -6202,6 +6278,9 @@ class SoundButton {
     this.sound = sound;
     this.button = button;
     button.addEventListener("click", () => this.toggle());
+    // the same switch in the pause menu (on phones the corner button is hidden during the game)
+    this.pauseButton = document.getElementById("pause-sound-btn");
+    if (this.pauseButton) this.pauseButton.addEventListener("click", () => this.toggle());
 
     // the button and the slider sit together in a small box in the corner
     const box = document.createElement("div");
@@ -6248,6 +6327,7 @@ class SoundButton {
     this.button.textContent = on ? (this.sound.volume < 0.5 ? "🔉" : "🔊") : "🔇";
     this.percent.textContent = this.sound.enabled ? `${Math.round(this.sound.volume * 100)}%` : "Off";
     this.slider.style.setProperty("--fill", `${this.sound.enabled ? this.sound.volume * 100 : 0}%`);
+    if (this.pauseButton) this.pauseButton.textContent = on ? `${this.button.textContent} Sound: On` : "🔇 Sound: Off";
   }
 }
 

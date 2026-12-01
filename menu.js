@@ -348,6 +348,9 @@ class SoundButton {
     this.sound = sound;
     this.button = button;
     button.addEventListener("click", () => this.toggle());
+    // the same switch in the pause menu (on phones the corner button is hidden during the game)
+    this.pauseButton = document.getElementById("pause-sound-btn");
+    if (this.pauseButton) this.pauseButton.addEventListener("click", () => this.toggle());
 
     // the button and the slider sit together in a small box in the corner
     const box = document.createElement("div");
@@ -394,6 +397,7 @@ class SoundButton {
     this.button.textContent = on ? (this.sound.volume < 0.5 ? "🔉" : "🔊") : "🔇";
     this.percent.textContent = this.sound.enabled ? `${Math.round(this.sound.volume * 100)}%` : "Off";
     this.slider.style.setProperty("--fill", `${this.sound.enabled ? this.sound.volume * 100 : 0}%`);
+    if (this.pauseButton) this.pauseButton.textContent = on ? `${this.button.textContent} Sound: On` : "🔇 Sound: Off";
   }
 }
 
