@@ -2941,6 +2941,45 @@ body .score-panel .bonus-panel {
 }
 .final-pb.hidden { display: none; }
 
+/* On phones the active power-ups (Shield 2, Star 8s ...) and the bonus fruits on the board share one row
+   in the score box, instead of a row each. The box gets lower, and the board gets that room */
+@media (max-width: 560px) {
+  .score-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  body .score-panel .hud,
+  body .score-panel .score-row {
+    flex: 0 0 100%;
+  }
+
+  body .score-panel .status-row {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 60%;
+    height: 36px;
+    align-items: center;
+    margin: 0 6px 4px 0;
+  }
+
+  body .score-panel .status-row:empty {
+    margin-right: 0;
+  }
+
+  body .score-panel .bonus-panel {
+    flex: 1 1 40px; /* not 0: an empty row of width 0 would squeeze in next to the points */
+    width: auto;
+    min-width: 0;
+    height: 36px;
+  }
+
+  #game-canvas {
+    width: min(100%, calc(100dvh - 350px)); /* the score box is one row lower than before */
+  }
+}
+
 </style>
 </head>
 <body>
