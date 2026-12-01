@@ -161,24 +161,3 @@ class BonusPanel {
   }
 }
 
-// ---- Phones: the active power-ups and the bonus fruits sit beside the arrow buttons ----
-// On a phone the space left and right of the arrows is empty, while every pixel above the board is
-// taken from the board. So there the two rows move from the score box into the arrow area (style.css places
-// them in the side columns), and the board can fill the screen from side to side. Back again on other screens
-class PhoneLayout {
-  constructor() {
-    this.query = window.matchMedia("(max-width: 560px) and (hover: none) and (pointer: coarse)");
-    this.panel = document.querySelector(".score-panel");
-    this.controls = document.querySelector(".touch-controls");
-    this.rows = [document.getElementById("status-row"), document.getElementById("bonus-panel")];
-    this.apply = this.apply.bind(this);
-    this.query.addEventListener("change", this.apply);
-    this.apply();
-  }
-
-  apply() {
-    if (!this.panel || !this.controls) return;
-    const target = this.query.matches ? this.controls : this.panel;
-    this.rows.forEach(row => target.appendChild(row));
-  }
-}

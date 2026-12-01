@@ -2974,64 +2974,45 @@ body .score-panel .bonus-panel {
   }
 }
 
-/* ==== Phones: the board fills the screen from side to side ====
-   The score box only holds the numbers. The active power-ups (left) and the bonus fruits (right) sit
-   in the empty space beside the arrows (PhoneLayout in hud.js moves them there) */
+/* ==== Phones: the board is as wide as possible ====
+   The power-ups and bonus fruits share one low row in the score box (the fruit pictures are small now),
+   and the arrows are a little lower, so the board gets almost the whole width */
 @media (max-width: 560px) and (hover: none) and (pointer: coarse) {
   .score-panel {
     padding: 5px 6px 0;
   }
 
   body .score-panel .score-row {
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+  }
+
+  body .score-panel .status-row,
+  body .score-panel .bonus-panel {
+    height: 28px;
+    margin-bottom: 3px;
+  }
+
+  body .score-panel .bonus-panel {
+    gap: 8px;
+  }
+
+  .score-panel .bonus-bar {
+    height: 5px;
+    margin-top: 2px;
+  }
+
+  .score-panel .bonus-info {
+    font-size: 11px;
+    line-height: 1.1;
   }
 
   .touch-controls {
-    grid-template-columns: minmax(0, 1fr) 60px 60px 60px minmax(0, 1fr);
     grid-template-rows: repeat(3, 46px);
     gap: 5px;
-    width: 100%;
-  }
-
-  .pad-up { grid-area: 1 / 3; }
-  .pad-left { grid-area: 2 / 2; }
-  .pad-right { grid-area: 2 / 4; }
-  .pad-down { grid-area: 3 / 3; }
-
-  .touch-controls .status-row,
-  .touch-controls .bonus-panel {
-    grid-row: 1 / 4;
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-    width: auto;
-    max-width: none;
-    height: auto;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  .touch-controls .status-row {
-    grid-column: 1;
-    align-items: flex-start;
-  }
-
-  .touch-controls .bonus-panel {
-    grid-column: 5;
-    align-items: flex-end;
-  }
-
-  .touch-controls .status-chip {
-    flex: 0 0 auto;
-    max-width: 100%;
-  }
-
-  .touch-controls .bonus-item {
-    max-width: 100%;
   }
 
   #game-canvas {
-    width: min(100%, calc(100dvh - 294px)); /* the score box is two rows lower than it used to be, and the arrows a little lower */
+    width: min(100%, calc(100dvh - 318px)); /* the score box, the corner buttons and the arrows */
   }
 }
 
