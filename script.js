@@ -18,6 +18,7 @@ const menu = new Menu();
 const videoSettings = new VideoSettings(); // board size, chosen under Video Settings in the pause menu
 const rulesView = new RulesView(); // How To Play: click a card to read more
 const fitToScreen = new FitToScreen(); // the menu and game over screen always fit in the window
+const phoneLayout = new PhoneLayout(); // on phones the power-ups sit beside the arrows, so the board can be wider
 const scoreboardView = new ScoreboardView();
 const soundButton = new SoundButton(sound, document.getElementById("sound-btn"));
 
