@@ -3111,6 +3111,73 @@ body .bonus-icon {
   margin: 2px auto 8px;
 }
 
+/* ==== The score panel is attached to the board ====
+   The panel gets the same green frame as the board and sits right against it, with no gap.
+   The edge they share has no frame of its own (the board's edge is the line between them), and the
+   corners there are square, so the two look like one piece. Top: the panel sits on the board.
+   Left / Right: the panel is a wing on that side of the board */
+@media (min-width: 561px) and (hover: hover), (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game .score-panel {
+    border: 3px solid #4ecca3;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: 0;
+    background: linear-gradient(180deg, #27274a, #1d1d36);
+    box-shadow: 0 0 24px rgba(78, 204, 163, 0.25);
+  }
+
+  body.in-game #game-canvas {
+    border-radius: 0 0 6px 6px;
+  }
+
+  body.in-game.panel-left .play-area,
+  body.in-game.panel-right .play-area {
+    gap: 0;
+  }
+
+  body.in-game.panel-left .score-panel {
+    border: 3px solid #4ecca3;
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+  }
+
+  body.in-game.panel-left #game-canvas {
+    border-radius: 0 6px 6px 0;
+  }
+
+  body.in-game.panel-right .score-panel {
+    border: 3px solid #4ecca3;
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+  }
+
+  body.in-game.panel-right #game-canvas {
+    border-radius: 6px 0 0 6px;
+  }
+}
+
+/* on phones the panel is exactly as wide as the board under it (the board can be narrower than the screen) */
+@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game .score-panel {
+    width: min(100%, calc(100dvh - 282px));
+  }
+}
+
+/* phones always have the panel on top, also if Left or Right was chosen on a computer */
+@media (max-width: 560px) and (hover: none) and (pointer: coarse) {
+  body.in-game.panel-left .score-panel,
+  body.in-game.panel-right .score-panel {
+    border: 3px solid #4ecca3;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+  }
+
+  body.in-game.panel-left #game-canvas,
+  body.in-game.panel-right #game-canvas {
+    border-radius: 0 0 6px 6px;
+  }
+}
+
 </style>
 </head>
 <body>
