@@ -35,8 +35,12 @@ class FitToScreen {
       const top = el.getBoundingClientRect().top + window.scrollY;
       const free = window.innerHeight - top - FIT_MARGIN;
       const box = el.getBoundingClientRect();
-      if (box.height > free) {
-        el.style.zoom = String(Math.max(FIT_MIN_SCALE, free / box.height));
+      // how much the whole page is taller than the window. The space under the box (the page's own padding)
+      // also counts, otherwise the page could still scroll a few pixels on a phone
+      const overflow = document.documentElement.scrollHeight - window.innerHeight;
+      if (box.height > free || overflow > 0) {
+        const room = Math.min(free, box.height - overflow - 1);
+        el.style.zoom = String(Math.max(FIT_MIN_SCALE, room / box.height));
       } else if (window.innerHeight >= FIT_BIG_SCREEN) {
         // a big screen: grow, but leave room for the title above and never get wider than the window.
         // (The box is centered, so its own top says little about the room it would have)
