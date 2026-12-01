@@ -3097,3 +3097,9 @@ body .bonus-icon {
     line-height: 28px;
   }
 }
+
+/* The silver badge is centered above your place. The general rules for text on the game over screen
+   (#gameover-screen > p) set its side margins to 0, which pushed it to the left */
+#gameover-screen .final-pb {
+  margin: 2px auto 8px;
+}
