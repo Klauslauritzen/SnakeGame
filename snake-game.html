@@ -3571,6 +3571,8 @@ const BUFF_MAX_LEVEL = 3;      // a Buff lasts the rest of the game. Each one ma
 const SHIELD_FLASH_MS = 800;   // ms the shield flashes after it is used
 const STAR_DURATION = 6000;    // ms you can eat birds after a Star
 const SLOW_STEPS = 3;          // each Slow takes the speed this many stages down from the current speed (one stage = 5 fruits)
+// After a pause the game counts down 3, 2, 1 before the snake moves again, so you are ready
+const RESUME_COUNTDOWN = 3;      // seconds
 const MIN_SPEED_STAGE = -5;    // Slows can take you below the starting speed (stage 0), but no lower than this
 const SLOW_POINT_STAGES = 2;   // and sets the apple's points back this many stages per Slow
 const MAX_SHIELDS = 9;         // max shields you can stack
@@ -3722,6 +3724,11 @@ class Sound {
 
   eat() {
     this.sweep(440, 880, 0.1, 0.08);
+  }
+
+  // A short beep for each number in the countdown after a pause
+  countdown() {
+    this.sweep(660, 660, 0.12, 0.12, 0, "triangle");
   }
 
   gameOver() {
@@ -5031,9 +5038,23 @@ class Renderer {
     }
 
     // pause: the board is dimmed, and the pause menu is shown on top of it
-    if (game.isPaused) {
+    if (game.isPaused && game.countdown === 0) {
       ctx.fillStyle = "rgba(15, 15, 26, 0.6)";
       ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    }
+
+    // the countdown after a pause: a big 3, 2, 1 in the middle of the board
+    if (game.countdown > 0) {
+      ctx.fillStyle = "rgba(15, 15, 26, 0.45)";
+      ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      ctx.fillStyle = "#4ecca3";
+      ctx.font = `bold 96px ${UI_FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(78, 204, 163, 0.6)";
+      ctx.shadowBlur = 24;
+      ctx.fillText(String(game.countdown), CANVAS_SIZE / 2, CANVAS_SIZE / 2);
+      ctx.shadowBlur = 0;
     }
   }
 
@@ -6922,6 +6943,8 @@ class Game {
     this.isRunning = false;
     this.isPaused = false;
     this.waitingForStart = false;
+    this.countdown = 0;          // seconds left before the game goes on after a pause (0 = no countdown)
+    this.countdownTimer = null;
   }
 
   // ---- Start and end ----
@@ -6996,6 +7019,7 @@ class Game {
   // Leave the game from the pause menu: the game ends without being saved
   quit() {
     this.stop();
+    this.cancelCountdown();
     this.isRunning = false;
     this.setPaused(false);
   }
@@ -7083,7 +7107,8 @@ class Game {
   // ---- Input ----
   // The arrow keys turn the snake. The first arrow key starts the game
   steer(dir) {
-    if (this.isPaused) return;
+    // during the countdown you can already choose the direction the snake goes when it starts again
+    if (this.isPaused && this.countdown === 0) return;
     if (this.waitingForStart) {
       this.waitingForStart = false;
       this.startTimer();
@@ -7092,12 +7117,44 @@ class Game {
   }
 
   setPaused(paused) {
+    this.cancelCountdown();
     this.isPaused = paused;
     this.ui.menu.showPauseMenu(paused);
   }
 
+  // Pause opens the pause menu. Resume closes it and counts down 3, 2, 1 before the snake moves.
+  // Pausing during the countdown opens the menu again
   togglePause() {
-    if (this.isRunning && !this.waitingForStart) this.setPaused(!this.isPaused);
+    if (!this.isRunning || this.waitingForStart) return;
+    if (this.isPaused && this.countdown === 0) this.resume();
+    else this.setPaused(true);
+  }
+
+  resume() {
+    this.ui.menu.showPauseMenu(false);
+    this.countdown = RESUME_COUNTDOWN;
+    this.sound.countdown();
+    this.countdownTimer = setInterval(() => {
+      this.countdown--;
+      if (this.countdown > 0) {
+        this.sound.countdown();
+        return;
+      }
+      this.cancelCountdown();
+      this.isPaused = false;
+    }, 1000);
+  }
+
+  cancelCountdown() {
+    clearInterval(this.countdownTimer);
+    this.countdownTimer = null;
+    this.countdown = 0;
+  }
+
+  // Pauses by itself when you leave the game: another tab, another program, or something that pops up
+  // on top of the window. Otherwise the snake would keep going and hit a wall while you are away
+  autoPause() {
+    if (this.isRunning && !this.waitingForStart && (!this.isPaused || this.countdown > 0)) this.setPaused(true);
   }
 
   // ---- The board ----
@@ -7416,6 +7473,12 @@ menu.onBackToMenu(() => {
   scoreboard.refresh(); // other players' new games are included
 });
 menu.onResume(() => game.togglePause());
+
+// Pause by itself when the game is not in front: another tab, another program, or a window that pops up
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) game.autoPause();
+});
+window.addEventListener("blur", () => game.autoPause());
 
 // the leaderboard tabs switch leaderboard, and the search field filters the full list
 document.addEventListener("click", (e) => {

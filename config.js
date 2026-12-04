@@ -76,6 +76,8 @@ const BUFF_MAX_LEVEL = 3;      // a Buff lasts the rest of the game. Each one ma
 const SHIELD_FLASH_MS = 800;   // ms the shield flashes after it is used
 const STAR_DURATION = 6000;    // ms you can eat birds after a Star
 const SLOW_STEPS = 3;          // each Slow takes the speed this many stages down from the current speed (one stage = 5 fruits)
+// After a pause the game counts down 3, 2, 1 before the snake moves again, so you are ready
+const RESUME_COUNTDOWN = 3;      // seconds
 const MIN_SPEED_STAGE = -5;    // Slows can take you below the starting speed (stage 0), but no lower than this
 const SLOW_POINT_STAGES = 2;   // and sets the apple's points back this many stages per Slow
 const MAX_SHIELDS = 9;         // max shields you can stack

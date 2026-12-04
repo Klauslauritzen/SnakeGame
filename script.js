@@ -53,6 +53,12 @@ menu.onBackToMenu(() => {
 });
 menu.onResume(() => game.togglePause());
 
+// Pause by itself when the game is not in front: another tab, another program, or a window that pops up
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) game.autoPause();
+});
+window.addEventListener("blur", () => game.autoPause());
+
 // the leaderboard tabs switch leaderboard, and the search field filters the full list
 document.addEventListener("click", (e) => {
   // when the top 100 opens, the list scrolls to the game you just played

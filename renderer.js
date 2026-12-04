@@ -114,9 +114,23 @@ class Renderer {
     }
 
     // pause: the board is dimmed, and the pause menu is shown on top of it
-    if (game.isPaused) {
+    if (game.isPaused && game.countdown === 0) {
       ctx.fillStyle = "rgba(15, 15, 26, 0.6)";
       ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    }
+
+    // the countdown after a pause: a big 3, 2, 1 in the middle of the board
+    if (game.countdown > 0) {
+      ctx.fillStyle = "rgba(15, 15, 26, 0.45)";
+      ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      ctx.fillStyle = "#4ecca3";
+      ctx.font = `bold 96px ${UI_FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(78, 204, 163, 0.6)";
+      ctx.shadowBlur = 24;
+      ctx.fillText(String(game.countdown), CANVAS_SIZE / 2, CANVAS_SIZE / 2);
+      ctx.shadowBlur = 0;
     }
   }
 

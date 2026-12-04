@@ -22,6 +22,8 @@ class Game {
     this.isRunning = false;
     this.isPaused = false;
     this.waitingForStart = false;
+    this.countdown = 0;          // seconds left before the game goes on after a pause (0 = no countdown)
+    this.countdownTimer = null;
   }
 
   // ---- Start and end ----
@@ -96,6 +98,7 @@ class Game {
   // Leave the game from the pause menu: the game ends without being saved
   quit() {
     this.stop();
+    this.cancelCountdown();
     this.isRunning = false;
     this.setPaused(false);
   }
@@ -183,7 +186,8 @@ class Game {
   // ---- Input ----
   // The arrow keys turn the snake. The first arrow key starts the game
   steer(dir) {
-    if (this.isPaused) return;
+    // during the countdown you can already choose the direction the snake goes when it starts again
+    if (this.isPaused && this.countdown === 0) return;
     if (this.waitingForStart) {
       this.waitingForStart = false;
       this.startTimer();
@@ -192,12 +196,44 @@ class Game {
   }
 
   setPaused(paused) {
+    this.cancelCountdown();
     this.isPaused = paused;
     this.ui.menu.showPauseMenu(paused);
   }
 
+  // Pause opens the pause menu. Resume closes it and counts down 3, 2, 1 before the snake moves.
+  // Pausing during the countdown opens the menu again
   togglePause() {
-    if (this.isRunning && !this.waitingForStart) this.setPaused(!this.isPaused);
+    if (!this.isRunning || this.waitingForStart) return;
+    if (this.isPaused && this.countdown === 0) this.resume();
+    else this.setPaused(true);
+  }
+
+  resume() {
+    this.ui.menu.showPauseMenu(false);
+    this.countdown = RESUME_COUNTDOWN;
+    this.sound.countdown();
+    this.countdownTimer = setInterval(() => {
+      this.countdown--;
+      if (this.countdown > 0) {
+        this.sound.countdown();
+        return;
+      }
+      this.cancelCountdown();
+      this.isPaused = false;
+    }, 1000);
+  }
+
+  cancelCountdown() {
+    clearInterval(this.countdownTimer);
+    this.countdownTimer = null;
+    this.countdown = 0;
+  }
+
+  // Pauses by itself when you leave the game: another tab, another program, or something that pops up
+  // on top of the window. Otherwise the snake would keep going and hit a wall while you are away
+  autoPause() {
+    if (this.isRunning && !this.waitingForStart && (!this.isPaused || this.countdown > 0)) this.setPaused(true);
   }
 
   // ---- The board ----

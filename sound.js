@@ -59,6 +59,11 @@ class Sound {
     this.sweep(440, 880, 0.1, 0.08);
   }
 
+  // A short beep for each number in the countdown after a pause
+  countdown() {
+    this.sweep(660, 660, 0.12, 0.12, 0, "triangle");
+  }
+
   gameOver() {
     this.sweep(220, 60, 0.4, 0.4);
   }
